@@ -30,10 +30,10 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 
 ## Fichiers et dépendances
 
-- 188 fichiers de code et de configuration modifiés par rapport à `origin/develop` au dernier contrôle, hors rapports de suivi : 2 958 lignes ajoutées et 12 417 lignes supprimées.
+- 188 fichiers de code et de configuration modifiés par rapport à `origin/develop` au dernier contrôle, hors rapports de suivi : 2 962 lignes ajoutées et 12 421 lignes supprimées.
 - La dépendance directe `prom-client` a été supprimée.
 - Les dépendances backend et administration ont été mises à jour avec leurs lockfiles régénérés sous Node 22.23.4.
-- Les mises à jour transitoires compatibles ont supprimé les vulnérabilités critiques de l'API et ramené l'audit production backend à 9 alertes sans critique. L'audit production de l'administration est à 0 alerte.
+- Les mises à jour transitoires compatibles ont supprimé les vulnérabilités critiques de l'API. La surcharge `js-yaml` a été actualisée vers `4.3.2` avec lockfile régénéré ; l'audit production backend est maintenant à 8 alertes sans critique. L'audit production de l'administration est à 0 alerte.
 - Le lint backend complet est conforme : 0 erreur et 0 avertissement après typage des adaptateurs legacy et annotation locale des doubles dynamiques de test. Les tests de compatibilité restent exécutés ; aucun code métier legacy n'a été supprimé dans ce lot.
 - Le script de migration MongoDB -> PostgreSQL valide maintenant les UUID, compte les insertions réelles, vérifie les identifiants cibles et produit un bilan JSON source/inséré/cible. Ses refus préalables sans `MIGRATION_CONFIRM=YES` ou sans `DATABASE_MONGO_URL` ont été vérifiés sous Node 22.23.4.
 

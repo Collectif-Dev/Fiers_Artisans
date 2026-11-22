@@ -32,6 +32,7 @@ Conclusion : `1.0.0+1` est la seule version de code identifiable, mais elle ne p
 - Migration additive préparée vers PostgreSQL pour les journaux, notifications, médias et portfolio ; aucune donnée réelle MongoDB n'a été supprimée ni migrée depuis ce poste.
 - Renforcement du script de migration : validation des UUID, comptage des insertions réelles malgré les conflits, vérification de chaque identifiant cible et sortie JSON source/inséré/cible ; garde-fous `MIGRATION_CONFIRM` et `DATABASE_MONGO_URL` vérifiés sous Node 22.23.4.
 - Nettoyage des dépendances, configurations orphelines, certificats suivis par Git et exemples d'environnement contenant d'anciens paramètres de paiement.
+- Mise à jour ciblée de la surcharge `js-yaml` vers `4.3.2` avec lockfile régénéré ; l'audit de production backend passe de 9 à 8 alertes, sans critique. Les alertes restantes sont liées à MinIO et TypeORM/Glob transitifs et restent à traiter après validation des contrats legacy.
 - Suppression d'un ancien arbre de dépôt généré et d'une configuration de fournisseurs non consommée, afin d'éviter les doublons et les références Wave mortes.
 - Réinstallation de l'environnement Android minimal : outils de commande, `platform-tools`, Android 36 et Build Tools 36.0.0. Aucun émulateur, image système ou NDK n'est installé.
 - Configuration Flutter Web avec Chrome existant. Le serveur de test Flutter Web est disponible sur `http://127.0.0.1:3003` pendant la session de test ; l'administration Docker reste disponible sur `http://127.0.0.1:3002`.
@@ -71,14 +72,14 @@ La saisie du PIN dans l'interface Flutter rendue sur Canvas n'est pas entièreme
 | Prometheus / Grafana | Présents | Retirés de la pile moderne |
 | Endpoint moderne `/api/v1/metrics` | Présent | 404 attendu |
 | Routes modernes chat / paiement / abonnement | Présentes | 404 attendu |
-| Fichiers de code et configuration touchés par rapport à `origin/develop` (hors rapports) | — | 188 fichiers, 2 958 ajouts, 12 417 suppressions |
+| Fichiers de code et configuration touchés par rapport à `origin/develop` (hors rapports) | — | 188 fichiers, 2 962 ajouts, 12 421 suppressions |
 
 ## Actions restantes avant l'objectif final
 
 1. Obtenir la décision humaine sur la version minimale supportée : confirmer si `1.0.0+1` est la dernière APK à préserver, fournir la version réellement distribuée si elle diffère, ou confirmer qu'aucune APK ancienne n'est encore en service.
 2. Exécuter en staging isolé la sauvegarde, la restauration et la migration additive MongoDB vers PostgreSQL avec données fictives ou copie autorisée.
 3. Après la décision sur la compatibilité APK, supprimer verticalement le code legacy ou fixer sa fenêtre de dépréciation ; le lint backend complet est désormais conforme.
-4. Revoir les 9 alertes d'audit production backend restantes et documenter chacune d'elles.
+4. Revoir les 8 alertes d'audit production backend restantes et documenter chacune d'elles.
 5. Réaliser, si nécessaire, un build APK avec un appareil physique ou un environnement distant ; ne pas installer d'émulateur local sans nouvelle décision.
 6. Après révocation/renouvellement des secrets historiques et décision explicite sur le traitement de l'historique, faire confirmer le contenu du commit puis publier la branche vers GitHub sans secrets.
 
