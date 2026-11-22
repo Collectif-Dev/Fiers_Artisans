@@ -38,6 +38,21 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 - Le script de migration MongoDB -> PostgreSQL valide maintenant les UUID, compte les insertions réelles, vérifie les identifiants cibles et produit un bilan JSON source/inséré/cible. Ses refus préalables sans `MIGRATION_CONFIRM=YES` ou sans `DATABASE_MONGO_URL` ont été vérifiés sous Node 22.23.4.
 - Un Compose de migration staging jetable a été ajouté : PostgreSQL/PostGIS et MongoDB utilisent `tmpfs`, des ports localhost et aucun volume persistant. La configuration passe `docker compose config --quiet` ; aucun démarrage ni restauration réelle n'a été prétendu.
 
+### Audit de sécurité résiduel
+
+Après la mise à jour de `js-yaml` vers `4.3.2`, `npm audit --omit=dev` signale 8 alertes de production. Chaque alerte est tracée ci-dessous ; aucune correction majeure ou rétrogradation n'est appliquée sans test de contrat.
+
+| Paquet | Sévérité | Chaîne observée | Décision |
+|---|---|---|---|
+| `brace-expansion` | élevée | transitif de `glob` chargé par TypeORM | Traiter avec la montée majeure de TypeORM ou la suppression du legacy ; reporté |
+| `glob` | modérée | dépendance de TypeORM `0.3.31` | La correction proposée est TypeORM `1.1.3`, saut majeur à tester séparément |
+| `minimatch` | modérée | transitif de `glob`/TypeORM | Même décision que `glob` |
+| `typeorm` | modérée | dépendance directe `0.3.31` | Ne pas monter en `1.1.3` avant validation des modules NestJS, migrations et anciennes routes |
+| `minio` | élevée | dépendance directe `8.0.7` | MinIO reste requis par l'architecture cible ; l'audit propose une rétrogradation majeure, refusée sans test de stockage |
+| `query-string` | élevée | transitif de MinIO | Traiter avec une version MinIO corrigée ou une stratégie de remplacement validée |
+| `decode-uri-component` | élevée | transitif de `query-string`/MinIO | Même décision que `query-string` |
+| `stream-json` | modérée | transitif de MinIO | Même décision que `query-string` |
+
 ## Infrastructure et mesures avant/après
 
 | Mesure | Avant | État actuel |
