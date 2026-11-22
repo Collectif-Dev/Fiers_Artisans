@@ -19,6 +19,7 @@ import {
 import { AnalyticsService } from '../analytics/analytics.service';
 import { PinLoginGuardService } from './pin-login-guard.service';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
+import type { SignOptions } from 'jsonwebtoken';
 
 @Injectable()
 export class AuthService {
@@ -164,7 +165,7 @@ export class AuthService {
     await this.artisanProfileRepository.save(profile);
 
     this.logger.log(`Artisan registered: ${savedUser.id}`);
-    this.analyticsService.logActivity({
+    void this.analyticsService.logActivity({
       actorId: savedUser.id,
       action: 'REGISTRATION',
       metadata: { role: 'ARTISAN' },
@@ -218,7 +219,7 @@ export class AuthService {
     await this.clientProfileRepository.save(profile);
 
     this.logger.log(`Client registered: ${savedUser.id}`);
-    this.analyticsService.logActivity({
+    void this.analyticsService.logActivity({
       actorId: savedUser.id,
       action: 'REGISTRATION',
       metadata: { role: 'CLIENT' },
@@ -315,7 +316,7 @@ export class AuthService {
       );
     }
 
-    this.analyticsService.logActivity({
+    void this.analyticsService.logActivity({
       actorId: user.id,
       action: 'LOGIN',
       metadata: { role: user.role },
@@ -344,7 +345,7 @@ export class AuthService {
     const saved = await this.userRepository.save(user);
 
     await this.pinLoginGuardService.clearFailures(dto.phone_number);
-    this.analyticsService.logActivity({
+    void this.analyticsService.logActivity({
       actorId: saved.id,
       action: 'PIN_SETUP',
     });
@@ -377,13 +378,13 @@ export class AuthService {
     const access_token = this.jwtService.sign(payload, {
       secret: this.configService.get<string>('jwt.secret') || 'fallback',
       expiresIn: (this.configService.get<string>('jwt.accessExpiration') ||
-        '15m') as any,
+        '15m') as SignOptions['expiresIn'],
     });
 
     const refresh_token = this.jwtService.sign(payload, {
       secret: this.configService.get<string>('jwt.refreshSecret') || 'fallback',
       expiresIn: (this.configService.get<string>('jwt.refreshExpiration') ||
-        '30d') as any,
+        '30d') as SignOptions['expiresIn'],
     });
 
     // Resolve first_name / last_name from profile

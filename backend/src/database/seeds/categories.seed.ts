@@ -1,5 +1,7 @@
 import { DataSource } from 'typeorm';
 import { randomUUID } from 'node:crypto';
+import { Category } from '../../modules/categories/entities/category.entity';
+import { Subcategory } from '../../modules/categories/entities/subcategory.entity';
 
 const categories = [
   {
@@ -246,8 +248,8 @@ function toSlug(value: string): string {
 }
 
 export async function seedCategories(dataSource: DataSource): Promise<void> {
-  const categoryRepo = dataSource.getRepository('categories');
-  const subcategoryRepo = dataSource.getRepository('subcategories');
+  const categoryRepo = dataSource.getRepository(Category);
+  const subcategoryRepo = dataSource.getRepository(Subcategory);
 
   for (const cat of categories) {
     const existingCat = await categoryRepo.findOne({

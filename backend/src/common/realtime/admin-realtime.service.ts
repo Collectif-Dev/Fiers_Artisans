@@ -10,10 +10,7 @@ import {
 export class AdminRealtimeService {
   private readonly eventsSubject = new Subject<AdminRealtimeEvent>();
 
-  emit(
-    type: AdminRealtimeEventType | string,
-    payload?: Record<string, unknown>,
-  ): void {
+  emit(type: AdminRealtimeEventType, payload?: Record<string, unknown>): void {
     this.eventsSubject.next({
       type,
       timestamp: new Date().toISOString(),

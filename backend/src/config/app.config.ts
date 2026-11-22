@@ -1,5 +1,14 @@
 import { registerAs } from '@nestjs/config';
 
+export interface AppCookieConfig {
+  domain?: string;
+  secure: boolean;
+  sameSite: 'strict';
+  path: string;
+  maxAgeAccess: number;
+  maxAgeRefresh: number;
+}
+
 export default registerAs('app', () => {
   const parseCsv = (value?: string): string[] =>
     value

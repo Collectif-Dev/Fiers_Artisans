@@ -9,6 +9,30 @@ import {
 import { Request, Response } from 'express';
 import { BusinessException } from '../exceptions/business.exception';
 
+type ExceptionResponse = {
+  message?: string | string[];
+};
+
+function asExceptionResponse(value: string | object): ExceptionResponse {
+  if (typeof value === 'object' && value !== null) {
+    return value;
+  }
+  return {};
+}
+
+function asMessage(value: unknown, fallback: string): string | string[] {
+  if (typeof value === 'string') {
+    return value;
+  }
+  if (
+    Array.isArray(value) &&
+    value.every((item): item is string => typeof item === 'string')
+  ) {
+    return value;
+  }
+  return fallback;
+}
+
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
@@ -22,12 +46,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     let message: string | string[];
     let error: string;
     let code: string | undefined;
-    let details: unknown | undefined;
+    let details: unknown;
 
     if (exception instanceof BusinessException) {
       status = exception.getStatus();
-      const exceptionResponse = exception.getResponse() as any;
-      message = exceptionResponse.message || exception.message;
+      const exceptionResponse = asExceptionResponse(exception.getResponse());
+      message = asMessage(exceptionResponse.message, exception.message);
       code = exception.code;
       error = HttpStatus[status] || 'UNKNOWN_ERROR';
     } else if (exception instanceof HttpException) {
@@ -36,8 +60,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       if (typeof exceptionResponse === 'string') {
         message = exceptionResponse;
       } else {
-        const resp = exceptionResponse as any;
-        message = resp.message || exception.message;
+        const resp = asExceptionResponse(exceptionResponse);
+        message = asMessage(resp.message, exception.message);
         // Propagate validation details from class-validator pipes
         if (Array.isArray(resp.message) && resp.message.length > 1) {
           details = resp.message;
@@ -49,8 +73,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       message = 'Une erreur interne est survenue.';
       error = 'INTERNAL_SERVER_ERROR';
       code = 'INTERNAL_ERROR';
+      const exceptionMessage =
+        exception instanceof Error ? exception.message : 'Exception inconnue';
       this.logger.error(
-        `Unhandled exception: ${exception}`,
+        `Unhandled exception: ${exceptionMessage}`,
         exception instanceof Error ? exception.stack : undefined,
       );
     }

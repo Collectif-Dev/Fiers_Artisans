@@ -1,5 +1,7 @@
 import { BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { OtpService } from './otp.service';
+import { WhatsappOtpProvider } from './whatsapp-otp.provider';
 
 type RedisMockInstance = {
   store: Map<string, { value: string; expiresAt?: number }>;
@@ -138,8 +140,8 @@ describe('OtpService', () => {
 
   it('stores OTPs under the canonical 10-digit local phone number', async () => {
     const service = new OtpService(
-      configService as any,
-      whatsappOtpProvider as any,
+      configService as unknown as ConfigService,
+      whatsappOtpProvider as unknown as WhatsappOtpProvider,
     );
 
     await service.sendOtp('07 00 00 00 00');
@@ -155,8 +157,8 @@ describe('OtpService', () => {
 
   it('rejects phone numbers that are not exactly 10 local digits', async () => {
     const service = new OtpService(
-      configService as any,
-      whatsappOtpProvider as any,
+      configService as unknown as ConfigService,
+      whatsappOtpProvider as unknown as WhatsappOtpProvider,
     );
 
     await expect(service.sendOtp('+2250700000000')).rejects.toBeInstanceOf(
@@ -169,8 +171,8 @@ describe('OtpService', () => {
 
   it('blocks immediately on the last allowed wrong OTP attempt', async () => {
     const service = new OtpService(
-      configService as any,
-      whatsappOtpProvider as any,
+      configService as unknown as ConfigService,
+      whatsappOtpProvider as unknown as WhatsappOtpProvider,
     );
     await service.sendOtp('0700000000');
 
@@ -200,13 +202,13 @@ describe('OtpService', () => {
 
   it('clears attempt counters after a valid OTP', async () => {
     const service = new OtpService(
-      configService as any,
-      whatsappOtpProvider as any,
+      configService as unknown as ConfigService,
+      whatsappOtpProvider as unknown as WhatsappOtpProvider,
     );
     await service.sendOtp('0700000000');
 
     const redis = globalThis.__otpRedisInstances[0];
-    const code = await redis.get('otp:0700000000');
+    const code = redis.get('otp:0700000000');
 
     await expect(service.verifyOtp('0700000000', code || '')).resolves.toBe(
       true,

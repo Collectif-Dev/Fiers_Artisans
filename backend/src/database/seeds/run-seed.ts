@@ -105,7 +105,8 @@ async function seedAdmin(dataSource: DataSource) {
   console.log(`🔑 Admin created: ${phone} / ${pin}`);
 }
 
-run().catch((err) => {
-  console.error('❌ Seed failed:', err.message);
+run().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : 'Erreur inconnue';
+  console.error('❌ Seed failed:', message);
   process.exit(1);
 });

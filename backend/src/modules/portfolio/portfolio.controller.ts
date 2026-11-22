@@ -46,7 +46,7 @@ export class PortfolioController {
   @Post()
   create(
     @CurrentUser('id') userId: string,
-    @Body() dto: any,
+    @Body() dto: Record<string, unknown>,
     @Req() req: Request,
   ) {
     return this.portfolioService.create(
@@ -60,7 +60,7 @@ export class PortfolioController {
   update(
     @CurrentUser('id') userId: string,
     @Param('id') id: string,
-    @Body() dto: any,
+    @Body() dto: Record<string, unknown>,
     @Req() req: Request,
   ) {
     return this.portfolioService.update(

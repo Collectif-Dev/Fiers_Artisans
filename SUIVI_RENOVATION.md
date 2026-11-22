@@ -30,6 +30,7 @@ Les secrets, fichiers `.env`, certificats TLS, fichiers Firebase et données de 
 | Backend | 7 suites / 23 tests unitaires | Passé |
 | Backend | 3 suites / 18 tests E2E | Passé |
 | Backend | Build NestJS | Passé |
+| Backend | Lint complet sans correction automatique | 292 problèmes legacy restants (230 erreurs, 62 avertissements) ; socle moderne contrôlé séparément |
 | Administration | Lint et build Next.js | Passé |
 | Administration | Audit production | 0 alerte |
 | Infrastructure | `docker compose config --quiet` moderne et legacy | Passé |
@@ -62,7 +63,7 @@ La saisie du PIN dans l'interface Flutter rendue sur Canvas n'est pas entièreme
 
 1. Obtenir la date de la dernière APK supportée et confirmer la fenêtre de compatibilité des routes legacy.
 2. Exécuter en staging isolé la sauvegarde, la restauration et la migration additive MongoDB vers PostgreSQL avec données fictives ou copie autorisée.
-3. Corriger progressivement les 448 problèmes du lint backend complet, en séparant le legacy du parcours actif.
+3. Corriger progressivement les 292 problèmes du lint backend complet, en séparant le legacy du parcours actif, ou supprimer le code legacy après la validation de la fenêtre APK.
 4. Revoir les 9 alertes d'audit production backend restantes et documenter chacune d'elles.
 5. Réaliser, si nécessaire, un build APK avec un appareil physique ou un environnement distant ; ne pas installer d'émulateur local sans nouvelle décision.
 6. Après révocation/renouvellement des secrets historiques et décision explicite sur le traitement de l'historique, faire confirmer le contenu du commit puis publier la branche vers GitHub sans secrets.

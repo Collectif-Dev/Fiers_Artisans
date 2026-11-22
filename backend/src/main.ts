@@ -17,6 +17,11 @@ import {
 const PRIVATE_LAN_HOST_PATTERN =
   /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})$/;
 
+type CorsOriginCallback = (
+  error: Error | null,
+  origin?: boolean | string | RegExp | Array<boolean | string | RegExp>,
+) => void;
+
 function isLoopbackOriginAllowed(origin: string): boolean {
   try {
     const parsed = new URL(origin);
@@ -131,7 +136,7 @@ async function bootstrap() {
   // ── Sécurité ──────────────────────────────────────────────────
   app.use(helmet());
   app.enableCors({
-    origin: (origin, callback) => {
+    origin: (origin: string | undefined, callback: CorsOriginCallback) => {
       if (!origin || allowAnyCorsOrigin || corsOriginSet.has(origin)) {
         callback(null, true);
         return;
@@ -197,4 +202,9 @@ async function bootstrap() {
   }
   Logger.log(`📖 Swagger docs: http://localhost:${port}/api/docs`, 'Bootstrap');
 }
-bootstrap();
+void bootstrap().catch((error: unknown) => {
+  const message =
+    error instanceof Error ? (error.stack ?? error.message) : 'Erreur inconnue';
+  Logger.error(message, 'Bootstrap');
+  process.exitCode = 1;
+});

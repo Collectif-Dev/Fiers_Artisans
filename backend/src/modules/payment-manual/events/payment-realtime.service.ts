@@ -14,8 +14,9 @@ export class PaymentRealtimeService {
     private readonly chatGateway: ChatGateway,
   ) {}
 
-  async emitNewProof(payload: Record<string, unknown>): Promise<void> {
+  emitNewProof(payload: Record<string, unknown>): Promise<void> {
     this.adminRealtimeService.emit(PAYMENT_MANUAL_NEW_PROOF, payload);
+    return Promise.resolve();
   }
 
   async emitPaymentUpdated(payload: {
@@ -47,7 +48,8 @@ export class PaymentRealtimeService {
     }
   }
 
-  async emitTimelineUpdated(payload: Record<string, unknown>): Promise<void> {
+  emitTimelineUpdated(payload: Record<string, unknown>): Promise<void> {
     this.adminRealtimeService.emit(PAYMENT_MANUAL_TIMELINE_UPDATED, payload);
+    return Promise.resolve();
   }
 }

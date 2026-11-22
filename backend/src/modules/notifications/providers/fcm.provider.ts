@@ -53,9 +53,7 @@ export class FcmProvider implements OnModuleInit {
 
     try {
       const badgeCount =
-        options?.badgeCount ??
-        options?.androidNotificationCount ??
-        1;
+        options?.badgeCount ?? options?.androidNotificationCount ?? 1;
       await getMessaging().send({
         token: fcmToken,
         notification: { title, body },
@@ -67,8 +65,7 @@ export class FcmProvider implements OnModuleInit {
             sound: 'default',
             defaultSound: true,
             defaultVibrateTimings: true,
-            notificationCount:
-              options?.androidNotificationCount ?? badgeCount,
+            notificationCount: options?.androidNotificationCount ?? badgeCount,
           },
         },
         apns: {
@@ -84,14 +81,23 @@ export class FcmProvider implements OnModuleInit {
       });
       this.logger.debug(`Push sent to ${fcmToken.slice(0, 10)}…`);
       return true;
-    } catch (e: any) {
+    } catch (error: unknown) {
+      const errorCode =
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        typeof error.code === 'string'
+          ? error.code
+          : undefined;
       if (
-        e?.code === 'messaging/registration-token-not-registered' ||
-        e?.code === 'messaging/invalid-registration-token'
+        errorCode === 'messaging/registration-token-not-registered' ||
+        errorCode === 'messaging/invalid-registration-token'
       ) {
         this.logger.warn(`Invalid FCM token: ${fcmToken.slice(0, 10)}…`);
       } else {
-        this.logger.error(`FCM send error: ${e.message}`);
+        const message =
+          error instanceof Error ? error.message : 'Unknown FCM error';
+        this.logger.error(`FCM send error: ${message}`);
       }
       return false;
     }

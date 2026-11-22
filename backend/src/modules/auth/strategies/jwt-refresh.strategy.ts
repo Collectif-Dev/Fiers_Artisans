@@ -3,6 +3,10 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
+import type {
+  AuthenticatedUser,
+  JwtPayload,
+} from '../../../common/types/http.types';
 
 function extractAdminCookie(request: Request, name: string): string | null {
   if (request.header('x-admin-web-auth') !== 'cookie') {
@@ -57,7 +61,7 @@ export class JwtRefreshStrategy extends PassportStrategy(
     });
   }
 
-  async validate(payload: any) {
+  validate(payload: JwtPayload): AuthenticatedUser {
     return {
       id: payload.sub,
       phone_number: payload.phone_number,

@@ -11,6 +11,8 @@ import type { Request, Response } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { Throttle } from '@nestjs/throttler';
 import { ConfigService } from '@nestjs/config';
+import { UserRole } from '../users/entities/user.entity';
+import type { AppCookieConfig } from '../../config/app.config';
 import { AuthService } from './auth.service';
 import {
   RegisterArtisanDto,
@@ -61,7 +63,7 @@ export class AuthController {
     const data = await this.authService.login(dto);
 
     if (this.isAdminCookieMode(request)) {
-      if (data.user.role !== 'ADMIN') {
+      if (data.user.role !== UserRole.ADMIN) {
         this.clearAuthCookies(response);
         throw new ForbiddenException('Admin access only.');
       }
@@ -87,7 +89,7 @@ export class AuthController {
     const result = this.authService.refreshToken(userId);
     return result.then((data) => {
       if (this.isAdminCookieMode(request)) {
-        if (data.user.role !== 'ADMIN') {
+        if (data.user.role !== UserRole.ADMIN) {
           this.clearAuthCookies(response);
           throw new ForbiddenException('Admin access only.');
         }
@@ -114,7 +116,8 @@ export class AuthController {
   }
 
   private clearAuthCookies(response: Response) {
-    const cookieConfig = this.configService.get('app.cookie');
+    const cookieConfig =
+      this.configService.getOrThrow<AppCookieConfig>('app.cookie');
 
     response.clearCookie('admin_token', {
       httpOnly: true,
@@ -138,7 +141,8 @@ export class AuthController {
     accessToken: string,
     refreshToken: string,
   ) {
-    const cookieConfig = this.configService.get('app.cookie');
+    const cookieConfig =
+      this.configService.getOrThrow<AppCookieConfig>('app.cookie');
 
     response.cookie('admin_token', accessToken, {
       httpOnly: true,

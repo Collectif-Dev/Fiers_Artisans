@@ -1,17 +1,7 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Put,
-  Param,
-  Body,
-  UseGuards,
-  ParseUUIDPipe,
-} from '@nestjs/common';
+import { Controller, Post, Get, Body, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { VerificationService } from './verification.service';
 import { SubmitDocumentDto } from './dto/submit-document.dto';
-import { ReviewDocumentDto } from './dto/review-document.dto';
 import { CurrentUser, Roles } from '../../common/decorators';
 import { RolesGuard, PhoneVerifiedGuard } from '../../common/guards';
 

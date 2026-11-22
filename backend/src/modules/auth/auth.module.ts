@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import type { SignOptions } from 'jsonwebtoken';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { OtpService } from './otp/otp.service';
@@ -27,15 +28,15 @@ import { PinLoginGuardService } from './pin-login-guard.service';
         if (!secret || secret.length < 32) {
           throw new Error(
             'FATAL: JWT_SECRET is not configured or is too short (< 32 chars). ' +
-            'The JWT module cannot initialize without a secure secret. ' +
-            'Application startup aborted.',
+              'The JWT module cannot initialize without a secure secret. ' +
+              'Application startup aborted.',
           );
         }
         return {
           secret,
           signOptions: {
             expiresIn: (configService.get<string>('jwt.accessExpiration') ||
-              '15m') as any,
+              '15m') as SignOptions['expiresIn'],
           },
         };
       },

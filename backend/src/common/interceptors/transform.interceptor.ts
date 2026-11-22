@@ -5,6 +5,7 @@ import {
   CallHandler,
 } from '@nestjs/common';
 import { Observable, map } from 'rxjs';
+import type { Response } from 'express';
 
 export interface ApiResponse<T> {
   statusCode: number;
@@ -19,11 +20,11 @@ export class TransformInterceptor<T> implements NestInterceptor<
 > {
   intercept(
     context: ExecutionContext,
-    next: CallHandler,
+    next: CallHandler<T>,
   ): Observable<ApiResponse<T>> {
     return next.handle().pipe(
-      map((data) => ({
-        statusCode: context.switchToHttp().getResponse().statusCode,
+      map((data: T) => ({
+        statusCode: context.switchToHttp().getResponse<Response>().statusCode,
         data,
         timestamp: new Date().toISOString(),
       })),

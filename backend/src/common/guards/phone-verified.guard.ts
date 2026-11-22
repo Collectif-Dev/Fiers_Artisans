@@ -8,6 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../../modules/users/entities/user.entity';
 import { BusinessException } from '../exceptions/business.exception';
+import type { AuthenticatedRequest } from '../types/http.types';
 
 @Injectable()
 export class PhoneVerifiedGuard implements CanActivate {
@@ -17,7 +18,7 @@ export class PhoneVerifiedGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const userId = request.user?.id;
     if (!userId) {
       throw new BusinessException(

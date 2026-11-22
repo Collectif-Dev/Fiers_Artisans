@@ -53,8 +53,10 @@ export class WhatsappOtpProvider {
 
       this.logger.log(`OTP sent via WhatsApp to ${phoneNumber}`);
       return true;
-    } catch (error) {
-      this.logger.error(`WhatsApp OTP failed: ${error.message}`);
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'Erreur inconnue';
+      this.logger.error(`WhatsApp OTP failed: ${message}`);
       return false;
     }
   }

@@ -17,6 +17,12 @@ const WS_ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS?.split(',') || [
   'https://fiers-artisans.ci',
 ];
 
+type MapSocket = Omit<Socket, 'data'> & {
+  data: {
+    userId?: string;
+  };
+};
+
 @WebSocketGateway({
   namespace: '/ws/map-visibility',
   cors: {
@@ -38,7 +44,7 @@ export class MapVisibilityGateway
     private readonly configService: ConfigService,
   ) {}
 
-  handleConnection(client: Socket): void {
+  handleConnection(client: MapSocket): void {
     const token = this.extractSocketToken(client);
     if (!token) {
       this.logger.warn(`Map socket ${client.id} rejected: missing auth token`);
@@ -57,8 +63,8 @@ export class MapVisibilityGateway
     this.logger.debug(`Map client connected: ${client.id} (user ${userId})`);
   }
 
-  handleDisconnect(client: Socket): void {
-    const userId = client.data?.userId as string | undefined;
+  handleDisconnect(client: MapSocket): void {
+    const userId = client.data.userId;
     this.logger.debug(
       `Map client disconnected: ${client.id}${userId ? ` (user ${userId})` : ''}`,
     );
@@ -67,25 +73,25 @@ export class MapVisibilityGateway
   @SubscribeMessage('joinCategoryRoom')
   handleJoinCategoryRoom(
     @MessageBody() payload: { categoryId?: string; subcategoryId?: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: MapSocket,
   ): { joined: string[] } {
     this.requireSocketUserId(client);
     const rooms: string[] = [];
 
     if (payload?.categoryId) {
       const room = `category:${payload.categoryId}`;
-      client.join(room);
+      void client.join(room);
       rooms.push(room);
     }
 
     if (payload?.subcategoryId) {
       const room = `subcategory:${payload.subcategoryId}`;
-      client.join(room);
+      void client.join(room);
       rooms.push(room);
     }
 
     if (rooms.length === 0) {
-      client.join('global');
+      void client.join('global');
       rooms.push('global');
     }
 
@@ -95,27 +101,27 @@ export class MapVisibilityGateway
   @SubscribeMessage('leaveCategoryRoom')
   handleLeaveCategoryRoom(
     @MessageBody() payload: { categoryId?: string; subcategoryId?: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: MapSocket,
   ): { left: string[] } {
     this.requireSocketUserId(client);
     const rooms: string[] = [];
 
     if (payload?.categoryId) {
       const room = `category:${payload.categoryId}`;
-      client.leave(room);
+      void client.leave(room);
       rooms.push(room);
     }
 
     if (payload?.subcategoryId) {
       const room = `subcategory:${payload.subcategoryId}`;
-      client.leave(room);
+      void client.leave(room);
       rooms.push(room);
     }
 
     return { left: rooms };
   }
 
-  async emitArtisanVisibilityUpdated(params: {
+  emitArtisanVisibilityUpdated(params: {
     artisanUserId: string;
     isAvailable: boolean;
     categoryId?: string | null;
@@ -138,9 +144,10 @@ export class MapVisibilityGateway
     };
 
     this.server.emit('artisanVisibilityUpdated', payload);
+    return Promise.resolve();
   }
 
-  private extractSocketToken(client: Socket): string | null {
+  private extractSocketToken(client: MapSocket): string | null {
     const authHeader = client.handshake.headers?.authorization;
     if (typeof authHeader === 'string') {
       const match = authHeader.match(/^Bearer\s+(.+)$/i);
@@ -149,7 +156,8 @@ export class MapVisibilityGateway
       }
     }
 
-    const authToken = client.handshake.auth?.token;
+    const socketAuth = client.handshake.auth as Record<string, unknown>;
+    const authToken = socketAuth.token;
     if (typeof authToken === 'string' && authToken.trim().length > 0) {
       return authToken.trim();
     }
@@ -166,15 +174,17 @@ export class MapVisibilityGateway
         );
         return null;
       }
-      const payload = this.jwtService.verify<{ sub?: string }>(token, { secret });
+      const payload = this.jwtService.verify<{ sub?: string }>(token, {
+        secret,
+      });
       return payload?.sub || null;
     } catch {
       return null;
     }
   }
 
-  private requireSocketUserId(client: Socket): string {
-    const userId = client.data?.userId as string | undefined;
+  private requireSocketUserId(client: MapSocket): string {
+    const userId = client.data.userId;
     if (!userId) {
       throw new WsException('Unauthorized socket connection.');
     }

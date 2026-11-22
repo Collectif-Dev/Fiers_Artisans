@@ -18,7 +18,7 @@ export type AdminRealtimeEventType =
 export interface AdminRealtimeEvent<
   TPayload extends Record<string, unknown> = Record<string, unknown>,
 > {
-  type: AdminRealtimeEventType | string;
+  type: AdminRealtimeEventType;
   timestamp: string;
   payload?: TPayload;
 }
