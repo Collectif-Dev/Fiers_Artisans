@@ -12,7 +12,11 @@ Créer un fichier local ignoré par Git, par exemple `.env.migration.staging`,
 avec des valeurs générées uniquement pour cette session :
 
 ```text
+STAGING_POSTGRES_DB=fiers_migration_staging
+STAGING_POSTGRES_USER=fiers_migration
 STAGING_POSTGRES_PASSWORD=valeur-aleatoire-temporaire
+STAGING_MONGO_DB=fiers_migration_staging
+STAGING_MONGO_USER=fiers_migration
 STAGING_MONGO_PASSWORD=valeur-aleatoire-temporaire
 ```
 
