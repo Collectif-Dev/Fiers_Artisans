@@ -4,6 +4,12 @@
 des collections `notifications`, `activity_logs`, `portfolio_items` et
 `media_files`. Il ne supprime aucune donnée MongoDB.
 
+Le script valide les UUID des utilisateurs et profils artisans avant écriture,
+compte les lignes réellement insérées malgré `ON CONFLICT`, puis vérifie que
+chaque identifiant MongoDB source existe dans la table PostgreSQL cible. Sa
+sortie JSON contient, pour chaque table, les comptes `source`, `inserted` et
+`target`.
+
 Avant toute exécution, il faut :
 
 1. sauvegarder MongoDB et PostgreSQL ;
