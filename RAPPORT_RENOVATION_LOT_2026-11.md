@@ -24,11 +24,11 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 
 ## Fichiers et dépendances
 
-- 176 fichiers de code et de configuration modifiés par rapport à `origin/develop` au dernier contrôle, hors rapports de suivi : 2 632 lignes ajoutées et 12 344 supprimées.
+- 177 fichiers de code et de configuration modifiés par rapport à `origin/develop` au dernier contrôle, hors rapports de suivi : 2 738 lignes ajoutées et 12 374 supprimées.
 - La dépendance directe `prom-client` a été supprimée.
 - Les dépendances backend et administration ont été mises à jour avec leurs lockfiles régénérés sous Node 22.23.4.
 - Les mises à jour transitoires compatibles ont supprimé les vulnérabilités critiques de l'API et ramené l'audit production backend à 9 alertes sans critique. L'audit production de l'administration est à 0 alerte.
-- Le lint backend complet reste non conforme : 292 problèmes au dernier contrôle (230 erreurs et 62 avertissements), tous concentrés dans 11 fichiers legacy de paiement, Wave, chat et leurs tests. Le socle moderne modifié, l'authentification OTP, les contrôleurs actifs, les notifications et la visibilité cartographique passent le lint ciblé.
+- Le lint backend complet reste non conforme : 246 problèmes au dernier contrôle (191 erreurs et 55 avertissements), tous concentrés dans 10 fichiers legacy de paiement, Wave, chat et leurs tests. Le socle moderne modifié, l'authentification OTP, les contrôleurs actifs, le contrat du profil public, les notifications et la visibilité cartographique passent le lint ciblé.
 
 ## Infrastructure et mesures avant/après
 
