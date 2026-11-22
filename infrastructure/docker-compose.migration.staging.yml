@@ -1,0 +1,58 @@
+# Staging jetable pour la restauration et la migration MongoDB -> PostgreSQL.
+#
+# Ce fichier est volontairement séparé du Compose moderne et n'utilise aucun
+# volume Docker : les bases sont stockées dans tmpfs puis disparaissent à l'arrêt.
+# Fournir les mots de passe par l'environnement ou un fichier .env ignoré.
+
+name: fiers-migration-staging
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
+    restart: "no"
+    tmpfs:
+      - /var/lib/postgresql/data:rw,nosuid,nodev,size=2g
+    ports:
+      - "127.0.0.1:${STAGING_POSTGRES_PORT:-55432}:5432"
+    environment:
+      POSTGRES_DB: ${STAGING_POSTGRES_DB:-fiers_migration_staging}
+      POSTGRES_USER: ${STAGING_POSTGRES_USER:-fiers_migration}
+      POSTGRES_PASSWORD: ${STAGING_POSTGRES_PASSWORD:?STAGING_POSTGRES_PASSWORD est requis}
+    networks:
+      - migration
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\"",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  mongodb:
+    image: mongo:7@sha256:8ecb514b00bdcc0bde67ef4e6c330385377a9dc68e24ee94e28c07c891647348
+    restart: "no"
+    tmpfs:
+      - /data/db:rw,nosuid,nodev,size=2g
+    ports:
+      - "127.0.0.1:${STAGING_MONGO_PORT:-57017}:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${STAGING_MONGO_USER:-fiers_migration}
+      MONGO_INITDB_ROOT_PASSWORD: ${STAGING_MONGO_PASSWORD:?STAGING_MONGO_PASSWORD est requis}
+      MONGO_INITDB_DATABASE: ${STAGING_MONGO_DB:-fiers_migration_staging}
+    networks:
+      - migration
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mongosh --quiet --host localhost -u \"$${MONGO_INITDB_ROOT_USERNAME}\" -p \"$${MONGO_INITDB_ROOT_PASSWORD}\" --authenticationDatabase admin --eval \"db.adminCommand('ping')\" >/dev/null",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+
+networks:
+  migration:
+    name: fiers-migration-staging
