@@ -195,9 +195,7 @@ export class MediaController {
     @Res() res: Response,
   ) {
     if (!this.isPublicBucket(bucket)) {
-      throw new ForbiddenException(
-        'AccĂ¨s public non autorisĂ© pour ce bucket.',
-      );
+      throw new ForbiddenException('Accès public non autorisé pour ce bucket.');
     }
 
     try {
