@@ -82,9 +82,6 @@ class AppConfig {
   // Pagination
   static const int defaultPageSize = 20;
 
-  // Subscription
-  static const int subscriptionAmountFCFA = 5000;
-
   // Cache
   static const Duration imageCacheDuration = Duration(days: 7);
 

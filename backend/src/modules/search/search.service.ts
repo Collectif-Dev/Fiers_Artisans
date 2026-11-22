@@ -5,6 +5,29 @@ import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 import { SearchArtisansDto } from './dto/search-artisans.dto';
 import { AnalyticsService } from '../analytics/analytics.service';
 
+type ResultatBrutRecherche = {
+  distance_meters?: string | number | null;
+  user_latitude?: string | number | null;
+  user_longitude?: string | number | null;
+  user_location_updated_at?: Date | string | null;
+};
+
+type UtilisateurRecherchePublique = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  phone_number: string;
+  verification_status: string;
+};
+
+type ResultatRecherche = Omit<ArtisanProfile, 'user'> & {
+  distance: number | null;
+  latitude: number | null;
+  longitude: number | null;
+  location_updated_at: Date | string | null;
+  user: UtilisateurRecherchePublique;
+};
+
 @Injectable()
 export class SearchService {
   constructor(
@@ -77,8 +100,7 @@ export class SearchService {
         'sc.name',
         'sc.slug',
       ])
-      .where('ap.is_subscription_active = :active', { active: true })
-      .andWhere('u.is_active = :isActive', { isActive: true })
+      .where('u.is_active = :isActive', { isActive: true })
       .andWhere('ap.is_available = :isAvailable', { isAvailable: true })
       // PostGIS : filtrer par rayon en km
       .andWhere(
@@ -168,36 +190,36 @@ export class SearchService {
       .take(safeLimit)
       .getRawAndEntities();
 
-    const results = entities.map((entity, index) => {
-      const distanceMeters = Number(raw[index]?.distance_meters);
-      const rawLatitude = raw[index]?.user_latitude;
-      const rawLongitude = raw[index]?.user_longitude;
+    const rawRows = raw as ResultatBrutRecherche[];
+    const results = entities.map((entity, index): ResultatRecherche => {
+      const rawRow = rawRows[index];
+      const distanceMeters = Number(rawRow?.distance_meters);
+      const rawLatitude = rawRow?.user_latitude;
+      const rawLongitude = rawRow?.user_longitude;
+      const resultat = entity as unknown as ResultatRecherche;
+      const user = entity.user;
 
       // Expose distance in km for mobile cards and sorting transparency.
-      (entity as any).distance = Number.isFinite(distanceMeters)
+      resultat.distance = Number.isFinite(distanceMeters)
         ? distanceMeters / 1000
         : null;
-      (entity as any).latitude =
-        rawLatitude != null ? Number(rawLatitude) : null;
-      (entity as any).longitude =
-        rawLongitude != null ? Number(rawLongitude) : null;
-      (entity as any).location_updated_at =
-        raw[index]?.user_location_updated_at ?? null;
+      resultat.latitude = rawLatitude != null ? Number(rawLatitude) : null;
+      resultat.longitude = rawLongitude != null ? Number(rawLongitude) : null;
+      resultat.location_updated_at = rawRow?.user_location_updated_at ?? null;
 
       // ── SECURITY: Strip sensitive user fields from search results ──
-      if ((entity as any).user) {
-        const user = (entity as any).user;
-        (entity as any).user = {
+      if (entity.user) {
+        resultat.user = {
           id: user.id,
-          first_name: user.first_name,
-          last_name: user.last_name,
+          first_name: entity.first_name,
+          last_name: entity.last_name,
           phone_number: user.phone_number,
           verification_status: user.verification_status,
         };
       }
       // ── FIN SECURITY ──
 
-      return entity;
+      return resultat;
     });
 
     const roundedLat = Number(Number(lat).toFixed(4));

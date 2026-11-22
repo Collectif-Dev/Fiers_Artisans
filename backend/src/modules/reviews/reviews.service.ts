@@ -12,7 +12,6 @@ import { CreateReviewDto } from './dto/create-review.dto';
 import { ReplyReviewDto } from './dto/reply-review.dto';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { ChatGateway } from '../chat/chat.gateway';
 
 @Injectable()
 export class ReviewsService {
@@ -25,7 +24,6 @@ export class ReviewsService {
     private readonly clientProfileRepository: Repository<ClientProfile>,
     private readonly adminRealtimeService: AdminRealtimeService,
     private readonly notificationsService: NotificationsService,
-    private readonly chatGateway: ChatGateway,
   ) {}
 
   async create(userId: string, dto: CreateReviewDto): Promise<Review> {
@@ -75,23 +73,6 @@ export class ReviewsService {
       },
     });
     if (artisanProfile?.user_id) {
-      this.chatGateway
-        .emitGlobalSyncEvent('artisanReviewsUpdated', {
-          artisanUserId: artisanProfile.user_id,
-          artisanProfileId: saved.artisan_id,
-          reviewId: saved.id,
-          updatedAt: new Date().toISOString(),
-        })
-        .catch(() => {});
-      this.chatGateway
-        .emitUserSyncEvent(artisanProfile.user_id, 'artisanReviewsUpdated', {
-          artisanUserId: artisanProfile.user_id,
-          artisanProfileId: saved.artisan_id,
-          reviewId: saved.id,
-          updatedAt: new Date().toISOString(),
-        })
-        .catch(() => {});
-
       this.notificationsService
         .create({
           userId: artisanProfile.user_id,
@@ -163,23 +144,6 @@ export class ReviewsService {
       select: ['user_id'],
     });
     if (clientProfile?.user_id) {
-      this.chatGateway
-        .emitGlobalSyncEvent('artisanReviewsUpdated', {
-          artisanUserId: artisanProfile.user_id,
-          artisanProfileId: saved.artisan_id,
-          reviewId: saved.id,
-          updatedAt: new Date().toISOString(),
-        })
-        .catch(() => {});
-      this.chatGateway
-        .emitUserSyncEvent(clientProfile.user_id, 'artisanReviewsUpdated', {
-          artisanUserId: artisanProfile.user_id,
-          artisanProfileId: saved.artisan_id,
-          reviewId: saved.id,
-          updatedAt: new Date().toISOString(),
-        })
-        .catch(() => {});
-
       this.notificationsService
         .create({
           userId: clientProfile.user_id,
@@ -203,11 +167,11 @@ export class ReviewsService {
       .select('AVG(review.rating)', 'avg')
       .addSelect('COUNT(review.id)', 'count')
       .where('review.artisan_id = :artisanId', { artisanId })
-      .getRawOne();
+      .getRawOne<{ avg: string | null; count: string | null }>();
 
     await this.artisanProfileRepository.update(artisanId, {
-      rating_avg: parseFloat(result.avg) || 0,
-      total_reviews: parseInt(result.count, 10) || 0,
+      rating_avg: parseFloat(result?.avg ?? '0') || 0,
+      total_reviews: parseInt(result?.count ?? '0', 10) || 0,
     });
   }
 }

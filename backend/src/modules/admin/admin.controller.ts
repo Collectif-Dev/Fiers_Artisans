@@ -88,16 +88,6 @@ export class AdminController {
     return this.adminService.listClients(page, limit, search);
   }
 
-  // ── Subscriptions ───────────────────────────────────────────
-  @Get('subscriptions')
-  listSubscriptions(
-    @Query('page') page?: number,
-    @Query('limit') limit?: number,
-    @Query('status') status?: string,
-  ) {
-    return this.adminService.listSubscriptions(page, limit, status);
-  }
-
   // ── Reviews ─────────────────────────────────────────────────
   @Get('reviews')
   listReviews(

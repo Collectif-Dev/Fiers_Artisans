@@ -8,6 +8,7 @@ import {
   Res,
   BadRequestException,
   ForbiddenException,
+  CanActivate,
   UseGuards,
   UseInterceptors,
   UploadedFile,
@@ -20,6 +21,18 @@ import type { Request, Response } from 'express';
 import { MediaService } from './media.service';
 import { CurrentUser } from '../../common/decorators';
 import { PhoneVerifiedGuard } from '../../common/guards';
+
+/** Désactive l'ancien upload de pièces jointes quand les fonctionnalités legacy sont retirées. */
+class GardeFonctionnaliteMediaChat implements CanActivate {
+  canActivate(): boolean {
+    if (process.env.LEGACY_FEATURES_ENABLED === 'false') {
+      throw new NotFoundException(
+        'Cette fonctionnalité n’est plus disponible.',
+      );
+    }
+    return true;
+  }
+}
 
 @Controller('media')
 export class MediaController {
@@ -95,7 +108,7 @@ export class MediaController {
       : null;
 
     return {
-      id: media._id,
+      id: media.id,
       url,
       streamUrl,
       objectKey: media.objectKey,
@@ -140,7 +153,7 @@ export class MediaController {
   }
 
   @Post('upload/chat')
-  @UseGuards(AuthGuard('jwt'), PhoneVerifiedGuard)
+  @UseGuards(GardeFonctionnaliteMediaChat, AuthGuard('jwt'), PhoneVerifiedGuard)
   @UseInterceptors(FileInterceptor('file'))
   async uploadChatAttachment(
     @CurrentUser('id') userId: string,

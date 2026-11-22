@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,17 +8,11 @@ import '../../core/errors/error_mapper.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/utils/formatters.dart';
-import '../../data/models/manual_payment_model.dart';
 import '../../data/repositories/artisan_repository.dart';
 import '../../providers/auth_provider.dart';
-import '../../providers/payment_manual_provider.dart';
 import '../../providers/profile_provider.dart';
-import '../../providers/subscription_provider.dart';
 import '../../providers/verification_provider.dart';
-import '../../providers/chat_provider.dart';
-import '../../services/chat_realtime_service.dart';
 import '../../services/location_service.dart';
-import '../common/recent_conversation_tile.dart';
 import '../common/app_snackbar.dart';
 
 class ArtisanDashboard extends ConsumerStatefulWidget {
@@ -53,8 +45,6 @@ class _ArtisanDashboardState extends ConsumerState<ArtisanDashboard>
   final ApiClient _api = ApiClient();
   final ArtisanRepository _artisanRepository = ArtisanRepository();
   final LocationService _locationService = LocationService();
-  final ChatRealtimeService _realtime = ChatRealtimeService();
-  StreamSubscription<ChatRealtimeEvent>? _realtimeSub;
 
   @override
   void initState() {
@@ -70,17 +60,11 @@ class _ArtisanDashboardState extends ConsumerState<ArtisanDashboard>
     Future.microtask(() {
       _bootstrapDashboard();
     });
-    _realtimeSub = _realtime.domainEvents.listen(_handleRealtimeEvent);
   }
 
   Future<void> _bootstrapDashboard() async {
     await _loadAvailability();
     await Future.wait([
-      ref.read(subscriptionProvider.notifier).loadStatus(),
-      ref
-          .read(paymentManualProvider.notifier)
-          .loadCurrentTransaction(refresh: true),
-      ref.read(chatProvider.notifier).loadConversations(),
       ref.read(verificationProvider.notifier).refresh(),
       _syncAvailabilityFromBackend(),
       _syncLocationToBackend(),
@@ -136,11 +120,6 @@ class _ArtisanDashboardState extends ConsumerState<ArtisanDashboard>
 
   Future<void> _onRefresh() async {
     await Future.wait([
-      ref.read(subscriptionProvider.notifier).loadStatus(),
-      ref
-          .read(paymentManualProvider.notifier)
-          .loadCurrentTransaction(refresh: true),
-      ref.read(chatProvider.notifier).loadConversations(),
       ref.read(verificationProvider.notifier).refresh(),
       _loadArtisanStats(silentRefresh: true),
       _loadReviewMetrics(silentRefresh: true),
@@ -251,9 +230,6 @@ class _ArtisanDashboardState extends ConsumerState<ArtisanDashboard>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.read(verificationProvider.notifier).refresh();
-      ref
-          .read(paymentManualProvider.notifier)
-          .loadCurrentTransaction(refresh: true);
       _syncLocationToBackend();
       _loadArtisanStats(silentRefresh: true);
       _loadReviewMetrics(silentRefresh: true);
@@ -262,88 +238,21 @@ class _ArtisanDashboardState extends ConsumerState<ArtisanDashboard>
 
   @override
   void dispose() {
-    _realtimeSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _animController.dispose();
     super.dispose();
-  }
-
-  void _handleRealtimeEvent(ChatRealtimeEvent event) {
-    final currentUserId = ref.read(authProvider).user?.id;
-    if (currentUserId == null || currentUserId.isEmpty) return;
-
-    final artisanUserId =
-        event.payload['artisanUserId']?.toString() ??
-        event.payload['artisan_user_id']?.toString();
-    final forCurrentArtisan =
-        artisanUserId != null && artisanUserId == currentUserId;
-
-    final shouldRefresh = switch (event.event) {
-      'userProfileUpdated' => true,
-      'verificationStatusUpdated' => true,
-      'subscriptionStatusUpdated' => true,
-      'artisanSubscriptionUpdated' => forCurrentArtisan,
-      'artisanReviewsUpdated' => forCurrentArtisan,
-      'artisanPortfolioUpdated' => forCurrentArtisan,
-      'artisanProfileUpdated' => forCurrentArtisan,
-      'notificationCreated' => _isArtisanDashboardNotification(event.payload),
-      _ => false,
-    };
-
-    if (!shouldRefresh) return;
-
-    _loadArtisanStats(silentRefresh: true);
-    _loadReviewMetrics(silentRefresh: true);
-    ref.read(subscriptionProvider.notifier).loadStatus();
-    ref.read(verificationProvider.notifier).refresh();
-  }
-
-  bool _isArtisanDashboardNotification(Map<String, dynamic> payload) {
-    final notif = payload['notification'];
-    if (notif is Map<String, dynamic>) {
-      final type = notif['type']?.toString().toUpperCase() ?? '';
-      return type == 'REVIEW_CREATED' ||
-          type == 'REVIEW_UPDATED' ||
-          type == 'SUBSCRIPTION_UPDATED' ||
-          type == 'PAYMENT_UPDATED' ||
-          type == 'DOCUMENT_APPROVED' ||
-          type == 'DOCUMENT_REJECTED';
-    }
-    return false;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final user = ref.watch(authProvider).user;
-    final subState = ref.watch(subscriptionProvider);
-    final manualPaymentState = ref.watch(paymentManualProvider);
-    final chatState = ref.watch(chatProvider);
     final vState = ref.watch(verificationProvider);
     final isDark = theme.brightness == Brightness.dark;
-    final isSubActive = subState.subscription?.isActive == true;
-    final subDaysRemaining = subState.subscription?.daysRemaining ?? 0;
-    final manualTx = manualPaymentState.currentTransaction;
-    final hasManualInProgress =
-        manualTx != null && (manualTx.isPending || manualTx.isPendingAdmin);
-    final hasManualRejected = manualTx?.isRejected == true;
     final showLocationAlert =
         !_isStatusCardsHydrating &&
         _isLocationMissing &&
-        (_isAvailable || isSubActive);
-
-    final showSubscriptionAlert =
-        !_isStatusCardsHydrating &&
-        (hasManualInProgress ||
-            hasManualRejected ||
-            (subState.hasLoaded &&
-                subState.error == null &&
-                (!isSubActive || subDaysRemaining <= 4)));
-
-    final unreadMessages = chatState.conversations.fold<int>(
-      0,
-      (sum, c) => sum + c.unreadCount,
-    );
+        _isAvailable;
     final isKpiRefreshingInBackground =
         _isStatsBackgroundRefreshing || _isReviewMetricsBackgroundRefreshing;
 
@@ -421,19 +330,6 @@ class _ArtisanDashboardState extends ConsumerState<ArtisanDashboard>
                   ),
                 ),
 
-                // ── Account status cards ──
-                if (showSubscriptionAlert)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                      child: _SubscriptionCard(
-                        subState: subState,
-                        manualTransaction: manualTx,
-                        onTap: () => context.push('/artisan/subscription'),
-                      ),
-                    ),
-                  ),
-
                 if (showLocationAlert)
                   SliverToBoxAdapter(
                     child: Padding(
@@ -448,7 +344,7 @@ class _ArtisanDashboardState extends ConsumerState<ArtisanDashboard>
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
                       20,
-                      showSubscriptionAlert ? 12 : 20,
+                      20,
                       20,
                       0,
                     ),
@@ -501,16 +397,6 @@ class _ArtisanDashboardState extends ConsumerState<ArtisanDashboard>
                             icon: Icons.visibility_outlined,
                             value: _isStatsLoading ? '--' : '$_profileViews48h',
                             label: 'dashboard.artisan.profile_views'.tr(),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _KpiCard(
-                            icon: Icons.mail_outline_rounded,
-                            value: '$unreadMessages',
-                            label: 'dashboard.artisan.unread_messages'.tr(),
-                            highlight: unreadMessages > 0,
-                            onTap: () => context.push('/chat'),
                           ),
                         ),
                       ],
@@ -607,13 +493,6 @@ class _ArtisanDashboardState extends ConsumerState<ArtisanDashboard>
                                   ),
                             ),
                             _ActionTile(
-                              icon: Icons.credit_card_outlined,
-                              label: 'subscription.title'.tr(),
-                              color: AppTheme.success,
-                              onTap: () =>
-                                  context.push('/artisan/subscription'),
-                            ),
-                            _ActionTile(
                               icon: Icons.settings_outlined,
                               label: 'settings.title'.tr(),
                               color: isDark
@@ -627,94 +506,6 @@ class _ArtisanDashboardState extends ConsumerState<ArtisanDashboard>
                     ),
                   ),
                 ),
-
-                // ── Recent conversations ──
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'dashboard.artisan.inbox'.tr(),
-                          style: theme.textTheme.headlineMedium,
-                        ),
-                        if (chatState.conversations.isNotEmpty)
-                          TextButton(
-                            onPressed: () => context.push('/chat'),
-                            child: Text('home.see_all'.tr()),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                if (chatState.conversations.isEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                      child: Container(
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: theme.cardTheme.color,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: theme.dividerColor),
-                        ),
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.chat_bubble_outline,
-                              size: 40,
-                              color: theme.textTheme.bodySmall?.color,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'chat.empty'.tr(),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.textTheme.bodySmall?.color,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      if (index >= 3) return null;
-                      final convo = chatState.conversations[index];
-                      return RecentConversationTile(
-                        name: convo.participantName,
-                        lastMessage: convo.lastMessage ?? '',
-                        unread: convo.unreadCount,
-                        lastMessageAt: convo.lastMessageAt,
-                        avatarUrl: convo.participantAvatarUrl,
-                        showUnavailableBadge:
-                            convo.participantRole == 'ARTISAN' &&
-                            convo.participantIsAvailable == false,
-                        onTap: () {
-                          final queryParams = <String, String>{
-                            'name': convo.participantName,
-                          };
-                          final role = convo.participantRole?.trim();
-                          if (role != null && role.isNotEmpty) {
-                            queryParams['participantRole'] = role;
-                          }
-                          if (convo.participantIsAvailable != null) {
-                            queryParams['participantIsAvailable'] =
-                                '${convo.participantIsAvailable}';
-                          }
-                          final avatar = convo.participantAvatarUrl?.trim();
-                          if (avatar != null && avatar.isNotEmpty) {
-                            queryParams['avatar'] = avatar;
-                          }
-                          final query = Uri(queryParameters: queryParams).query;
-                          context.push('/chat/${convo.id}?$query');
-                        },
-                      );
-                    }, childCount: chatState.conversations.length.clamp(0, 3)),
-                  ),
 
                 const SliverToBoxAdapter(child: SizedBox(height: 100)),
               ],
@@ -1008,162 +799,6 @@ class _LoopingMarqueeState extends State<_LoopingMarquee>
           ),
         );
       },
-    );
-  }
-}
-
-class _SubscriptionCard extends StatelessWidget {
-  final SubscriptionState subState;
-  final ManualPaymentModel? manualTransaction;
-  final VoidCallback onTap;
-
-  const _SubscriptionCard({
-    required this.subState,
-    required this.manualTransaction,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final sub = subState.subscription;
-    final isActive = sub?.isActive == true;
-    final hasSubscriptionRecord = sub != null && !sub.isPending;
-    final manual = manualTransaction;
-
-    final bool isManualPending =
-        manual != null && (manual.isPending || manual.isPendingAdmin);
-    final bool isManualRejected = manual?.isRejected == true;
-
-    final String statusText = isActive
-        ? 'subscription.expires_in'.tr(
-            namedArgs: {'days': '${sub!.daysRemaining}'},
-          )
-        : isManualPending
-        ? (manual.isPendingAdmin
-              ? 'subscription.manual.pending_admin'.tr()
-              : 'subscription.manual.pending'.tr())
-        : isManualRejected
-        ? 'subscription.manual.rejected'.tr()
-        : hasSubscriptionRecord
-        ? 'subscription.expired'.tr()
-        : 'subscription.none'.tr();
-
-    final String actionText = isManualPending
-        ? 'subscription.manual.view_pending'.tr()
-        : 'subscription.pay'.tr();
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: isActive ? AppTheme.goldGradient : null,
-          color: isActive ? null : theme.cardTheme.color,
-          borderRadius: BorderRadius.circular(16),
-          border: isActive
-              ? null
-              : Border.all(
-                  color: isManualPending
-                      ? AppTheme.warning.withValues(alpha: 0.55)
-                      : AppTheme.error.withValues(alpha: 0.5),
-                ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: isActive
-                        ? Colors.black.withValues(alpha: 0.15)
-                        : (isManualPending
-                              ? AppTheme.warning.withValues(alpha: 0.15)
-                              : AppTheme.error.withValues(alpha: 0.1)),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    isActive
-                        ? Icons.workspace_premium_rounded
-                        : (isManualPending
-                              ? Icons.hourglass_top_rounded
-                              : Icons.warning_amber_rounded),
-                    color: isActive
-                        ? Colors.black
-                        : (isManualPending ? AppTheme.warning : AppTheme.error),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'subscription.title'.tr(),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: isActive ? Colors.black : null,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        statusText,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isActive
-                              ? Colors.black87
-                              : (isManualPending
-                                    ? AppTheme.warning
-                                    : AppTheme.error),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (isActive)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 10),
-                    child: Icon(Icons.chevron_right, color: Colors.black54),
-                  ),
-              ],
-            ),
-            if (!isActive) ...[
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTheme.gold,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  actionText,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    height: 1.25,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

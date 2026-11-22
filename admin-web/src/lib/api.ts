@@ -6,11 +6,9 @@ import type {
   ArtisanProfile,
   AnalyticsData,
   ClientProfile,
-  SubscriptionRecord,
   ReviewRecord,
   ActivityLog,
   PaginatedResult,
-  PaymentManualRecord,
 } from "@/types";
 import { forceLogout, getUser, saveAuthUser } from "@/lib/auth";
 
@@ -268,17 +266,6 @@ export async function getClients(
   return toPaginatedResult<ClientProfile>(data, page, limit);
 }
 
-// Subscriptions
-export async function getSubscriptions(
-  page = 1,
-  limit = 50,
-): Promise<PaginatedResult<SubscriptionRecord>> {
-  const { data } = await api.get("/admin/subscriptions", {
-    params: { page, limit },
-  });
-  return toPaginatedResult<SubscriptionRecord>(data, page, limit);
-}
-
 // Reviews
 export async function getReviews(
   page = 1,
@@ -327,62 +314,6 @@ export async function fetchFileBlob(
     responseType: "blob",
   });
   return response.data as Blob;
-}
-
-// Manual payments
-export async function getManualPayments(
-  page = 1,
-  limit = 20,
-  status?: string,
-  scope?: "ACTIVE" | "HISTORY" | "ALL",
-): Promise<PaginatedResult<PaymentManualRecord>> {
-  const params: Record<string, string | number> = { page, limit };
-  if (status && status !== "all") {
-    params.status = status;
-  }
-  if (scope && scope !== "ALL") {
-    params.scope = scope;
-  }
-  const { data } = await api.get("/admin/payment-proofs", { params });
-  return toPaginatedResult<PaymentManualRecord>(data, page, limit);
-}
-
-export async function getManualPaymentDetails(
-  id: string,
-): Promise<PaymentManualRecord> {
-  const { data } = await api.get<PaymentManualRecord>(
-    `/admin/payment-proofs/${id}/details`,
-  );
-  return data;
-}
-
-export async function validateManualPayment(
-  id: string,
-  notes?: string,
-): Promise<void> {
-  await api.patch(`/admin/payment-proofs/${id}/validate`, { notes });
-}
-
-export async function rejectManualPayment(
-  id: string,
-  reason: string,
-): Promise<void> {
-  await api.patch(`/admin/payment-proofs/${id}/reject`, { reason });
-}
-
-export async function reopenManualPayment(
-  id: string,
-  reason?: string,
-): Promise<void> {
-  await api.patch(`/admin/payment-proofs/${id}/reopen`, { reason });
-}
-
-export async function markManualPaymentRefunded(id: string): Promise<void> {
-  await api.patch(`/admin/payment-proofs/${id}/mark-refunded`);
-}
-
-export async function deleteManualPayment(id: string): Promise<void> {
-  await api.delete(`/admin/payment-proofs/${id}`);
 }
 
 export { resolveApiUrl };

@@ -26,11 +26,6 @@ class AboutScreen extends StatelessWidget {
         icon: Icons.rule_folder_outlined,
       ),
       (
-        title: 'about.payment_title'.tr(),
-        body: 'about.payment_body'.tr(),
-        icon: Icons.account_balance_wallet_outlined,
-      ),
-      (
         title: 'about.legal_title'.tr(),
         body: 'about.legal_body'.tr(),
         icon: Icons.gavel_outlined,

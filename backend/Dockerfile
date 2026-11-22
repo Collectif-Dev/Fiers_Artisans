@@ -8,7 +8,7 @@ FROM node:22.22.3-bookworm-slim@sha256:e21fc383b50d5347dc7a9f1cae45b8f4e2f0d39f7
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --prefer-offline --no-audit --no-fund
 
 COPY . .
 
@@ -27,7 +27,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev --prefer-offline --no-audit --no-fund && npm cache clean --force
 
 COPY --from=build /app/dist ./dist
 

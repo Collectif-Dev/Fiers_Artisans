@@ -23,8 +23,6 @@ PRESERVED_VOLUMES=(
   mongo_data
   redis_data
   minio_data
-  grafana_data
-  prometheus_data
   portainer_data
 )
 
@@ -35,8 +33,6 @@ MANAGED_SERVICES=(
   mongodb
   redis
   minio
-  prometheus
-  grafana
   portainer
   nginx
 )
@@ -48,8 +44,6 @@ MANAGED_CONTAINERS=(
   fiers-mongodb
   fiers-redis
   fiers-minio
-  fiers-prometheus
-  fiers-grafana
   fiers-portainer
   fiers-nginx
 )

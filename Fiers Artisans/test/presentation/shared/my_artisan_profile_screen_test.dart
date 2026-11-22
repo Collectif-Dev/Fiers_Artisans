@@ -43,7 +43,6 @@ void main() {
       totalReviews: 24,
       isVerified: true,
       isAvailable: true,
-      hasActiveSubscription: true,
       categoryName: 'BTP',
       subcategoryName: 'Electricite',
     );
@@ -69,7 +68,6 @@ void main() {
                 'experience': 'Expérience',
                 'rating': 'Note',
                 'reviews_count': 'Nombre d\'avis',
-                'subscription': 'Abonnement',
                 'full_name': 'Identité',
                 'phone': 'Telephone',
                 'email': 'Email',
@@ -105,11 +103,9 @@ void main() {
                     'La visibilité publique dépend d\'une localisation GPS valide et d\'un profil rendu disponible.',
                 'professional_info_title': 'Informations professionnelles',
                 'professional_info_subtitle':
-                    'Présentation, disponibilité et état d\'abonnement',
+                    'Présentation de l\'activité et disponibilité',
                 'visible_now': 'Profil actuellement visible',
                 'not_visible_now': 'Profil non visible pour l\'instant',
-                'subscription_active': 'Abonnement actif',
-                'subscription_inactive': 'Abonnement inactif',
                 'card_title': 'Carte professionnelle',
                 'card_subtitle':
                     'Carte visuelle animée, pensée pour le partage en image',

@@ -1,15 +1,11 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AnalyticsService } from './analytics.service';
 import { AnalyticsController } from './analytics.controller';
-import { ActivityLog, ActivityLogSchema } from './schemas/activity-log.schema';
+import { ActivityLog } from './entities/activity-log.entity';
 
 @Module({
-  imports: [
-    MongooseModule.forFeature([
-      { name: ActivityLog.name, schema: ActivityLogSchema },
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([ActivityLog])],
   controllers: [AnalyticsController],
   providers: [AnalyticsService],
   exports: [AnalyticsService],

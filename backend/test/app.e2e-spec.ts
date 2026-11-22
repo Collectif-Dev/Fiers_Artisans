@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { HealthController } from '../src/modules/health/health.controller';
-import { PaymentMinioIndicator } from '../src/modules/health/indicators/payment-minio.indicator';
 import { AnalyticsService } from '../src/modules/analytics/analytics.service';
 
 describe('HealthController (e2e)', () => {
@@ -12,19 +11,11 @@ describe('HealthController (e2e)', () => {
       controllers: [HealthController],
       providers: [
         {
-          provide: PaymentMinioIndicator,
-          useValue: {
-            check: jest
-              .fn()
-              .mockResolvedValue({ bucket: 'payment-proofs', exists: true }),
-          },
-        },
-        {
           provide: AnalyticsService,
           useValue: {
             getLogRetentionStatus: jest
               .fn()
-              .mockResolvedValue({ ttlSeconds: 2_592_000 }),
+              .mockReturnValue({ ttlSeconds: 2_592_000 }),
           },
         },
       ],
@@ -38,9 +29,9 @@ describe('HealthController (e2e)', () => {
     await app.close();
   });
 
-  it('/health (GET)', async () => {
+  it('/health (GET)', () => {
     const controller = app.get(HealthController);
-    const body = await controller.check();
+    const body = controller.check();
 
     expect(body).toMatchObject({
       status: 'ok',
@@ -48,10 +39,6 @@ describe('HealthController (e2e)', () => {
     });
     expect(typeof body.timestamp).toBe('string');
     expect(typeof body.uptime).toBe('number');
-    expect(body.storage?.paymentProofsBucket).toEqual({
-      bucket: 'payment-proofs',
-      exists: true,
-    });
     expect(body.analytics?.activityLogsTtl).toEqual({
       ttlSeconds: 2_592_000,
     });

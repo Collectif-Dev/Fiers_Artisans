@@ -34,14 +34,10 @@ class NotificationRepository {
     return 0;
   }
 
-  Future<({int messagesUnread, int notificationsUnread, int totalUnread})>
-  getBadgeCounts() async {
+  Future<({int notificationsUnread, int totalUnread})> getBadgeCounts() async {
     final response = await _api.get(ApiEndpoints.notificationsBadgeCounts);
     final raw = response.data;
     if (raw is Map) {
-      final messagesUnread = _readInt(
-        raw['messagesUnread'] ?? raw['badgeMessages'],
-      );
       final notificationsUnread = _readInt(
         raw['notificationsUnread'] ?? raw['badgeNotifications'],
       );
@@ -49,13 +45,11 @@ class NotificationRepository {
         raw['totalUnread'] ?? raw['badgeTotal'],
       );
       return (
-        messagesUnread: messagesUnread,
         notificationsUnread: notificationsUnread,
-        totalUnread: totalUnread ?? messagesUnread + notificationsUnread,
+        totalUnread: totalUnread ?? notificationsUnread,
       );
     }
     return (
-      messagesUnread: 0,
       notificationsUnread: 0,
       totalUnread: 0,
     );

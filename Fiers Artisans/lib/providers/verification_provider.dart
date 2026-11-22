@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/verification_repository.dart';
 import 'session_scope_provider.dart';
 import '../services/push_notification_service.dart';
-import '../services/chat_realtime_service.dart';
 
 /// Document-level status for a single document family (identity or diploma).
 enum DocFamilyStatus { none, pending, approved, rejected }
@@ -83,9 +80,7 @@ class VerificationState {
 
 class VerificationNotifier extends StateNotifier<VerificationState> {
   final VerificationRepository _repo;
-  final ChatRealtimeService _realtime = ChatRealtimeService();
   final PushNotificationService _push = PushNotificationService();
-  StreamSubscription<ChatRealtimeEvent>? _realtimeSub;
   late final void Function() _onVerificationUpdate;
 
   VerificationNotifier(this._repo) : super(const VerificationState()) {
@@ -93,13 +88,6 @@ class VerificationNotifier extends StateNotifier<VerificationState> {
     // regardless of which screen is currently active.
     _onVerificationUpdate = () => refresh();
     _push.onVerificationUpdate = _onVerificationUpdate;
-    _realtimeSub = _realtime.domainEvents.listen((event) {
-      if (event.event == 'verificationStatusUpdated' ||
-          (event.event == 'notificationCreated' &&
-              _isVerificationNotification(event.payload))) {
-        refresh();
-      }
-    });
   }
 
   @override
@@ -107,7 +95,6 @@ class VerificationNotifier extends StateNotifier<VerificationState> {
     if (identical(_push.onVerificationUpdate, _onVerificationUpdate)) {
       _push.onVerificationUpdate = null;
     }
-    _realtimeSub?.cancel();
     super.dispose();
   }
 
@@ -184,14 +171,6 @@ class VerificationNotifier extends StateNotifier<VerificationState> {
     }
   }
 
-  bool _isVerificationNotification(Map<String, dynamic> payload) {
-    final notif = payload['notification'];
-    if (notif is Map<String, dynamic>) {
-      final type = notif['type']?.toString().toUpperCase();
-      return type == 'DOCUMENT_APPROVED' || type == 'DOCUMENT_REJECTED';
-    }
-    return false;
-  }
 }
 
 final verificationProvider =

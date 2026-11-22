@@ -12,10 +12,8 @@ import {
   Hammer,
   BarChart3,
   Users,
-  CreditCard,
   Star,
   FileText,
-  WalletCards,
 } from 'lucide-react';
 
 const navItems = [
@@ -24,8 +22,6 @@ const navItems = [
   { key: 'artisans', href: '/artisans', icon: Hammer },
   { key: 'analytics', href: '/analytics', icon: BarChart3 },
   { key: 'clients', href: '/clients', icon: Users },
-  { key: 'subscriptions', href: '/subscriptions', icon: CreditCard },
-  { key: 'manual_payments', href: '/payments/manual', icon: WalletCards },
   { key: 'reviews', href: '/reviews', icon: Star },
   { key: 'logs', href: '/logs', icon: FileText },
 ];

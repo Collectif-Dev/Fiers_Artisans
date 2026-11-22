@@ -12,12 +12,9 @@ import { cn } from '@/lib/utils';
 import {
   Users,
   Hammer,
-  CreditCard,
-  BadgeSwissFranc,
   ShieldAlert,
   Star,
   ArrowRight,
-  WalletCards,
 } from 'lucide-react';
 import type { DashboardStats } from '@/types';
 
@@ -64,10 +61,6 @@ export default function DashboardPage() {
       'VERIFICATION_REVIEWED',
       'REVIEW_CREATED',
       'REVIEW_DELETED',
-      'SUBSCRIPTION_UPDATED',
-      'PAYMENT_UPDATED',
-      'PAYMENT_MANUAL_NEW_PROOF',
-      'PAYMENT_MANUAL_UPDATED',
     ],
   });
 
@@ -89,7 +82,7 @@ export default function DashboardPage() {
       )}
 
       {/* KPI Grid */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           title={t('total_clients')}
           value={stats?.totalClients ?? 0}
@@ -103,27 +96,9 @@ export default function DashboardPage() {
           loading={loading}
         />
         <KpiCard
-          title={t('active_subscriptions')}
-          value={stats?.activeSubscriptions ?? 0}
-          icon={CreditCard}
-          loading={loading}
-        />
-        <KpiCard
-          title={t('total_revenue')}
-          value={stats?.totalRevenueFcfa ?? 0}
-          icon={BadgeSwissFranc}
-          loading={loading}
-        />
-        <KpiCard
           title={t('pending_verifications')}
           value={stats?.pendingVerifications ?? 0}
           icon={ShieldAlert}
-          loading={loading}
-        />
-        <KpiCard
-          title={t('manual_payments_pending')}
-          value={stats?.pendingManualPayments ?? 0}
-          icon={WalletCards}
           loading={loading}
         />
         <KpiCard
@@ -167,14 +142,6 @@ export default function DashboardPage() {
           >
             <Star className="mr-2 h-4 w-4" />
             {t('view_reviews')}
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Link>
-          <Link
-            href="/payments/manual?status=PENDING_ADMIN"
-            className={cn(buttonVariants({ variant: 'outline' }), 'no-underline')}
-          >
-            <WalletCards className="mr-2 h-4 w-4" />
-            {t('view_manual_payments')}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </CardContent>

@@ -21,7 +21,6 @@ class ArtisanModel {
   final bool isVerified;
   final bool isCertified;
   final bool isAvailable;
-  final bool hasActiveSubscription;
   final String? categoryId;
   final String? categoryName;
   final String? subcategoryId;
@@ -53,7 +52,6 @@ class ArtisanModel {
     this.isVerified = false,
     this.isCertified = false,
     this.isAvailable = true,
-    this.hasActiveSubscription = false,
     this.categoryId,
     this.categoryName,
     this.subcategoryId,
@@ -173,11 +171,6 @@ class ArtisanModel {
           profile['isAvailable'] ??
           json['is_available'] ??
           true,
-      hasActiveSubscription:
-          profile['is_subscription_active'] ??
-          profile['hasActiveSubscription'] ??
-          json['is_subscription_active'] ??
-          false,
       categoryId:
           profile['category_id']?.toString() ??
           profile['categoryId']?.toString() ??
@@ -286,7 +279,6 @@ class ArtisanModel {
     bool? isVerified,
     bool? isCertified,
     bool? isAvailable,
-    bool? hasActiveSubscription,
     String? categoryId,
     String? categoryName,
     String? subcategoryId,
@@ -318,8 +310,6 @@ class ArtisanModel {
       isVerified: isVerified ?? this.isVerified,
       isCertified: isCertified ?? this.isCertified,
       isAvailable: isAvailable ?? this.isAvailable,
-      hasActiveSubscription:
-          hasActiveSubscription ?? this.hasActiveSubscription,
       categoryId: categoryId ?? this.categoryId,
       categoryName: categoryName ?? this.categoryName,
       subcategoryId: subcategoryId ?? this.subcategoryId,

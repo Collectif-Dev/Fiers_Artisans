@@ -9,7 +9,6 @@ import { Subcategory } from '../categories/entities/subcategory.entity';
 import { UpdateArtisanProfileDto } from './dto/update-artisan-profile.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
 import { AnalyticsService } from '../analytics/analytics.service';
-import { ChatGateway } from '../chat/chat.gateway';
 import { MapVisibilityGateway } from './map-visibility.gateway';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 import { BusinessException } from '../../common/exceptions/business.exception';
@@ -34,7 +33,6 @@ export class UsersService {
     @InjectRepository(Subcategory)
     private readonly subcategoryRepository: Repository<Subcategory>,
     private readonly analyticsService: AnalyticsService,
-    private readonly chatGateway: ChatGateway,
     private readonly mapVisibilityGateway: MapVisibilityGateway,
     private readonly adminRealtimeService: AdminRealtimeService,
   ) {}
@@ -109,7 +107,6 @@ export class UsersService {
       id?: string;
       category_id: string;
       subcategory_id: string;
-      is_subscription_active: boolean;
     },
   ): Promise<void> {
     const profile = profileHint
@@ -117,13 +114,7 @@ export class UsersService {
       : await this.artisanProfileRepository.findOne({
           where: { user_id: artisanUserId },
           loadEagerRelations: false,
-          select: [
-            'id',
-            'user_id',
-            'category_id',
-            'subcategory_id',
-            'is_subscription_active',
-          ],
+          select: ['id', 'user_id', 'category_id', 'subcategory_id'],
         });
 
     if (!profile) {
@@ -134,7 +125,7 @@ export class UsersService {
 
     await this.mapVisibilityGateway.emitArtisanVisibilityUpdated({
       artisanUserId,
-      isAvailable: isAvailable && profile.is_subscription_active,
+      isAvailable,
       categoryId: profile.category_id,
       subcategoryId: profile.subcategory_id,
       latitude: rawLocation.latitude,
@@ -175,12 +166,12 @@ export class UsersService {
   async getArtisanPublicProfile(artisanId: string) {
     // Try by profile ID first, then by user ID (mobile sends userId)
     let profile = await this.artisanProfileRepository.findOne({
-      where: { id: artisanId, is_subscription_active: true },
+      where: { id: artisanId },
       relations: ['category', 'subcategory', 'user'],
     });
     if (!profile) {
       profile = await this.artisanProfileRepository.findOne({
-        where: { user: { id: artisanId }, is_subscription_active: true },
+        where: { user: { id: artisanId } },
         relations: ['category', 'subcategory', 'user'],
       });
     }
@@ -262,20 +253,12 @@ export class UsersService {
       dto.is_available !== undefined &&
       previousAvailability !== savedProfile.is_available
     ) {
-      this.chatGateway
-        .emitParticipantAvailabilityUpdated(
-          savedProfile.user_id,
-          savedProfile.is_available,
-        )
-        .catch(() => {});
-
       this.emitMapVisibilityUpdate(
         savedProfile.user_id,
         savedProfile.is_available,
         {
           category_id: savedProfile.category_id,
           subcategory_id: savedProfile.subcategory_id,
-          is_subscription_active: savedProfile.is_subscription_active,
         },
       ).catch(() => {});
     }
@@ -286,25 +269,7 @@ export class UsersService {
       categoryId: savedProfile.category_id,
       subcategoryId: savedProfile.subcategory_id,
       isAvailable: savedProfile.is_available,
-      isSubscriptionActive: savedProfile.is_subscription_active,
     });
-    this.chatGateway
-      .emitUserSyncEvent(savedProfile.user_id, 'userProfileUpdated', {
-        role: 'ARTISAN',
-        updatedAt: new Date().toISOString(),
-      })
-      .catch(() => {});
-    this.chatGateway
-      .emitGlobalSyncEvent('artisanProfileUpdated', {
-        artisanUserId: savedProfile.user_id,
-        artisanProfileId: savedProfile.id,
-        isAvailable: savedProfile.is_available,
-        categoryId: savedProfile.category_id,
-        subcategoryId: savedProfile.subcategory_id,
-        isSubscriptionActive: savedProfile.is_subscription_active,
-        updatedAt: new Date().toISOString(),
-      })
-      .catch(() => {});
 
     return this.attachLocationSnapshot(savedProfile);
   }
@@ -351,12 +316,6 @@ export class UsersService {
       city: saved.city,
       commune: saved.commune,
     });
-    this.chatGateway
-      .emitUserSyncEvent(saved.user_id, 'userProfileUpdated', {
-        role: 'CLIENT',
-        updatedAt: new Date().toISOString(),
-      })
-      .catch(() => {});
     return this.attachLocationSnapshot(saved);
   }
 
@@ -441,26 +400,12 @@ export class UsersService {
           }),
         );
       }
-      this.chatGateway
-        .emitUserSyncEvent(clientUserId, 'favoriteStatusUpdated', {
-          artisanUserId: artisanProfile.user_id,
-          isFavorite: true,
-          updatedAt: new Date().toISOString(),
-        })
-        .catch(() => {});
       return { is_favorite: true };
     }
 
     if (existing) {
       await this.favoriteArtisanRepository.delete(existing.id);
     }
-    this.chatGateway
-      .emitUserSyncEvent(clientUserId, 'favoriteStatusUpdated', {
-        artisanUserId: artisanProfile.user_id,
-        isFavorite: false,
-        updatedAt: new Date().toISOString(),
-      })
-      .catch(() => {});
     return { is_favorite: false };
   }
 
@@ -584,7 +529,6 @@ export class UsersService {
         this.emitMapVisibilityUpdate(userId, artisanProfile.is_available, {
           category_id: artisanProfile.category_id,
           subcategory_id: artisanProfile.subcategory_id,
-          is_subscription_active: artisanProfile.is_subscription_active,
         }).catch(() => {});
 
         this.adminRealtimeService.emit('ARTISAN_UPDATED', {
@@ -598,27 +542,6 @@ export class UsersService {
           longitude: snapshot.longitude,
           locationUpdatedAt: updatedAtIso,
         });
-        this.chatGateway
-          .emitUserSyncEvent(userId, 'userProfileUpdated', {
-            role: 'ARTISAN',
-            updatedAt: updatedAtIso,
-            locationUpdatedAt: updatedAtIso,
-          })
-          .catch(() => {});
-        this.chatGateway
-          .emitGlobalSyncEvent('artisanProfileUpdated', {
-            artisanUserId: userId,
-            artisanProfileId: artisanProfile.id,
-            isAvailable: artisanProfile.is_available,
-            categoryId: artisanProfile.category_id,
-            subcategoryId: artisanProfile.subcategory_id,
-            isSubscriptionActive: artisanProfile.is_subscription_active,
-            latitude: snapshot.latitude,
-            longitude: snapshot.longitude,
-            locationUpdatedAt: updatedAtIso,
-            updatedAt: updatedAtIso,
-          })
-          .catch(() => {});
       }
 
       return;
@@ -640,13 +563,6 @@ export class UsersService {
         longitude: snapshot.longitude,
         locationUpdatedAt: updatedAtIso,
       });
-      this.chatGateway
-        .emitUserSyncEvent(userId, 'userProfileUpdated', {
-          role: 'CLIENT',
-          updatedAt: updatedAtIso,
-          locationUpdatedAt: updatedAtIso,
-        })
-        .catch(() => {});
     }
   }
 

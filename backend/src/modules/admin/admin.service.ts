@@ -4,19 +4,7 @@ import { Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 import { ClientProfile } from '../users/entities/client-profile.entity';
-import {
-  Subscription,
-  SubscriptionStatus,
-} from '../subscription/entities/subscription.entity';
-import {
-  Payment,
-  PaymentStatus,
-} from '../subscription/entities/payment.entity';
 import { Review } from '../reviews/entities/review.entity';
-import {
-  PaymentManual,
-  PaymentManualStatus,
-} from '../payment-manual/entities/payment-manual.entity';
 import { VerificationService } from '../verification/verification.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { ReviewDocumentDto } from '../verification/dto/review-document.dto';
@@ -32,14 +20,8 @@ export class AdminService {
     private readonly artisanProfileRepository: Repository<ArtisanProfile>,
     @InjectRepository(ClientProfile)
     private readonly clientProfileRepository: Repository<ClientProfile>,
-    @InjectRepository(Subscription)
-    private readonly subscriptionRepository: Repository<Subscription>,
-    @InjectRepository(Payment)
-    private readonly paymentRepository: Repository<Payment>,
     @InjectRepository(Review)
     private readonly reviewRepository: Repository<Review>,
-    @InjectRepository(PaymentManual)
-    private readonly paymentManualRepository: Repository<PaymentManual>,
     private readonly verificationService: VerificationService,
     private readonly analyticsService: AnalyticsService,
     private readonly adminRealtimeService: AdminRealtimeService,
@@ -47,82 +29,22 @@ export class AdminService {
   ) {}
 
   async getDashboardStats() {
-    const [
-      totalClients,
-      totalArtisans,
-      activeSubscriptions,
-      totalRevenue,
-      pendingVerifications,
-      totalReviews,
-      pendingManualPayments,
-      totalManualRevenue,
-      monthlyManualRevenue,
-      manualValidationRate,
-    ] = await Promise.all([
-      this.userRepository
-        .createQueryBuilder('u')
-        .where('u.role = :role', { role: 'CLIENT' })
-        .getCount(),
-      this.artisanProfileRepository.count(),
-      this.subscriptionRepository.count({
-        where: { status: SubscriptionStatus.ACTIVE },
-      }),
-      this.paymentRepository
-        .createQueryBuilder('p')
-        .select('COALESCE(SUM(p.amount_fcfa), 0)', 'total')
-        .where('p.status = :status', { status: PaymentStatus.SUCCESS })
-        .getRawOne()
-        .then((r) => parseInt(r.total, 10)),
-      this.verificationService.countPendingDocuments(),
-      this.reviewRepository.count(),
-      this.paymentManualRepository.count({
-        where: { status: PaymentManualStatus.PENDING_ADMIN },
-      }),
-      this.paymentManualRepository
-        .createQueryBuilder('pm')
-        .select('COALESCE(SUM(pm.amount_fcfa), 0)', 'total')
-        .where('pm.status = :status', { status: PaymentManualStatus.COMPLETED })
-        .getRawOne()
-        .then((r) => parseInt(r.total, 10)),
-      this.paymentManualRepository
-        .createQueryBuilder('pm')
-        .select('COALESCE(SUM(pm.amount_fcfa), 0)', 'total')
-        .where('pm.status = :status', { status: PaymentManualStatus.COMPLETED })
-        .andWhere(
-          "DATE_TRUNC('month', pm.validated_at) = DATE_TRUNC('month', NOW())",
-        )
-        .getRawOne()
-        .then((r) => parseInt(r.total, 10)),
-      this.paymentManualRepository
-        .createQueryBuilder('pm')
-        .select(
-          `CASE
-             WHEN COUNT(*) = 0 THEN 0
-             ELSE ROUND((SUM(CASE WHEN pm.status = :completed THEN 1 ELSE 0 END)::numeric / COUNT(*)) * 100, 2)
-           END`,
-          'rate',
-        )
-        .where('pm.status IN (:...statuses)', {
-          statuses: [
-            PaymentManualStatus.COMPLETED,
-            PaymentManualStatus.REJECTED,
-          ],
-          completed: PaymentManualStatus.COMPLETED,
-        })
-        .getRawOne()
-        .then((r) => parseFloat(r.rate || '0')),
-    ]);
+    const [totalClients, totalArtisans, pendingVerifications, totalReviews] =
+      await Promise.all([
+        this.userRepository
+          .createQueryBuilder('u')
+          .where('u.role = :role', { role: 'CLIENT' })
+          .getCount(),
+        this.artisanProfileRepository.count(),
+        this.verificationService.countPendingDocuments(),
+        this.reviewRepository.count(),
+      ]);
 
     return {
       totalClients,
       totalArtisans,
-      activeSubscriptions,
-      totalRevenueFcfa: totalRevenue + totalManualRevenue,
       pendingVerifications,
       totalReviews,
-      pendingManualPayments,
-      monthlyManualRevenueFcfa: monthlyManualRevenue,
-      manualValidationRate,
     };
   }
 
@@ -164,7 +86,6 @@ export class AdminService {
       .leftJoinAndSelect('ap.user', 'user')
       .leftJoinAndSelect('ap.category', 'category')
       .leftJoinAndSelect('ap.subcategory', 'subcategory')
-      .leftJoinAndSelect('ap.subscription', 'subscription')
       .orderBy('ap.created_at', 'DESC');
 
     if (search?.trim()) {
@@ -208,33 +129,6 @@ export class AdminService {
         `(cp.first_name ILIKE :search OR cp.last_name ILIKE :search OR user.phone_number ILIKE :search)`,
         { search: `%${search.trim()}%` },
       );
-    }
-
-    const [data, total] = await query
-      .skip((pagination.page - 1) * pagination.limit)
-      .take(pagination.limit)
-      .getManyAndCount();
-
-    return {
-      data,
-      total,
-      page: pagination.page,
-      limit: pagination.limit,
-    };
-  }
-
-  // ── Subscriptions ───────────────────────────────────────────
-  async listSubscriptions(page?: number, limit?: number, status?: string) {
-    const pagination = this.normalizePagination(page, limit);
-    const query = this.subscriptionRepository
-      .createQueryBuilder('s')
-      .leftJoinAndSelect('s.artisan_profile', 'artisan_profile')
-      .leftJoinAndSelect('artisan_profile.user', 'user')
-      .leftJoinAndSelect('s.payments', 'payments')
-      .orderBy('s.created_at', 'DESC');
-
-    if (status?.trim()) {
-      query.andWhere('s.status = :status', { status: status.trim() });
     }
 
     const [data, total] = await query

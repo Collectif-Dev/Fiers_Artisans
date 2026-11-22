@@ -38,17 +38,7 @@ const ACTION_TYPES = [
   'PROFILE_VIEW',
   'CONTACT_CLICK',
   'LOGIN',
-  'PAYMENT_ATTEMPT',
   'REGISTRATION',
-  'SUBSCRIPTION_UPDATED',
-  'PAYMENT_MANUAL_INITIATED',
-  'PROOF_SUBMITTED',
-  'PROOF_VALIDATED',
-  'PAYMENT_MANUAL_REJECTED',
-  'PAYMENT_MANUAL_REOPENED',
-  'PAYMENT_MANUAL_EXPIRED',
-  'PAYMENT_MANUAL_SOFT_DELETED',
-  'REFUND_PROCESSED',
 ] as const;
 
 export default function LogsPage() {
@@ -111,8 +101,6 @@ export default function LogsPage() {
         return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">{action}</Badge>;
       case 'REGISTRATION':
         return <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{action}</Badge>;
-      case 'PAYMENT_ATTEMPT':
-        return <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">{action}</Badge>;
       case 'SEARCH':
         return <Badge variant="secondary">{action}</Badge>;
       case 'PROFILE_VIEW':

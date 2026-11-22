@@ -29,7 +29,6 @@ class PushNotificationService {
   /// Callback invoked when a verification-related push arrives.
   VoidCallback? onVerificationUpdate;
   VoidCallback? onReviewUpdate;
-  VoidCallback? onSubscriptionUpdate;
   VoidCallback? onNotificationTapped;
 
   void setAppInForeground(bool inForeground) {
@@ -113,9 +112,6 @@ class PushNotificationService {
       return;
     }
 
-    if (type == 'SUBSCRIPTION_UPDATED' || type == 'PAYMENT_UPDATED') {
-      onSubscriptionUpdate?.call();
-    }
   }
 
   void _handleMessageOpenedApp(RemoteMessage message) {

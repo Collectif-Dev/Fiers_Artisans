@@ -4,30 +4,28 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
 import { InjectRepository } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
 import { Repository } from 'typeorm';
-import { PortfolioItem } from './schemas/portfolio-item.schema';
+import { PortfolioItem } from './entities/portfolio-item.entity';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
-import { ChatGateway } from '../chat/chat.gateway';
 
 type PortfolioImageObject = { bucket: string; objectKey: string };
+type PortfolioData = Record<string, unknown>;
 
 @Injectable()
 export class PortfolioService {
   constructor(
-    @InjectModel(PortfolioItem.name)
-    private readonly portfolioModel: Model<PortfolioItem>,
+    @InjectRepository(PortfolioItem)
+    private readonly portfolioRepository: Repository<PortfolioItem>,
     @InjectRepository(ArtisanProfile)
     private readonly artisanProfileRepository: Repository<ArtisanProfile>,
     private readonly configService: ConfigService,
-    private readonly chatGateway: ChatGateway,
   ) {}
 
   async create(
     userId: string,
-    dto: any,
+    dto: PortfolioData,
     requestBaseUrl?: string,
   ): Promise<Record<string, any>> {
     const profile = await this.artisanProfileRepository.findOne({
@@ -37,20 +35,19 @@ export class PortfolioService {
 
     const imageObjects = this.resolveImageObjects(dto);
     const rest = { ...(dto ?? {}) };
-    delete (rest as Record<string, any>).imageUrls;
-    delete (rest as Record<string, any>).imageObjects;
-    delete (rest as Record<string, any>).images;
+    delete rest.imageUrls;
+    delete rest.imageObjects;
+    delete rest.images;
 
-    const created = await this.portfolioModel.create({
+    const created = this.portfolioRepository.create({
+      id: randomUUID(),
       artisanProfileId: profile.id,
       ...rest,
       imageObjects,
       imageUrls: imageObjects.map((img) => this.toStorageMediaValue(img)),
     });
-
-    this.emitPortfolioUpdated(profile.user_id, profile.id).catch(() => {});
-
-    return this.toResponseItem(created, requestBaseUrl);
+    const saved = await this.portfolioRepository.save(created);
+    return this.toResponseItem(saved, requestBaseUrl);
   }
 
   async findMyItems(
@@ -62,10 +59,10 @@ export class PortfolioService {
     });
     if (!profile) throw new NotFoundException('Profil artisan non trouvé.');
 
-    const items = await this.portfolioModel
-      .find({ artisanProfileId: profile.id })
-      .sort({ createdAt: -1 })
-      .exec();
+    const items = await this.portfolioRepository.find({
+      where: { artisanProfileId: profile.id },
+      order: { createdAt: 'DESC' },
+    });
 
     return Promise.all(
       items.map((item) => this.toResponseItem(item, requestBaseUrl)),
@@ -76,10 +73,10 @@ export class PortfolioService {
     artisanId: string,
     requestBaseUrl?: string,
   ): Promise<Record<string, any>[]> {
-    const items = await this.portfolioModel
-      .find({ artisanProfileId: artisanId })
-      .sort({ createdAt: -1 })
-      .exec();
+    const items = await this.portfolioRepository.find({
+      where: { artisanProfileId: artisanId },
+      order: { createdAt: 'DESC' },
+    });
 
     return Promise.all(
       items.map((item) => this.toResponseItem(item, requestBaseUrl)),
@@ -89,7 +86,7 @@ export class PortfolioService {
   async update(
     userId: string,
     itemId: string,
-    dto: any,
+    dto: PortfolioData,
     requestBaseUrl?: string,
   ): Promise<Record<string, any>> {
     const profile = await this.artisanProfileRepository.findOne({
@@ -97,7 +94,9 @@ export class PortfolioService {
     });
     if (!profile) throw new NotFoundException('Profil artisan non trouvé.');
 
-    const item = await this.portfolioModel.findById(itemId).exec();
+    const item = await this.portfolioRepository.findOne({
+      where: { id: itemId },
+    });
     if (!item) throw new NotFoundException('Réalisation non trouvée.');
     if (item.artisanProfileId !== profile.id) {
       throw new ForbiddenException('Accès non autorisé.');
@@ -105,9 +104,9 @@ export class PortfolioService {
 
     const imageObjects = this.resolveImageObjects(dto);
     const rest = { ...(dto ?? {}) };
-    delete (rest as Record<string, any>).imageUrls;
-    delete (rest as Record<string, any>).imageObjects;
-    delete (rest as Record<string, any>).images;
+    delete rest.imageUrls;
+    delete rest.imageObjects;
+    delete rest.images;
 
     Object.assign(item, rest);
     if (imageObjects.length > 0) {
@@ -115,8 +114,7 @@ export class PortfolioService {
       item.imageUrls = imageObjects.map((img) => this.toStorageMediaValue(img));
     }
 
-    const saved = await item.save();
-    this.emitPortfolioUpdated(profile.user_id, profile.id).catch(() => {});
+    const saved = await this.portfolioRepository.save(item);
     return this.toResponseItem(saved, requestBaseUrl);
   }
 
@@ -126,41 +124,22 @@ export class PortfolioService {
     });
     if (!profile) throw new NotFoundException('Profil artisan non trouvé.');
 
-    const item = await this.portfolioModel.findById(itemId).exec();
+    const item = await this.portfolioRepository.findOne({
+      where: { id: itemId },
+    });
     if (!item) throw new NotFoundException('Réalisation non trouvée.');
     if (item.artisanProfileId !== profile.id) {
       throw new ForbiddenException('Accès non autorisé.');
     }
 
-    await this.portfolioModel.findByIdAndDelete(itemId).exec();
-    this.emitPortfolioUpdated(profile.user_id, profile.id).catch(() => {});
-  }
-
-  private async emitPortfolioUpdated(
-    artisanUserId: string,
-    artisanProfileId: string,
-  ): Promise<void> {
-    const payload = {
-      artisanUserId,
-      artisanProfileId,
-      updatedAt: new Date().toISOString(),
-    };
-    await this.chatGateway.emitGlobalSyncEvent(
-      'artisanPortfolioUpdated',
-      payload,
-    );
-    await this.chatGateway.emitUserSyncEvent(
-      artisanUserId,
-      'artisanPortfolioUpdated',
-      payload,
-    );
+    await this.portfolioRepository.remove(item);
   }
 
   private async toResponseItem(
     item: PortfolioItem,
     requestBaseUrl?: string,
   ): Promise<Record<string, any>> {
-    const raw = item.toObject() as Record<string, any>;
+    const raw = { ...item } as Record<string, unknown>;
     const imageObjects = this.resolveImageObjects(raw);
 
     const shouldPersistImageObjects =
@@ -168,19 +147,9 @@ export class PortfolioService {
       (!Array.isArray(raw.imageObjects) || raw.imageObjects.length === 0);
 
     if (shouldPersistImageObjects) {
-      await this.portfolioModel
-        .updateOne(
-          { _id: raw._id },
-          {
-            $set: {
-              imageObjects,
-              imageUrls: imageObjects.map((img) =>
-                this.toStorageMediaValue(img),
-              ),
-            },
-          },
-        )
-        .exec();
+      item.imageObjects = imageObjects;
+      item.imageUrls = imageObjects.map((img) => this.toStorageMediaValue(img));
+      await this.portfolioRepository.save(item);
     }
 
     const baseUrl = this.resolvePublicBaseUrl(requestBaseUrl);
@@ -191,14 +160,16 @@ export class PortfolioService {
     return raw;
   }
 
-  private resolveImageObjects(source: any): PortfolioImageObject[] {
+  private resolveImageObjects(source: unknown): PortfolioImageObject[] {
+    const data =
+      source && typeof source === 'object' ? (source as PortfolioData) : {};
     const fromObjects = this.parseImageObjects(
-      source?.imageObjects ?? source?.images,
+      data.imageObjects ?? data.images,
     );
     if (fromObjects.length > 0) {
       return fromObjects;
     }
-    return this.parseImageUrls(source?.imageUrls);
+    return this.parseImageUrls(data.imageUrls);
   }
 
   private parseImageObjects(values: unknown): PortfolioImageObject[] {
@@ -209,8 +180,11 @@ export class PortfolioService {
     const normalized: PortfolioImageObject[] = [];
     for (const value of values) {
       if (!value || typeof value !== 'object') continue;
-      const bucket = String(value.bucket ?? '').trim();
-      const objectKey = String(value.objectKey ?? '').trim();
+      const object = value as Record<string, unknown>;
+      const bucket =
+        typeof object.bucket === 'string' ? object.bucket.trim() : '';
+      const objectKey =
+        typeof object.objectKey === 'string' ? object.objectKey.trim() : '';
       if (!bucket || !objectKey) continue;
       normalized.push({ bucket, objectKey });
     }

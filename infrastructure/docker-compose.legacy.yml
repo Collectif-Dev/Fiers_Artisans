@@ -1,0 +1,37 @@
+# Compatibilité temporaire des anciennes APK.
+#
+# Ce fichier ajoute MongoDB et les modules legacy au Compose moderne. Il ne doit
+# pas être utilisé après la fin de la fenêtre de compatibilité mobile.
+
+services:
+  api:
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      LEGACY_FEATURES_ENABLED: "true"
+      MONGO_HOST: mongodb
+      MONGO_PORT: 27017
+
+  mongodb:
+    image: mongo:7@sha256:8ecb514b00bdcc0bde67ef4e6c330385377a9dc68e24ee94e28c07c891647348
+    container_name: fiers-mongodb
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+      - ./mongodb/init.js:/docker-entrypoint-initdb.d/init.js
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-fiers_artisans}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?MONGO_PASSWORD est requis — vérifiez votre .env}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-fiers_artisans}
+    networks:
+      - fiers-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "-u", "${MONGO_USER:-fiers_artisans}", "-p", "${MONGO_PASSWORD}", "--authenticationDatabase", "admin", "--quiet"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  mongo_data:

@@ -22,7 +22,12 @@ export default registerAs('minio', () => ({
     portfolio: process.env.MINIO_BUCKET_PORTFOLIO || 'portfolio',
     documents: process.env.MINIO_BUCKET_DOCUMENTS || 'documents',
     media: process.env.MINIO_BUCKET_MEDIA || 'media',
-    paymentProofs: process.env.MINIO_PAYMENT_PROOF_BUCKET || 'payment-proofs',
     profiles: process.env.MINIO_PROFILES_BUCKET || 'profiles',
+    ...(process.env.LEGACY_FEATURES_ENABLED !== 'false'
+      ? {
+          paymentProofs:
+            process.env.MINIO_PAYMENT_PROOF_BUCKET || 'payment-proofs',
+        }
+      : {}),
   },
 }));

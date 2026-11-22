@@ -9,7 +9,6 @@ import { ClientProfile } from './entities/client-profile.entity';
 import { FavoriteArtisan } from './entities/favorite-artisan.entity';
 import { Subcategory } from '../categories/entities/subcategory.entity';
 import { AnalyticsModule } from '../analytics/analytics.module';
-import { ChatModule } from '../chat/chat.module';
 import { MapVisibilityGateway } from './map-visibility.gateway';
 
 @Module({
@@ -23,7 +22,6 @@ import { MapVisibilityGateway } from './map-visibility.gateway';
       Subcategory,
     ]),
     AnalyticsModule,
-    ChatModule,
   ],
   controllers: [UsersController, PublicArtisanController],
   providers: [UsersService, MapVisibilityGateway],

@@ -31,7 +31,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           subtitle: 'onboarding.step1_subtitle'.tr(),
         ),
         _OnboardingPage(
-          icon: Icons.chat_bubble_outline_rounded,
+          icon: Icons.phone_in_talk_outlined,
           title: 'onboarding.step2_title'.tr(),
           subtitle: 'onboarding.step2_subtitle'.tr(),
         ),

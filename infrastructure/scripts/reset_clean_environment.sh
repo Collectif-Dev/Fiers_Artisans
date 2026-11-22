@@ -8,6 +8,7 @@ ENV_FILES=("$REPO_ROOT/.env" "$INFRA_DIR/.env")
 COMPOSE_FILES=(
   "$INFRA_DIR/docker-compose.yml"
   "$INFRA_DIR/docker-compose.dev.yml"
+  "$INFRA_DIR/docker-compose.legacy.yml"
   "$INFRA_DIR/docker-compose.portainer.yml"
 )
 COMPOSE_ARGS=()
@@ -106,14 +107,12 @@ The script does not use FLUSHALL. It deletes only these known app prefixes:
 
   otp:*
   auth:pin:*
-  PAYMENT_UPLOAD:*
-  PAYMENT_SUBMIT_THROTTLE:*
 
 MinIO policy
 ------------
 The script processes these buckets:
 
-  portfolio, documents, media, payment-proofs, profiles
+  portfolio, documents, media, profiles
 
 It preserves:
 
@@ -281,7 +280,6 @@ init_compose_args
 : "${MINIO_BUCKET_PORTFOLIO:=portfolio}"
 : "${MINIO_BUCKET_DOCUMENTS:=documents}"
 : "${MINIO_BUCKET_MEDIA:=media}"
-: "${MINIO_PAYMENT_PROOF_BUCKET:=payment-proofs}"
 : "${MINIO_PROFILES_BUCKET:=profiles}"
 : "${MINIO_MC_IMAGE:=minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727}"
 
@@ -299,15 +297,12 @@ trap cleanup EXIT
 REDIS_RESET_PATTERNS=(
   'otp:*'
   'auth:pin:*'
-  'PAYMENT_UPLOAD:*'
-  'PAYMENT_SUBMIT_THROTTLE:*'
 )
 
 MINIO_RESET_BUCKETS=(
   "$MINIO_BUCKET_PORTFOLIO"
   "$MINIO_BUCKET_DOCUMENTS"
   "$MINIO_BUCKET_MEDIA"
-  "$MINIO_PAYMENT_PROOF_BUCKET"
   "$MINIO_PROFILES_BUCKET"
 )
 
@@ -611,6 +606,10 @@ DECLARE
     'categories',
     'subcategories',
     'users',
+    'subscriptions',
+    'payments',
+    'payment_manual',
+    'payment_proof',
     'spatial_ref_sys'
   ];
 BEGIN
@@ -806,14 +805,6 @@ SELECT
   COUNT(*) FILTER (WHERE role <> 'ADMIN') AS non_admin_users
 FROM public.users;
 
-SELECT 'subscriptions' AS table_name, COUNT(*) AS rows FROM public.subscriptions
-UNION ALL
-SELECT 'payments', COUNT(*) FROM public.payments
-UNION ALL
-SELECT 'payment_manual', COUNT(*) FROM public.payment_manual
-UNION ALL
-SELECT 'payment_proof', COUNT(*) FROM public.payment_proof
-UNION ALL
 SELECT 'reviews', COUNT(*) FROM public.reviews;
 SQL
 

@@ -1,18 +1,23 @@
 # ══════════════════════════════════════════════════════════════════════
 # Fiers Artisans — Docker Compose
 # ══════════════════════════════════════════════════════════════════════
-# IMPORTANT : Toujours lancer avec --env-file depuis la racine du projet :
+# Stack moderne (PostgreSQL, Redis et MinIO). Toujours lancer avec --env-file
+# depuis la racine du projet :
 #   cd infrastructure
 #   docker compose --env-file ../.env -f docker-compose.yml -f docker-compose.dev.yml up -d
 #
 # Ou depuis la racine :
 #   docker compose --env-file .env -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.dev.yml up -d
 #
+# Compatibilité legacy temporaire (MongoDB et anciennes routes) : ajouter
+# -f docker-compose.legacy.yml. Le fichier legacy doit rester activé uniquement
+# pendant la fenêtre de compatibilité des anciennes APK.
+#
 # Liens locaux (avec docker-compose.dev.yml) :
 #   - Admin Web : http://localhost:3002
 #   - API       : http://localhost:3000/api/v1
 #   - Health    : http://localhost:3000/api/v1/health
-#   - Grafana   : http://localhost:3001
+#   - PostgreSQL: localhost:5434 en développement uniquement
 # ══════════════════════════════════════════════════════════════════════
 
 services:
@@ -28,8 +33,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      mongodb:
-        condition: service_started
       redis:
         condition: service_healthy
       minio:
@@ -41,12 +44,12 @@ services:
       # Overrides pour Docker — les services sont accessibles via leur nom de service
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
-      - MONGO_HOST=mongodb
-      - MONGO_PORT=27017
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - MINIO_ENDPOINT=minio
       - MINIO_PORT=9000
+      # Le Compose de référence démarre le mode moderne sans MongoDB.
+      - LEGACY_FEATURES_ENABLED=false
     networks:
       - fiers-network
     healthcheck:
@@ -115,27 +118,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── MongoDB 7 ──────────────────────────────────────────────────────
-  mongodb:
-    image: mongo:7@sha256:8ecb514b00bdcc0bde67ef4e6c330385377a9dc68e24ee94e28c07c891647348
-    container_name: fiers-mongodb
-    restart: unless-stopped
-    volumes:
-      - mongo_data:/data/db
-      - ./mongodb/init.js:/docker-entrypoint-initdb.d/init.js
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-fiers_artisans}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?MONGO_PASSWORD est requis — vérifiez votre .env}
-      MONGO_INITDB_DATABASE: ${MONGO_DB:-fiers_artisans}
-    networks:
-      - fiers-network
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')", "-u", "${MONGO_USER:-fiers_artisans}", "-p", "${MONGO_PASSWORD}", "--authenticationDatabase", "admin", "--quiet"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-
   # ── Redis 7 ────────────────────────────────────────────────────────
   redis:
     image: redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
@@ -156,7 +138,9 @@ services:
 
   # ── MinIO (S3-compatible) — Réseau interne uniquement en prod ──────
   minio:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    # MINIO_IMAGE permet au développement local d'utiliser une image validée
+    # dans le registre interne ou déjà chargée, sans modifier la production.
+    image: ${MINIO_IMAGE:-minio/minio:RELEASE.2025-09-07T16-13-09Z@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e}
     container_name: fiers-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
@@ -168,7 +152,7 @@ services:
     networks:
       - fiers-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:9000/minio/health/live"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -206,54 +190,11 @@ services:
         max-size: "10m"
         max-file: "5"
 
-  # ── Prometheus — Monitoring ────────────────────────────────────────
-  prometheus:
-    image: prom/prometheus:v3.2.1@sha256:69f5241418838263316593f7274a304b095c40bcf22e57272865da91bd60a8ac
-    container_name: fiers-prometheus
-    restart: unless-stopped
-    volumes:
-      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus_data:/prometheus
-    networks:
-      - fiers-network
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/healthy"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-
-  # ── Grafana — Dashboards ───────────────────────────────────────────
-  grafana:
-    image: grafana/grafana:11.6.4@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2
-    container_name: fiers-grafana
-    restart: unless-stopped
-    environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
-    volumes:
-      - grafana_data:/var/lib/grafana
-      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
-    depends_on:
-      prometheus:
-        condition: service_healthy
-    networks:
-      - fiers-network
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 20s
-
 networks:
   fiers-network:
     driver: bridge
 
 volumes:
   postgres_data:
-  mongo_data:
   redis_data:
   minio_data:
-  prometheus_data:
-  grafana_data:

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,13 +5,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
-import '../../providers/chat_provider.dart';
 import '../../providers/categories_provider.dart';
 import '../../providers/favorites_provider.dart';
-import '../../services/chat_realtime_service.dart';
 import '../common/artisan_card.dart';
 import '../common/category_chip.dart';
-import '../common/recent_conversation_tile.dart';
 import '../common/skeleton_loader.dart';
 
 class ClientDashboard extends ConsumerStatefulWidget {
@@ -28,8 +23,6 @@ class _ClientDashboardState extends ConsumerState<ClientDashboard>
   late AnimationController _animController;
   late Animation<double> _fadeIn;
   List<String> _recentlyViewed = [];
-  final ChatRealtimeService _realtime = ChatRealtimeService();
-  StreamSubscription<ChatRealtimeEvent>? _realtimeSub;
 
   @override
   void initState() {
@@ -45,11 +38,9 @@ class _ClientDashboardState extends ConsumerState<ClientDashboard>
     Future.microtask(() async {
       await Future.wait([
         ref.read(categoriesProvider.notifier).load(),
-        ref.read(chatProvider.notifier).loadConversations(),
         ref.read(favoritesProvider.notifier).loadFavorites(),
       ]);
     });
-    _realtimeSub = _realtime.domainEvents.listen(_onRealtimeEvent);
   }
 
   Future<void> _loadRecentlyViewed() async {
@@ -61,24 +52,8 @@ class _ClientDashboardState extends ConsumerState<ClientDashboard>
 
   @override
   void dispose() {
-    _realtimeSub?.cancel();
     _animController.dispose();
     super.dispose();
-  }
-
-  void _onRealtimeEvent(ChatRealtimeEvent event) {
-    final shouldRefreshFavorites = switch (event.event) {
-      'favoriteStatusUpdated' => true,
-      'artisanProfileUpdated' => true,
-      'artisanReviewsUpdated' => true,
-      'artisanPortfolioUpdated' => true,
-      'artisanSubscriptionUpdated' => true,
-      _ => false,
-    };
-
-    if (shouldRefreshFavorites) {
-      ref.read(favoritesProvider.notifier).loadFavorites();
-    }
   }
 
   @override
@@ -86,7 +61,6 @@ class _ClientDashboardState extends ConsumerState<ClientDashboard>
     final theme = Theme.of(context);
     final user = ref.watch(authProvider).user;
     final catState = ref.watch(categoriesProvider);
-    final chatState = ref.watch(chatProvider);
     final favoritesState = ref.watch(favoritesProvider);
 
     return Scaffold(
@@ -96,7 +70,6 @@ class _ClientDashboardState extends ConsumerState<ClientDashboard>
           onRefresh: () async {
             await Future.wait([
               ref.read(categoriesProvider.notifier).load(),
-              ref.read(chatProvider.notifier).loadConversations(),
               ref.read(favoritesProvider.notifier).loadFavorites(),
               _loadRecentlyViewed(),
             ]);
@@ -461,155 +434,6 @@ class _ClientDashboardState extends ConsumerState<ClientDashboard>
                 ],
 
                 const SliverToBoxAdapter(child: SizedBox(height: 24)),
-
-                // ── Recent conversations (with artisans) ──
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final textScale = MediaQuery.textScalerOf(
-                          context,
-                        ).scale(1);
-                        final isCompact =
-                            constraints.maxWidth < 380 || textScale > 1.08;
-
-                        final seeAllButton = TextButton(
-                          onPressed: () => context.push('/chat'),
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(0, 36),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                          ),
-                          child: Text(
-                            'home.see_all'.tr(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        );
-
-                        if (isCompact) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'dashboard.client.inbox'.tr(),
-                                style: theme.textTheme.headlineMedium,
-                              ),
-                              if (chatState.conversations.isNotEmpty)
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: seeAllButton,
-                                ),
-                            ],
-                          );
-                        }
-
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                'dashboard.client.inbox'.tr(),
-                                style: theme.textTheme.headlineMedium,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (chatState.conversations.isNotEmpty)
-                              seeAllButton,
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ),
-
-                if (chatState.isLoading && chatState.conversations.isEmpty)
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) => Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                        child: SkeletonLoader(
-                          width: double.infinity,
-                          height: 72,
-                          borderRadius: 12,
-                        ),
-                      ),
-                      childCount: 3,
-                    ),
-                  )
-                else if (chatState.conversations.isEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                      child: Container(
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: theme.cardTheme.color,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: theme.dividerColor),
-                        ),
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.chat_bubble_outline,
-                              size: 40,
-                              color: theme.textTheme.bodySmall?.color,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'chat.empty'.tr(),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.textTheme.bodySmall?.color,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      if (index >= 3) return null;
-                      final convo = chatState.conversations[index];
-
-                      return RecentConversationTile(
-                        name: convo.participantName,
-                        lastMessage: convo.lastMessage ?? '',
-                        unread: convo.unreadCount,
-                        lastMessageAt: convo.lastMessageAt,
-                        avatarUrl: convo.participantAvatarUrl,
-                        showUnavailableBadge:
-                            convo.participantRole == 'ARTISAN' &&
-                            convo.participantIsAvailable == false,
-                        onTap: () {
-                          final queryParams = <String, String>{
-                            'name': convo.participantName,
-                          };
-                          final role = convo.participantRole?.trim();
-                          if (role != null && role.isNotEmpty) {
-                            queryParams['participantRole'] = role;
-                          }
-                          if (convo.participantIsAvailable != null) {
-                            queryParams['participantIsAvailable'] =
-                                '${convo.participantIsAvailable}';
-                          }
-                          final avatar = convo.participantAvatarUrl?.trim();
-                          if (avatar != null && avatar.isNotEmpty) {
-                            queryParams['avatar'] = avatar;
-                          }
-                          final query = Uri(queryParameters: queryParams).query;
-                          context.push('/chat/${convo.id}?$query');
-                        },
-                      );
-                    }, childCount: chatState.conversations.length.clamp(0, 3)),
-                  ),
 
                 const SliverToBoxAdapter(child: SizedBox(height: 100)),
               ],

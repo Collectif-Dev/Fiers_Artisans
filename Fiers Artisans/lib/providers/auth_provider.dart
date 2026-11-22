@@ -7,7 +7,6 @@ import '../data/models/user_model.dart';
 import '../data/repositories/auth_repository.dart';
 import 'session_scope_provider.dart';
 import '../services/app_icon_service.dart';
-import '../services/chat_realtime_service.dart';
 import '../services/push_notification_service.dart';
 
 // Auth state
@@ -119,7 +118,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _persistUserSnapshot(user);
       state = AuthState(status: AuthStatus.authenticated, user: user);
       PushNotificationService().initialize().catchError((_) {});
-      _connectRealtime(userId);
       return true;
     } catch (e) {
       final appError = mapException(e);
@@ -218,7 +216,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _persistUserSnapshot(user);
       state = AuthState(status: AuthStatus.authenticated, user: user);
       PushNotificationService().initialize().catchError((_) {});
-      _connectRealtime(userId);
       return true;
     } catch (e) {
       final appError = mapException(e);
@@ -276,7 +273,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _persistUserSnapshot(user);
       state = AuthState(status: AuthStatus.authenticated, user: user);
       PushNotificationService().initialize().catchError((_) {});
-      _connectRealtime(userId);
       return true;
     } catch (e) {
       final appError = mapException(e);
@@ -345,7 +341,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _persistUserSnapshot(user);
       state = AuthState(status: AuthStatus.authenticated, user: user);
       PushNotificationService().initialize().catchError((_) {});
-      _connectRealtime(user.id);
       return true;
     } catch (e) {
       final appError = mapException(e);
@@ -388,15 +383,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (_) {}
 
     // Now update UI and disconnect services
-    ChatRealtimeService().disconnect();
     await AppIconService.clearBadgeCount();
     _rotateSessionScope();
     state = const AuthState(status: AuthStatus.unauthenticated);
-  }
-
-  void _connectRealtime(String userId) {
-    if (userId.isEmpty) return;
-    ChatRealtimeService().connect(userId: userId).catchError((_) {});
   }
 
   /// Extrait access_token et refresh_token depuis la réponse backend (déjà unwrappée).
@@ -425,7 +414,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> _prepareFreshSession() async {
-    ChatRealtimeService().disconnect();
     await PushNotificationService().unregisterCurrentUserToken();
     await SecureStorage.clearAuthSession();
     await AppIconService.clearBadgeCount();

@@ -22,9 +22,6 @@ import '../presentation/artisan/artisan_dashboard.dart';
 import '../presentation/artisan/portfolio_screen.dart';
 import '../presentation/artisan/artisan_reviews_history_screen.dart';
 import '../presentation/artisan/verification_screen.dart';
-import '../presentation/artisan/subscription_screen.dart';
-import '../presentation/chat/conversations_list.dart';
-import '../presentation/chat/chat_screen.dart';
 import '../presentation/shared/notifications_screen.dart';
 import '../presentation/shared/settings_screen.dart';
 import '../presentation/shared/client_profile_screen.dart';
@@ -215,39 +212,12 @@ final GoRouter appRouter = GoRouter(
               pageBuilder: (context, state) =>
                   _buildTransition(state, const VerificationScreen()),
             ),
-            GoRoute(
-              path: 'subscription',
-              pageBuilder: (context, state) =>
-                  _buildTransition(state, const SubscriptionScreen()),
-            ),
           ],
         ),
       ],
     ),
 
     // ──────────── SHARED ────────────
-    GoRoute(
-      path: '/chat',
-      pageBuilder: (context, state) =>
-          _buildTransition(state, const ConversationsListScreen()),
-    ),
-    GoRoute(
-      path: '/chat/:conversationId',
-      pageBuilder: (context, state) => _buildTransition(
-        state,
-        ChatScreen(
-          conversationId: state.pathParameters['conversationId']!,
-          participantName: state.uri.queryParameters['name'],
-          participantId: state.uri.queryParameters['participantId'],
-          participantAvatarUrl: state.uri.queryParameters['avatar'],
-          participantRole: state.uri.queryParameters['participantRole'],
-          participantIsAvailable:
-              state.uri.queryParameters['participantIsAvailable'] == null
-              ? null
-              : state.uri.queryParameters['participantIsAvailable'] == 'true',
-        ),
-      ),
-    ),
     GoRoute(
       path: '/notifications',
       pageBuilder: (context, state) =>
@@ -287,9 +257,8 @@ class _ClientShell extends ConsumerWidget {
     final badgeCounts = ref.watch(badgeCountsProvider);
 
     int currentIndex = 0;
-    if (location.contains('/chat')) currentIndex = 1;
-    if (location.contains('/notifications')) currentIndex = 2;
-    if (location.contains('/settings')) currentIndex = 3;
+    if (location.contains('/notifications')) currentIndex = 1;
+    if (location.contains('/settings')) currentIndex = 2;
 
     return Scaffold(
       body: child,
@@ -300,10 +269,8 @@ class _ClientShell extends ConsumerWidget {
             case 0:
               context.go('/client');
             case 1:
-              context.push('/chat');
-            case 2:
               context.push('/notifications');
-            case 3:
+            case 2:
               context.push('/settings');
           }
         },
@@ -312,17 +279,6 @@ class _ClientShell extends ConsumerWidget {
             icon: const Icon(Icons.home_outlined),
             selectedIcon: const Icon(Icons.home_rounded),
             label: 'nav.home'.tr(),
-          ),
-          NavigationDestination(
-            icon: CountBadgedIcon(
-              count: badgeCounts.messagesUnread,
-              child: const Icon(Icons.chat_bubble_outline),
-            ),
-            selectedIcon: CountBadgedIcon(
-              count: badgeCounts.messagesUnread,
-              child: const Icon(Icons.chat_bubble),
-            ),
-            label: 'nav.messages'.tr(),
           ),
           NavigationDestination(
             icon: CountBadgedIcon(
@@ -357,9 +313,8 @@ class _ArtisanShell extends ConsumerWidget {
     final badgeCounts = ref.watch(badgeCountsProvider);
 
     int currentIndex = 0;
-    if (location.contains('/chat')) currentIndex = 1;
-    if (location.contains('/notifications')) currentIndex = 2;
-    if (location.contains('/settings')) currentIndex = 3;
+    if (location.contains('/notifications')) currentIndex = 1;
+    if (location.contains('/settings')) currentIndex = 2;
 
     return Scaffold(
       body: child,
@@ -370,10 +325,8 @@ class _ArtisanShell extends ConsumerWidget {
             case 0:
               context.go('/artisan');
             case 1:
-              context.push('/chat');
-            case 2:
               context.push('/notifications');
-            case 3:
+            case 2:
               context.push('/settings');
           }
         },
@@ -382,17 +335,6 @@ class _ArtisanShell extends ConsumerWidget {
             icon: const Icon(Icons.dashboard_outlined),
             selectedIcon: const Icon(Icons.dashboard_rounded),
             label: 'nav.dashboard'.tr(),
-          ),
-          NavigationDestination(
-            icon: CountBadgedIcon(
-              count: badgeCounts.messagesUnread,
-              child: const Icon(Icons.chat_bubble_outline),
-            ),
-            selectedIcon: CountBadgedIcon(
-              count: badgeCounts.messagesUnread,
-              child: const Icon(Icons.chat_bubble),
-            ),
-            label: 'nav.messages'.tr(),
           ),
           NavigationDestination(
             icon: CountBadgedIcon(

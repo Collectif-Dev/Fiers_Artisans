@@ -111,8 +111,6 @@ CRITICAL_FILES = {
     "backend/src/modules/chat/chat.gateway.ts",
     "backend/src/modules/users/map-visibility.gateway.ts",
     "backend/src/modules/auth/auth.controller.ts",
-    "backend/src/modules/payment-manual/services/payment-manual.service.ts",
-    "Fiers Artisans/lib/presentation/artisan/manual_payment_page.dart",
     "Fiers Artisans/lib/core/storage/secure_storage.dart",
     "Fiers Artisans/lib/providers/auth_provider.dart",
     "taches_et_problemes/AUDIT_VERIFICATION_RESULTS.md",

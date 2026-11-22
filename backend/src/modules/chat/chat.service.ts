@@ -12,12 +12,19 @@ import { Message, MessageType } from './schemas/message.schema';
 import { User, UserRole } from '../users/entities/user.entity';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 import { ClientProfile } from '../users/entities/client-profile.entity';
-import { Notification } from '../notifications/schemas/notification.schema';
+import { Notification } from '../notifications/entities/notification.entity';
 
 type ParticipantMeta = {
   name: string;
-  role: UserRole | string;
+  role: UserRole;
   isAvailable: boolean | null;
+};
+
+type ConversationLue = {
+  _id: Conversation['_id'];
+  participants: string[];
+  lastMessage: Conversation['lastMessage'];
+  updatedAt: Date;
 };
 
 export type UnreadBadgeSummary = {
@@ -33,8 +40,8 @@ export class ChatService {
     private readonly conversationModel: Model<Conversation>,
     @InjectModel(Message.name)
     private readonly messageModel: Model<Message>,
-    @InjectModel(Notification.name)
-    private readonly notificationModel: Model<Notification>,
+    @InjectRepository(Notification)
+    private readonly notificationRepository: Repository<Notification>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     @InjectRepository(ArtisanProfile)
@@ -68,11 +75,11 @@ export class ChatService {
   }
 
   async getUserConversations(userId: string) {
-    const conversations = await this.conversationModel
+    const conversations = (await this.conversationModel
       .find({ participants: userId })
       .sort({ updatedAt: -1 })
       .lean()
-      .exec();
+      .exec()) as unknown as ConversationLue[];
 
     // Collect all other participant IDs
     const otherIds = new Set<string>();
@@ -89,7 +96,10 @@ export class ChatService {
 
     // Count unread per conversation
     const convoIds = conversations.map((c) => c._id.toString());
-    const unreadCounts = await this.messageModel.aggregate([
+    const unreadCounts = await this.messageModel.aggregate<{
+      _id: string;
+      count: number;
+    }>([
       {
         $match: {
           conversationId: { $in: convoIds },
@@ -116,7 +126,7 @@ export class ChatService {
         participantIsAvailable: participantMeta?.isAvailable,
         lastMessage: c.lastMessage,
         unreadCount: unreadMap.get(c._id.toString()) || 0,
-        updatedAt: (c as any).updatedAt,
+        updatedAt: c.updatedAt,
       };
     });
   }
@@ -134,9 +144,11 @@ export class ChatService {
       select: ['id', 'role', 'phone_number'],
     });
     const artisanIds = users
-      .filter((u) => u.role === 'ARTISAN')
+      .filter((u) => u.role === UserRole.ARTISAN)
       .map((u) => u.id);
-    const clientIds = users.filter((u) => u.role === 'CLIENT').map((u) => u.id);
+    const clientIds = users
+      .filter((u) => u.role === UserRole.CLIENT)
+      .map((u) => u.id);
 
     if (artisanIds.length > 0) {
       const profiles = await this.artisanProfileRepository.find({
@@ -213,10 +225,7 @@ export class ChatService {
     type: string | MessageType = MessageType.TEXT,
     mediaUrl?: string,
   ): Promise<Message> {
-    const conversation = await this.getConversationForParticipant(
-      conversationId,
-      senderId,
-    );
+    await this.getConversationForParticipant(conversationId, senderId);
 
     const message = await this.messageModel.create({
       conversationId,
@@ -242,8 +251,8 @@ export class ChatService {
     if (!type) return MessageType.TEXT;
 
     const normalized = type.toUpperCase();
-    if (normalized === MessageType.IMAGE) return MessageType.IMAGE;
-    if (normalized === MessageType.SYSTEM) return MessageType.SYSTEM;
+    if (normalized === MessageType.IMAGE.toString()) return MessageType.IMAGE;
+    if (normalized === MessageType.SYSTEM.toString()) return MessageType.SYSTEM;
     return MessageType.TEXT;
   }
 
@@ -310,10 +319,7 @@ export class ChatService {
   async getUnreadBadgeSummary(userId: string): Promise<UnreadBadgeSummary> {
     const [messagesUnread, notificationsUnread] = await Promise.all([
       this.getUnreadMessageCount(userId),
-      this.notificationModel.countDocuments({
-        userId,
-        isRead: false,
-      }),
+      this.notificationRepository.count({ where: { userId, isRead: false } }),
     ]);
 
     return {

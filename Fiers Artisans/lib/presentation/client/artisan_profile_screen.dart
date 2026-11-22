@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../config/theme.dart';
@@ -18,7 +18,6 @@ import '../common/app_snackbar.dart';
 import '../common/rating_stars.dart';
 import '../common/badge_verified.dart';
 import '../common/skeleton_loader.dart';
-import '../common/app_button.dart';
 import '../common/portfolio_item_card.dart';
 import '../common/availability_badge.dart';
 
@@ -279,72 +278,27 @@ class _ArtisanProfileScreenState extends ConsumerState<ArtisanProfileScreen>
                   ],
                   const SizedBox(height: 24),
 
-                  // Contact buttons
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final textScale = MediaQuery.textScalerOf(
-                        context,
-                      ).scale(1);
-                      final isCompactLayout =
-                          constraints.maxWidth < 340 || textScale > 1.15;
-
-                      final chatButton = AppButton(
-                        text: 'artisan.contact.chat'.tr(),
-                        icon: Icons.chat_bubble_outline,
-                        onPressed: () => _openChatWithArtisan(
-                          participantUserId: artisan.userId,
-                          participantName: artisan.fullName,
-                          participantAvatarUrl: artisan.profilePhotoUrl,
-                          participantRole: 'ARTISAN',
-                          participantIsAvailable: artisan.isAvailable,
-                        ),
-                      );
-
-                      final quickActions = Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _ContactIcon(
-                            icon: Icons.phone_outlined,
-                            tooltip: 'contact.phone'.tr(),
-                            onTap: () => _launchPhone(artisan.phone),
-                          ),
-                          const SizedBox(width: 8),
-                          _ContactIcon(
-                            icon: Icons.message_outlined, // WhatsApp
-                            tooltip: 'contact.whatsapp'.tr(),
-                            onTap: () => _launchWhatsApp(artisan.phone),
-                          ),
-                          const SizedBox(width: 8),
-                          _ContactIcon(
-                            icon: Icons.sms_outlined,
-                            tooltip: 'contact.sms'.tr(),
-                            onTap: () => _launchSms(artisan.phone),
-                          ),
-                        ],
-                      );
-
-                      if (isCompactLayout) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            chatButton,
-                            const SizedBox(height: 10),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [quickActions],
-                            ),
-                          ],
-                        );
-                      }
-
-                      return Row(
-                        children: [
-                          Expanded(child: chatButton),
-                          const SizedBox(width: 12),
-                          quickActions,
-                        ],
-                      );
-                    },
+                  // Coordonnées externes de l'artisan, lorsque le profil les fournit.
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _ContactIcon(
+                        icon: Icons.phone_outlined,
+                        tooltip: 'contact.phone'.tr(),
+                        onTap: () => _launchPhone(artisan.phone),
+                      ),
+                      _ContactIcon(
+                        icon: Icons.message_outlined,
+                        tooltip: 'contact.whatsapp'.tr(),
+                        onTap: () => _launchWhatsApp(artisan.phone),
+                      ),
+                      _ContactIcon(
+                        icon: Icons.sms_outlined,
+                        tooltip: 'contact.sms'.tr(),
+                        onTap: () => _launchSms(artisan.phone),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 32),
 
@@ -711,32 +665,6 @@ class _ArtisanProfileScreenState extends ConsumerState<ArtisanProfileScreen>
             : 'artisan.contact.sms_unavailable'.tr(),
       );
     }
-  }
-
-  Future<void> _openChatWithArtisan({
-    required String participantUserId,
-    required String participantName,
-    String? participantAvatarUrl,
-    String? participantRole,
-    bool? participantIsAvailable,
-  }) async {
-    final queryParams = <String, String>{
-      'name': participantName,
-      'participantId': participantUserId,
-    };
-    final role = participantRole?.trim();
-    if (role != null && role.isNotEmpty) {
-      queryParams['participantRole'] = role;
-    }
-    if (participantIsAvailable != null) {
-      queryParams['participantIsAvailable'] = '$participantIsAvailable';
-    }
-    final avatar = participantAvatarUrl?.trim();
-    if (avatar != null && avatar.isNotEmpty) {
-      queryParams['avatar'] = avatar;
-    }
-    final query = Uri(queryParameters: queryParams).query;
-    context.push('/chat/new?$query');
   }
 
   Future<void> _toggleFavorite(ArtisanModel artisan) async {

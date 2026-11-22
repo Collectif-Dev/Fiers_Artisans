@@ -21,16 +21,6 @@ services:
       resources:
         limits:
           memory: 2G
-    depends_on:
-      postgres:
-        condition: service_healthy
-      mongodb:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      minio:
-        condition: service_started
-
   # Admin Web en mode stable par defaut pour eviter les compilations page par page.
   # Mettre ADMIN_WEB_STABLE_MODE=false uniquement pour travailler activement sur l'UI.
   admin-web:
@@ -81,17 +71,9 @@ services:
     ports:
       - "5434:5432"
 
-  mongodb:
-    ports:
-      - "27018:27017"
-
   redis:
     ports:
       - "6380:6379"
-
-  grafana:
-    ports:
-      - "3001:3000"
 
   # Desactiver Nginx en dev (acces direct a l'API et a l'admin web)
   nginx:

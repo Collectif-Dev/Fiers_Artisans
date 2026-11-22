@@ -39,26 +39,9 @@ class ApiEndpoints {
   static String portfolioByArtisan(String artisanId) =>
       '/artisan/$artisanId/portfolio';
 
-  // Subscription
-  static const String subscriptionInitiate = '/subscription/initiate';
-  static const String subscriptionStatus = '/subscription/status';
-  static const String manualPaymentInitiate = '/payments/manual/initiate';
-  static const String manualPaymentCurrent = '/payments/manual/current';
-  static String manualPaymentStatus(String transactionId) =>
-      '/payments/manual/$transactionId';
-  static String manualPaymentSubmitProof(String transactionId) =>
-      '/payments/manual/$transactionId/submit-proof';
-
   // Verification
   static const String verificationSubmit = '/verification/submit';
   static const String verificationStatus = '/verification/status';
-
-  // Chat
-  static const String conversations = '/chat/conversations';
-  static String messages(String conversationId) =>
-      '/chat/conversations/$conversationId/messages';
-  static String conversationRead(String conversationId) =>
-      '/chat/conversations/$conversationId/read';
 
   // Notifications
   static const String notifications = '/notifications';

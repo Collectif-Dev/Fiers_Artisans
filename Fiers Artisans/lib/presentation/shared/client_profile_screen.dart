@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../providers/profile_provider.dart';
-import '../../services/chat_realtime_service.dart';
 import 'profile_ui.dart';
 
 class ClientProfileScreen extends ConsumerStatefulWidget {
@@ -20,19 +17,15 @@ class ClientProfileScreen extends ConsumerStatefulWidget {
 
 class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen>
     with WidgetsBindingObserver {
-  StreamSubscription<ChatRealtimeEvent>? _realtimeSub;
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _realtimeSub = ChatRealtimeService().domainEvents.listen(_onRealtimeEvent);
     Future.microtask(_revalidateCachedProfile);
   }
 
   @override
   void dispose() {
-    _realtimeSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -47,13 +40,6 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen>
   void _revalidateCachedProfile() {
     final current = ref.read(clientProfileProvider);
     if (current.hasValue || current.hasError) {
-      ref.invalidate(clientProfileProvider);
-    }
-  }
-
-  void _onRealtimeEvent(ChatRealtimeEvent event) {
-    if (event.event == 'userProfileUpdated' ||
-        event.event == 'verificationStatusUpdated') {
       ref.invalidate(clientProfileProvider);
     }
   }

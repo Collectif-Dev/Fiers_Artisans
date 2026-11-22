@@ -1,4 +1,4 @@
-<!---node_modules
+node_modules
 .next
 .git
 .gitignore
@@ -20,4 +20,4 @@ docker-compose*
 .next-local/
 coverage/
 eslint.config.mjs
-components.json--->
+components.json

@@ -83,8 +83,6 @@ export default function ArtisansPage() {
       'VERIFICATION_REVIEWED',
       'REVIEW_CREATED',
       'REVIEW_DELETED',
-      'SUBSCRIPTION_UPDATED',
-      'PAYMENT_UPDATED',
     ],
   });
 
@@ -104,19 +102,6 @@ export default function ArtisansPage() {
       return matchesSearch && matchesCity;
     });
   }, [artisans, search, cityFilter]);
-
-  const subBadge = (status?: string) => {
-    switch (status) {
-      case 'ACTIVE':
-        return <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">{t('sub_active')}</Badge>;
-      case 'EXPIRED':
-        return <Badge variant="destructive">{t('sub_expired')}</Badge>;
-      case 'PENDING':
-        return <Badge variant="outline">{t('sub_pending')}</Badge>;
-      default:
-        return <Badge variant="secondary">—</Badge>;
-    }
-  };
 
   const verifBadge = (status?: string) => {
     switch (status) {
@@ -193,7 +178,6 @@ export default function ArtisansPage() {
                       <TableHead>{t('category')}</TableHead>
                       <TableHead>{t('subcategory')}</TableHead>
                       <TableHead>{t('rating')}</TableHead>
-                      <TableHead>{t('subscription')}</TableHead>
                       <TableHead>{t('verification')}</TableHead>
                       <TableHead>{t('status')}</TableHead>
                     </TableRow>
@@ -216,7 +200,6 @@ export default function ArtisansPage() {
                             <span className="text-xs text-muted-foreground">({a.total_reviews})</span>
                           </span>
                         </TableCell>
-                        <TableCell>{subBadge(a.subscription?.status)}</TableCell>
                         <TableCell>{verifBadge(a.user?.verification_status)}</TableCell>
                         <TableCell>
                           {a.user?.is_active ? (

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -8,8 +7,6 @@ import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../data/models/portfolio_model.dart';
 import '../../data/repositories/artisan_repository.dart';
-import '../../providers/auth_provider.dart';
-import '../../services/chat_realtime_service.dart';
 import '../common/app_snackbar.dart';
 import '../common/empty_state.dart';
 import '../common/portfolio_item_card.dart';
@@ -26,8 +23,6 @@ class PortfolioScreen extends ConsumerStatefulWidget {
 class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   final ArtisanRepository _repo = ArtisanRepository();
   final ApiClient _api = ApiClient();
-  final ChatRealtimeService _realtime = ChatRealtimeService();
-  StreamSubscription<ChatRealtimeEvent>? _realtimeSub;
 
   List<PortfolioModel> _items = [];
   bool _loading = true;
@@ -37,13 +32,6 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
   void initState() {
     super.initState();
     _loadPortfolio();
-    _realtimeSub = _realtime.domainEvents.listen(_onRealtimeEvent);
-  }
-
-  @override
-  void dispose() {
-    _realtimeSub?.cancel();
-    super.dispose();
   }
 
   List<PortfolioModel> _sortPortfolioItems(List<PortfolioModel> source) {
@@ -230,19 +218,6 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
           backgroundColor: AppTheme.error,
         );
       }
-    }
-  }
-
-  void _onRealtimeEvent(ChatRealtimeEvent event) {
-    final currentUserId = ref.read(authProvider).user?.id;
-    if (currentUserId == null || currentUserId.isEmpty) return;
-
-    final artisanUserId = event.payload['artisanUserId']?.toString();
-    final isCurrentArtisan =
-        artisanUserId != null && artisanUserId == currentUserId;
-
-    if (event.event == 'artisanPortfolioUpdated' && isCurrentArtisan) {
-      _loadPortfolio(showLoader: false);
     }
   }
 

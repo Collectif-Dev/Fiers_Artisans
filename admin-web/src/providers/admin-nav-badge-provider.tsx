@@ -17,8 +17,6 @@ type NavBadgeKey =
   | 'verifications'
   | 'artisans'
   | 'clients'
-  | 'subscriptions'
-  | 'manual_payments'
   | 'reviews'
   | 'logs';
 
@@ -28,8 +26,6 @@ const EMPTY_COUNTS: NavBadgeCounts = {
   verifications: 0,
   artisans: 0,
   clients: 0,
-  subscriptions: 0,
-  manual_payments: 0,
   reviews: 0,
   logs: 0,
 };
@@ -37,7 +33,6 @@ const EMPTY_COUNTS: NavBadgeCounts = {
 const EPHEMERAL_KEYS = new Set<NavBadgeKey>([
   'artisans',
   'clients',
-  'subscriptions',
   'reviews',
   'logs',
 ]);
@@ -45,9 +40,6 @@ const EPHEMERAL_KEYS = new Set<NavBadgeKey>([
 const PENDING_COUNT_EVENTS = new Set<string>([
   'VERIFICATION_SUBMITTED',
   'VERIFICATION_REVIEWED',
-  'PAYMENT_MANUAL_NEW_PROOF',
-  'PAYMENT_MANUAL_UPDATED',
-  'PAYMENT_MANUAL_TIMELINE_UPDATED',
 ]);
 
 const EVENT_TO_KEY: Partial<Record<string, NavBadgeKey>> = {
@@ -57,11 +49,6 @@ const EVENT_TO_KEY: Partial<Record<string, NavBadgeKey>> = {
   ARTISAN_UPDATED: 'artisans',
   CLIENT_REGISTERED: 'clients',
   CLIENT_UPDATED: 'clients',
-  SUBSCRIPTION_UPDATED: 'subscriptions',
-  PAYMENT_UPDATED: 'subscriptions',
-  PAYMENT_MANUAL_NEW_PROOF: 'manual_payments',
-  PAYMENT_MANUAL_UPDATED: 'manual_payments',
-  PAYMENT_MANUAL_TIMELINE_UPDATED: 'manual_payments',
   REVIEW_CREATED: 'reviews',
   REVIEW_REPLIED: 'reviews',
   REVIEW_DELETED: 'reviews',
@@ -74,8 +61,6 @@ function getActiveNavKey(pathname: string): NavBadgeKey | null {
   if (pathname.startsWith('/verifications')) return 'verifications';
   if (pathname.startsWith('/artisans')) return 'artisans';
   if (pathname.startsWith('/clients')) return 'clients';
-  if (pathname.startsWith('/subscriptions')) return 'subscriptions';
-  if (pathname.startsWith('/payments/manual')) return 'manual_payments';
   if (pathname.startsWith('/reviews')) return 'reviews';
   if (pathname.startsWith('/logs')) return 'logs';
   return null;
@@ -101,7 +86,6 @@ export function AdminNavBadgeProvider({ children }: { children: ReactNode }) {
         setCounts((current) => ({
           ...current,
           verifications: stats.pendingVerifications ?? 0,
-          manual_payments: stats.pendingManualPayments ?? 0,
         }));
       })
       .catch(() => undefined)

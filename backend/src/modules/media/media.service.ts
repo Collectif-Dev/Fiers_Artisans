@@ -1,11 +1,11 @@
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
 import { randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import * as Minio from 'minio';
 import sharp from 'sharp';
-import { MediaFile } from './schemas/media-file.schema';
+import { MediaFile } from './entities/media-file.entity';
 
 const ALLOWED_MIME_TYPES = [
   'image/jpeg',
@@ -22,8 +22,8 @@ export class MediaService {
   private readonly minioSigningClient: Minio.Client;
 
   constructor(
-    @InjectModel(MediaFile.name)
-    private readonly mediaFileModel: Model<MediaFile>,
+    @InjectRepository(MediaFile)
+    private readonly mediaFileRepository: Repository<MediaFile>,
     private readonly configService: ConfigService,
   ) {
     this.minioClient = new Minio.Client({
@@ -85,7 +85,7 @@ export class MediaService {
     const fileId = randomUUID();
     const ext = file.originalname.split('.').pop();
     const objectKey = `${fileId}.${ext}`;
-    let thumbnailKey: string | undefined;
+    let thumbnailKey: string | null = null;
 
     // Compression des images avec Sharp
     if (file.mimetype.startsWith('image/')) {
@@ -134,8 +134,8 @@ export class MediaService {
       );
     }
 
-    // Sauvegarder les métadonnées dans MongoDB
-    return this.mediaFileModel.create({
+    const media = this.mediaFileRepository.create({
+      id: randomUUID(),
       userId,
       bucket,
       objectKey,
@@ -144,6 +144,7 @@ export class MediaService {
       size: file.size,
       thumbnailKey,
     });
+    return this.mediaFileRepository.save(media);
   }
 
   async getSignedUrl(bucket: string, objectKey: string): Promise<string> {
@@ -155,7 +156,7 @@ export class MediaService {
         objectKey,
         3600,
       );
-    } catch (error) {
+    } catch {
       this.logger.warn(
         `Public signing endpoint unavailable for ${bucket}/${objectKey}, fallback to internal MinIO endpoint`,
       );
@@ -204,18 +205,21 @@ export class MediaService {
       },
     );
 
-    const media = (await this.mediaFileModel.create({
-      userId,
-      bucket,
-      objectKey,
-      originalName: file.originalname,
-      mimeType: file.mimetype || 'application/octet-stream',
-      size: file.size,
-      thumbnailKey: undefined,
-    })) as MediaFile & { _id: unknown };
+    const media = await this.mediaFileRepository.save(
+      this.mediaFileRepository.create({
+        id: randomUUID(),
+        userId,
+        bucket,
+        objectKey,
+        originalName: file.originalname,
+        mimeType: file.mimetype || 'application/octet-stream',
+        size: file.size,
+        thumbnailKey: null,
+      }),
+    );
 
     return {
-      id: String(media._id),
+      id: media.id,
       bucket,
       objectKey,
       mimeType: file.mimetype || 'application/octet-stream',
@@ -233,9 +237,13 @@ export class MediaService {
     size: number;
   }> {
     const stat = await this.minioClient.statObject(bucket, objectKey);
-    const stream = await this.minioClient.getObject(bucket, objectKey);
+    const stream = (await this.minioClient.getObject(
+      bucket,
+      objectKey,
+    )) as NodeJS.ReadableStream;
+    const metadata = stat.metaData as Record<string, string | undefined>;
     const contentType =
-      stat.metaData?.['content-type'] || this.guessMimeType(objectKey);
+      metadata?.['content-type'] || this.guessMimeType(objectKey);
     return { stream, contentType, size: stat.size };
   }
 

@@ -6,7 +6,6 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
-  OneToMany as OneToManyReviews,
   CreateDateColumn,
   UpdateDateColumn,
   Index,
@@ -16,6 +15,15 @@ import { Category } from '../../categories/entities/category.entity';
 import { Subcategory } from '../../categories/entities/subcategory.entity';
 import { Subscription } from '../../subscription/entities/subscription.entity';
 import { Review } from '../../reviews/entities/review.entity';
+
+const decorateurRelationAbonnement: PropertyDecorator =
+  process.env.LEGACY_FEATURES_ENABLED === 'false'
+    ? () => undefined
+    : OneToOne(
+        () => Subscription,
+        (sub) => sub.artisan_profile,
+        { nullable: true },
+      );
 
 @Index('IDX_ARTISAN_SEARCH_FILTERS', [
   'is_subscription_active',
@@ -104,9 +112,7 @@ export class ArtisanProfile {
   @UpdateDateColumn()
   updated_at: Date;
 
-  @OneToOne(() => Subscription, (sub) => sub.artisan_profile, {
-    nullable: true,
-  })
+  @decorateurRelationAbonnement
   subscription: Subscription;
 
   @OneToMany(() => Review, (review) => review.artisan)

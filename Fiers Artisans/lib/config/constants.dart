@@ -22,11 +22,6 @@ class AppConstants {
   static const String statusApproved = 'approved';
   static const String statusRejected = 'rejected';
 
-  // Subscription status
-  static const String subActive = 'active';
-  static const String subExpired = 'expired';
-  static const String subPending = 'pending';
-
   // Animation durations
   static const Duration animFast = Duration(milliseconds: 150);
   static const Duration animNormal = Duration(milliseconds: 300);

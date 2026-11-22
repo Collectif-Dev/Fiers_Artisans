@@ -12,6 +12,8 @@ export class Conversation extends Document {
     sentAt: Date;
     senderId: string;
   };
+
+  declare updatedAt: Date;
 }
 
 export const ConversationSchema = SchemaFactory.createForClass(Conversation);

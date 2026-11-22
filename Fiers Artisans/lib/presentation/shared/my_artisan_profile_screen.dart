@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -15,7 +14,6 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/artisan_model.dart';
 import '../../presentation/common/app_snackbar.dart';
 import '../../providers/profile_provider.dart';
-import '../../services/chat_realtime_service.dart';
 import 'profile_ui.dart';
 
 class MyArtisanProfileScreen extends ConsumerStatefulWidget {
@@ -30,7 +28,6 @@ class _MyArtisanProfileScreenState extends ConsumerState<MyArtisanProfileScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final GlobalKey _cardCaptureKey = GlobalKey();
   late final AnimationController _controller;
-  StreamSubscription<ChatRealtimeEvent>? _realtimeSub;
   bool _isSharing = false;
 
   @override
@@ -41,13 +38,11 @@ class _MyArtisanProfileScreenState extends ConsumerState<MyArtisanProfileScreen>
       vsync: this,
       duration: const Duration(seconds: 8),
     )..repeat(reverse: true);
-    _realtimeSub = ChatRealtimeService().domainEvents.listen(_onRealtimeEvent);
     Future.microtask(_revalidateCachedProfile);
   }
 
   @override
   void dispose() {
-    _realtimeSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
@@ -63,16 +58,6 @@ class _MyArtisanProfileScreenState extends ConsumerState<MyArtisanProfileScreen>
   void _revalidateCachedProfile() {
     final current = ref.read(artisanOwnProfileProvider);
     if (current.hasValue || current.hasError) {
-      ref.invalidate(artisanOwnProfileProvider);
-    }
-  }
-
-  void _onRealtimeEvent(ChatRealtimeEvent event) {
-    if (event.event == 'userProfileUpdated' ||
-        event.event == 'verificationStatusUpdated' ||
-        event.event == 'subscriptionStatusUpdated' ||
-        event.event == 'artisanSubscriptionUpdated' ||
-        event.event == 'artisanProfileUpdated') {
       ref.invalidate(artisanOwnProfileProvider);
     }
   }
@@ -161,13 +146,6 @@ class _MyArtisanProfileScreenState extends ConsumerState<MyArtisanProfileScreen>
                             label: 'profile.fields.reviews_count'.tr(),
                             value: '${artisan.totalReviews}',
                             icon: Icons.rate_review_outlined,
-                          ),
-                          ProfileMetricTile(
-                            label: 'profile.fields.subscription'.tr(),
-                            value: artisan.hasActiveSubscription
-                                ? 'profile.artisan.subscription_active'.tr()
-                                : 'profile.artisan.subscription_inactive'.tr(),
-                            icon: Icons.verified_user_outlined,
                           ),
                         ];
 
@@ -361,19 +339,6 @@ class _MyArtisanProfileScreenState extends ConsumerState<MyArtisanProfileScreen>
                               foreground: artisan.isAvailable
                                   ? AppTheme.success
                                   : AppTheme.error,
-                            ),
-                            ProfileStatusPill(
-                              icon: artisan.hasActiveSubscription
-                                  ? Icons.workspace_premium_outlined
-                                  : Icons.lock_outline_rounded,
-                              label: artisan.hasActiveSubscription
-                                  ? 'profile.artisan.subscription_active'.tr()
-                                  : 'profile.artisan.subscription_inactive'
-                                        .tr(),
-                              background: Theme.of(
-                                context,
-                              ).colorScheme.primary.withValues(alpha: 0.12),
-                              foreground: Theme.of(context).colorScheme.primary,
                             ),
                           ],
                         ),

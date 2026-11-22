@@ -10,17 +10,25 @@ Pense Docker comme un immeuble:
 - Stack = tout l'immeuble organise (ensemble de services)
 - Host = le terrain et l'immeuble physique (machine qui fait tourner Docker)
 
-Dans votre projet, la stack contient notamment:
+Dans votre projet, la stack moderne de développement contient notamment:
 - api
 - admin-web
 - postgres
-- mongodb
 - redis
 - minio
-- prometheus
-- grafana
 - portainer
 - nginx (en prod, pas forcement en dev)
+
+MongoDB est isolé dans `docker-compose.legacy.yml`. Il ne doit être ajouté que
+pour tester une ancienne APK ou exécuter une migration contrôlée.
+
+Démarrer le mode moderne :
+
+    docker compose --env-file ../.env -f docker-compose.yml -f docker-compose.dev.yml up -d
+
+Démarrer temporairement le mode legacy :
+
+    docker compose --env-file ../.env -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.legacy.yml -f docker-compose.legacy.dev.yml up -d
 
 ## 2) Ce que tu vois dans Portainer / Docker Desktop
 
@@ -33,10 +41,9 @@ Une image est un package pret a lancer.
 Exemples de votre infra:
 - infrastructure-api
 - infrastructure-admin-web
-- mongo:7
+- mongo:7 (transitoire)
 - redis:7-alpine
 - minio/minio
-- grafana/grafana
 
 Pourquoi ca grossit:
 - Rebuild frequents
@@ -55,17 +62,16 @@ Un volume stocke les donnees persistantes.
 
 Exemples utiles:
 - postgres_data
-- mongo_data
+- mongo_data (à conserver jusqu'à la migration et à la validation de retrait du chat)
 - redis_data
 - minio_data
-- grafana_data
 
 Regle d'or:
 - Supprimer un volume = potentiellement perdre des donnees.
 
 ### Networks (ex: 5)
 Un network est un reseau virtuel Docker.
-- Il permet aux services de se parler via nom de service (postgres, redis, mongodb, etc.).
+- Il permet aux services de se parler via nom de service (postgres, redis, mongodb pendant la transition, etc.).
 - Plusieurs networks peuvent exister apres des tests/stacks differents.
 
 Exemple:
@@ -165,7 +171,8 @@ Inutilise probable:
 - volume cree par des tests temporaires
 
 Important probable:
-- volumes postgres_data, mongo_data, minio_data
+- volumes postgres_data, minio_data
+- volume mongo_data uniquement si la composition legacy est active
 - image actuellement utilisee par un service running
 - network de la stack active
 
@@ -180,8 +187,11 @@ Tu peux dupliquer une stack pour:
 - reproduction de bug sans toucher l'environnement principal
 - demonstration/formation interne
 
-Exemple compose avec nom de projet different:
+Exemple de stack moderne avec nom de projet different:
     docker compose -p fiers-dev2 --env-file ../.env -f docker-compose.yml -f docker-compose.dev.yml up -d
+
+Pour reproduire un parcours d'ancienne APK, ajouter les deux fichiers legacy :
+    docker compose -p fiers-legacy --env-file ../.env -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.legacy.yml -f docker-compose.legacy.dev.yml up -d
 
 Important pour la duplication:
 - ports differents (sinon conflit)
@@ -221,8 +231,16 @@ Maintenabilite = facilite de maintenir et faire evoluer.
 - observabilite (logs + metrics + alertes)
 
 Dans votre cas:
-- vous avez deja de bonnes briques (Prometheus, Grafana, Portainer)
-- prochaine etape utile: procedures d'exploitation standardisees (runbooks)
+- les logs Docker, les métriques applicatives et les contrôles de santé suffisent pour la stack actuelle;
+- Prometheus et Grafana ont été retirés de la composition de référence;
+- prochaine étape utile: finaliser la migration du stockage MongoDB après validation de la fenêtre de compatibilité des anciennes APK;
+- les procédures d'exploitation standardisées restent documentées dans les scripts du dépôt.
+
+Pour le développement local uniquement, `MINIO_IMAGE` peut pointer vers une
+image validée déjà présente sur la machine ou disponible dans le registre
+interne. Cette variable ne doit pas être utilisée pour contourner le choix
+d'image de staging ou de production, et une image appartenant à un autre projet
+ne doit jamais être utilisée sur ses volumes.
 
 ## 9) Scenarios concrets (votre contexte)
 

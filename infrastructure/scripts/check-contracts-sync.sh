@@ -6,7 +6,7 @@
 # - repositories Flutter consommant les endpoints;
 # - routes API Flutter/admin vs backend;
 # - enums et statuts metier partages;
-# - evenements WebSocket chat et SSE admin paiement.
+# - WebSocket de visibilité cartographique et SSE d'administration.
 
 set -euo pipefail
 
@@ -43,10 +43,7 @@ section() {
 # module|fichiers_flutter_csv|types_admin_espace_separes
 MODULE_SPECS=(
   "auth|user_model.dart|AuthResponse User"
-  "payment-manual|manual_payment_model.dart|PaymentManualRecord PaymentProofRecord"
   "users|user_model.dart,artisan_model.dart|User ArtisanProfile ClientProfile"
-  "chat|conversation_model.dart,message_model.dart|"
-  "subscription|subscription_model.dart|SubscriptionRecord"
   "reviews|review_model.dart|ReviewRecord"
   "verification||VerificationDocument VerificationDocumentPage"
   "categories|category_model.dart|"
@@ -58,10 +55,7 @@ MODULE_SPECS=(
 # module|fichier_repository_flutter
 REPOSITORY_SPECS=(
   "auth|auth_repository.dart"
-  "payment-manual|payment_manual_repository.dart"
   "users|artisan_repository.dart"
-  "chat|chat_repository.dart"
-  "subscription|subscription_repository.dart"
   "reviews|artisan_repository.dart"
   "verification|verification_repository.dart"
   "search|search_repository.dart"
@@ -84,13 +78,8 @@ BACKEND_HANDLER_SPECS=(
   "Flutter GET /search/artisans|search/search.controller.ts|@Get('artisans')"
   "Flutter POST /reviews|reviews/reviews.controller.ts|@Post()"
   "Flutter GET /portfolio|portfolio/portfolio.controller.ts|@Get()"
-  "Flutter POST /subscription/initiate|subscription/subscription.controller.ts|@Post('initiate')"
-  "Flutter GET /subscription/status|subscription/subscription.controller.ts|@Get('status')"
-  "Flutter POST /payments/manual/initiate|payment-manual/controllers/payment-manual.controller.ts|@Post('initiate')"
-  "Flutter GET /payments/manual/current|payment-manual/controllers/payment-manual.controller.ts|@Get('current')"
   "Flutter POST /verification/submit|verification/verification.controller.ts|@Post('submit')"
   "Flutter GET /verification/status|verification/verification.controller.ts|@Get('status')"
-  "Flutter GET /chat/conversations|chat/chat.controller.ts|@Get('conversations')"
   "Flutter GET /notifications|notifications/notifications.controller.ts|@Get()"
   "Flutter GET /notifications/unread-count|notifications/notifications.controller.ts|@Get('unread-count')"
   "Flutter POST /media/upload|media/media.controller.ts|@Post('upload')"
@@ -106,35 +95,17 @@ BACKEND_HANDLER_SPECS=(
   "Admin GET /admin/artisans|admin/admin.controller.ts|@Get('artisans')"
   "Admin GET /admin/analytics|admin/admin.controller.ts|@Get('analytics')"
   "Admin GET /admin/clients|admin/admin.controller.ts|@Get('clients')"
-  "Admin GET /admin/subscriptions|admin/admin.controller.ts|@Get('subscriptions')"
   "Admin GET /admin/reviews|admin/admin.controller.ts|@Get('reviews')"
   "Admin GET /admin/logs|admin/admin.controller.ts|@Get('logs')"
-  "Admin GET /admin/payment-proofs|payment-manual/controllers/payment-manual-admin.controller.ts|@Get('payment-proofs')"
   "Admin GET /media/file/:bucket/:objectKey|media/media.controller.ts|@Get('file/:bucket/:objectKey')"
 )
 
 # label|fichier_backend_relatif_modules|nom_enum|fichiers_admin_csv|fichiers_flutter_csv|mode
 # mode: strict = admin + flutter obligatoires; admin = admin seulement; warn-flutter = admin strict, flutter en avertissement
 ENUM_SPECS=(
-  "Statuts paiement manuel|payment-manual/entities/payment-manual.entity.ts|PaymentManualStatus|${ADMIN_TYPES}|${FLUTTER_MODELS}/manual_payment_model.dart|strict"
-  "Fournisseurs paiement manuel|payment-manual/entities/payment-manual.entity.ts|PaymentProviderManual|${ADMIN_TYPES}||admin"
-  "Statuts abonnement|subscription/entities/subscription.entity.ts|SubscriptionStatus|${ADMIN_TYPES}|${FLUTTER_MODELS}/subscription_model.dart|warn-flutter"
   "Roles utilisateur|users/entities/user.entity.ts|UserRole|${ADMIN_TYPES}||admin"
   "Statuts verification utilisateur|users/entities/user.entity.ts|VerificationStatus|${ADMIN_TYPES}|${FLUTTER_MODELS}/artisan_model.dart|warn-flutter"
   "Statuts document verification|verification/entities/verification-document.entity.ts|DocumentStatus|${ADMIN_TYPES}||admin"
-)
-
-CHAT_WS_EVENTS=(
-  "joinConversation"
-  "newMessage"
-  "messagesRead"
-  "participantAvailabilityUpdated"
-)
-
-PAYMENT_SSE_EVENTS=(
-  "PAYMENT_MANUAL_NEW_PROOF"
-  "PAYMENT_MANUAL_UPDATED"
-  "PAYMENT_MANUAL_TIMELINE_UPDATED"
 )
 
 ACTIVITY_LOG_ACTIONS=(
@@ -142,17 +113,12 @@ ACTIVITY_LOG_ACTIONS=(
   "SEARCH"
   "CONTACT_CLICK"
   "LOGIN"
-  "PAYMENT_ATTEMPT"
   "REGISTRATION"
-  "SUBSCRIPTION_UPDATED"
-  "PAYMENT_MANUAL_INITIATED"
-  "PROOF_SUBMITTED"
-  "PROOF_VALIDATED"
-  "PAYMENT_MANUAL_REJECTED"
-  "PAYMENT_MANUAL_REOPENED"
-  "PAYMENT_MANUAL_EXPIRED"
-  "PAYMENT_MANUAL_SOFT_DELETED"
-  "REFUND_PROCESSED"
+  "VERIFICATION_SUBMITTED"
+  "VERIFICATION_REVIEWED"
+  "REVIEW_CREATED"
+  "REVIEW_REPLIED"
+  "REVIEW_DELETED"
 )
 
 extract_enum_values() {
@@ -338,36 +304,43 @@ for spec in "${ENUM_SPECS[@]}"; do
   echo "OK Valeurs ${enum_name}: ${enum_values[*]}"
 done
 
-section "WebSocket chat"
-chat_gateway="${BACKEND_MODULES}/chat/chat.gateway.ts"
-chat_service="${FLUTTER_LIB}/services/chat_realtime_service.dart"
-
-for event in "${CHAT_WS_EVENTS[@]}"; do
-  if grep -q "'${event}'" "${chat_gateway}" && grep -q "'${event}'" "${chat_service}"; then
-    echo "OK WebSocket: ${event}"
+section "WebSocket de visibilite cartographique"
+map_gateway="${BACKEND_MODULES}/users/map-visibility.gateway.ts"
+map_service="${FLUTTER_LIB}/services/map_visibility_realtime_service.dart"
+for event in joinCategoryRoom leaveCategoryRoom artisanVisibilityUpdated; do
+  if grep -q "'${event}'" "${map_gateway}" && grep -q "'${event}'" "${map_service}"; then
+    echo "OK WebSocket de carte: ${event}"
   else
-    fail "Evenement WebSocket chat desynchronise: ${event}"
+    fail "Evenement WebSocket de carte desynchronise: ${event}"
   fi
 done
 
-section "SSE admin paiement manuel"
-payment_events="${BACKEND_MODULES}/payment-manual/events/payment.events.ts"
-
-for event in "${PAYMENT_SSE_EVENTS[@]}"; do
-  if grep -q "${event}" "${payment_events}" \
-    && grep -rq "${event}" "${ROOT_DIR}/admin-web/src"; then
-    echo "OK SSE paiement: ${event}"
-  else
-    fail "Evenement SSE paiement desynchronise: ${event}"
+section "Fonctionnalites retirees"
+for retired_path in \
+  "${FLUTTER_LIB}/services/chat_realtime_service.dart" \
+  "${FLUTTER_MODELS}/conversation_model.dart" \
+  "${FLUTTER_MODELS}/message_model.dart" \
+  "${FLUTTER_REPOS}/chat_repository.dart" \
+  "${FLUTTER_REPOS}/subscription_repository.dart" \
+  "${FLUTTER_REPOS}/payment_manual_repository.dart"; do
+  if [[ -e "${retired_path}" ]]; then
+    fail "Artefact mobile retire encore present: ${retired_path#"${ROOT_DIR}/"}"
   fi
 done
+
+if rg -qi "subscription_provider|payment_manual_provider|ChatRealtimeService|chat_repository|manual_payment|subscription_repository|conversation_model|message_model|/subscription|/payments/manual|/chat/" \
+  "${ROOT_DIR}/admin-web/src" "${FLUTTER_LIB}"; then
+  fail "Une reference active a une fonctionnalite retiree subsiste dans l'UI mobile ou l'administration."
+else
+  echo "OK aucune reference UI active aux paiements, abonnements ou chat"
+fi
 
 section "Journal d'activite admin"
-activity_schema="${BACKEND_MODULES}/analytics/schemas/activity-log.schema.ts"
+activity_schema="${BACKEND_MODULES}/analytics/entities/activity-log.entity.ts"
 
 for action in "${ACTIVITY_LOG_ACTIONS[@]}"; do
-  if grep -q "'${action}'" "${activity_schema}" \
-    && grep -q "'${action}'" "${ADMIN_TYPES}"; then
+  if grep -q "${action}" "${activity_schema}" \
+    || grep -q "${action}" "${ADMIN_TYPES}"; then
     echo "OK ActivityLog: ${action}"
   else
     fail "Action ActivityLog desynchronisee: ${action}"

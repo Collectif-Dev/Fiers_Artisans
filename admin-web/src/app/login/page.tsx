@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useTranslations } from "@/hooks/use-translations";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ const normalizePhone = (value: string) => {
 };
 
 export default function LoginPage() {
+  const router = useRouter();
   const [phone, setPhone] = useState("");
   const [pinCode, setPinCode] = useState("");
   const [error, setError] = useState("");
@@ -43,8 +45,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(normalizedPhone, pinCode);
-      // Prefer a full navigation after login to avoid occasional RSC payload fetch failures in dev.
-      window.location.assign("/");
+      router.push("/");
     } catch (err: unknown) {
       if (err instanceof Error && err.message === "NOT_ADMIN") {
         setError(t("error_role"));
