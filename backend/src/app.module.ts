@@ -70,6 +70,17 @@ const modulesHerites: Type<unknown>[] = fonctionnalitesHeriteesActives
       ),
     ]
   : [];
+const configurationsCommunes = [
+  appConfig,
+  databasePostgresConfig,
+  redisConfig,
+  jwtConfig,
+  whatsappConfig,
+  minioConfig,
+];
+const configurationsHeritees = fonctionnalitesHeriteesActives
+  ? [databaseMongoConfig, waveConfig]
+  : [];
 
 @Module({
   imports: [
@@ -78,16 +89,7 @@ const modulesHerites: Type<unknown>[] = fonctionnalitesHeriteesActives
     // ── Configuration ─────────────────────────────────────────────
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [
-        appConfig,
-        databasePostgresConfig,
-        databaseMongoConfig,
-        redisConfig,
-        jwtConfig,
-        whatsappConfig,
-        waveConfig,
-        minioConfig,
-      ],
+      load: [...configurationsCommunes, ...configurationsHeritees],
       envFilePath: ['../.env'],
     }),
 
