@@ -30,6 +30,7 @@ Conclusion : `1.0.0+1` est la seule version de code identifiable, mais elle ne p
 - Vérification que la recherche et la visibilité d'un artisan ne sont plus filtrées par un paiement ou un abonnement.
 - Retrait de Grafana, Prometheus et des métriques modernes ; réduction de la pile Docker principale à cinq services.
 - Migration additive préparée vers PostgreSQL pour les journaux, notifications, médias et portfolio ; aucune donnée réelle MongoDB n'a été supprimée ni migrée depuis ce poste.
+- Renforcement du script de migration : validation des UUID, comptage des insertions réelles malgré les conflits, vérification de chaque identifiant cible et sortie JSON source/inséré/cible ; garde-fous `MIGRATION_CONFIRM` et `DATABASE_MONGO_URL` vérifiés sous Node 22.23.4.
 - Nettoyage des dépendances, configurations orphelines, certificats suivis par Git et exemples d'environnement contenant d'anciens paramètres de paiement.
 - Suppression d'un ancien arbre de dépôt généré et d'une configuration de fournisseurs non consommée, afin d'éviter les doublons et les références Wave mortes.
 - Réinstallation de l'environnement Android minimal : outils de commande, `platform-tools`, Android 36 et Build Tools 36.0.0. Aucun émulateur, image système ou NDK n'est installé.
@@ -70,7 +71,7 @@ La saisie du PIN dans l'interface Flutter rendue sur Canvas n'est pas entièreme
 | Prometheus / Grafana | Présents | Retirés de la pile moderne |
 | Endpoint moderne `/api/v1/metrics` | Présent | 404 attendu |
 | Routes modernes chat / paiement / abonnement | Présentes | 404 attendu |
-| Fichiers de code et configuration touchés par rapport à `origin/develop` (hors rapports) | — | 188 fichiers, 2 855 ajouts, 12 417 suppressions |
+| Fichiers de code et configuration touchés par rapport à `origin/develop` (hors rapports) | — | 188 fichiers, 2 958 ajouts, 12 417 suppressions |
 
 ## Actions restantes avant l'objectif final
 

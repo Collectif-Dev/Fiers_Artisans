@@ -30,11 +30,12 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 
 ## Fichiers et dépendances
 
-- 188 fichiers de code et de configuration modifiés par rapport à `origin/develop` au dernier contrôle, hors rapports de suivi : 2 855 lignes ajoutées et 12 417 lignes supprimées.
+- 188 fichiers de code et de configuration modifiés par rapport à `origin/develop` au dernier contrôle, hors rapports de suivi : 2 958 lignes ajoutées et 12 417 lignes supprimées.
 - La dépendance directe `prom-client` a été supprimée.
 - Les dépendances backend et administration ont été mises à jour avec leurs lockfiles régénérés sous Node 22.23.4.
 - Les mises à jour transitoires compatibles ont supprimé les vulnérabilités critiques de l'API et ramené l'audit production backend à 9 alertes sans critique. L'audit production de l'administration est à 0 alerte.
 - Le lint backend complet est conforme : 0 erreur et 0 avertissement après typage des adaptateurs legacy et annotation locale des doubles dynamiques de test. Les tests de compatibilité restent exécutés ; aucun code métier legacy n'a été supprimé dans ce lot.
+- Le script de migration MongoDB -> PostgreSQL valide maintenant les UUID, compte les insertions réelles, vérifie les identifiants cibles et produit un bilan JSON source/inséré/cible. Ses refus préalables sans `MIGRATION_CONFIRM=YES` ou sans `DATABASE_MONGO_URL` ont été vérifiés sous Node 22.23.4.
 
 ## Infrastructure et mesures avant/après
 
@@ -66,7 +67,7 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 - Compose moderne et overlay legacy : `docker compose config --quiet` passé.
 - Scripts shell : `bash -n` passé.
 - Diff Git : `git diff --check` passé.
-- Migration Mongo -> PostgreSQL : script syntaxiquement valide et protégé par `MIGRATION_CONFIRM=YES`; aucune migration de données réelles n'a été lancée.
+- Migration Mongo -> PostgreSQL : script syntaxiquement valide, renforcé avec vérification des identifiants, protégé par `MIGRATION_CONFIRM=YES`; aucune migration de données réelles n'a été lancée.
 - Mobile Flutter : `flutter pub get` passé, `flutter test` passé avec 6 tests ; l'analyse sans fatalité des informations et avertissements ne signale aucune erreur ni avertissement, mais remonte 44 informations de dépréciation Material. Le build Web Debug est passé ; aucun APK n'a été produit, car le lot demandé privilégie le navigateur.
 - Environnement mobile minimal réinstallé : outils de commande Android, `platform-tools`, plateforme Android 36 et Build Tools 36.0.0. Aucun émulateur, image système, NDK ou serveur `adb` n'a été ajouté. Flutter 3.50.1 et Java 17 restent gérés par Mise ; Chrome existant sert aux tests Web.
 
@@ -74,7 +75,7 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 
 1. Aucun APK de validation n'a été produit dans ce lot. Les outils minimaux Android sont disponibles, mais l'environnement ne contient volontairement ni émulateur, ni image système, ni NDK ; un build APK pourra nécessiter les dépendances natives supplémentaires attendues par les plugins.
 2. La seule version de code identifiable est `1.0.0+1`, mais la date de la dernière APK supportée et la preuve de non-consommation des routes legacy ne sont pas disponibles. Une décision humaine est requise avant toute suppression définitive.
-3. L'exécution de la migration additive exige une sauvegarde restaurée et vérifiée dans un staging isolé. La suppression de MongoDB, des migrations paiement et des modules legacy ne doit être faite qu'après cette validation humaine.
+3. L'exécution de la migration additive exige une sauvegarde restaurée et vérifiée dans un staging isolé. La preuve runtime n'a pas pu être produite : aucun binaire MongoDB n'est installé, et le pull temporaire de l'image `mongo:7` s'est bloqué avant d'enregistrer l'image ; il a été arrêté sans créer de conteneur ni de volume. La suppression de MongoDB, des migrations paiement et des modules legacy ne doit être faite qu'après cette validation humaine.
 4. La configuration locale utilise encore une image MinIO définie par le `.env` ignoré du poste (`inox-lab-minio`). Elle n'est pas promue dans le dépôt ; l'image officielle et les secrets de staging/production doivent être confirmés avant tout déploiement.
 5. Aucun secret, clé Firebase, OTP, mot de passe de production ou donnée réelle ne figure dans l'arbre actuel ni dans ce rapport. Les copies Firebase locales ont été supprimées ; les fichiers originaux fournis restent uniquement dans `Downloads`. En revanche, l'historique Git déjà atteignable contient d'anciens chemins `.env`, Firebase et certificat TLS : ces secrets doivent être révoqués ou renouvelés avant toute publication de la branche.
 
