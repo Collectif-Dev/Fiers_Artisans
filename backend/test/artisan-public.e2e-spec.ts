@@ -8,6 +8,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
+import type { Response as SupertestResponse } from 'supertest';
 import { UsersService } from '../src/modules/users/users.service';
 import { PublicArtisanController } from '../src/modules/users/users.controller';
 import { User } from '../src/modules/users/entities/user.entity';
@@ -26,7 +27,9 @@ const ID_PROFIL = '11111111-1111-4111-8111-111111111111';
 const ID_UTILISATEUR = '22222222-2222-4222-8222-222222222222';
 const ID_ABSENT = '33333333-3333-4333-8333-333333333333';
 
-function profilFictif(options: { compteActif?: boolean; abonnement?: boolean } = {}) {
+function profilFictif(
+  options: { compteActif?: boolean; abonnement?: boolean } = {},
+) {
   return {
     id: ID_PROFIL,
     user_id: ID_UTILISATEUR,
@@ -49,33 +52,80 @@ function profilFictif(options: { compteActif?: boolean; abonnement?: boolean } =
   };
 }
 
+type ProfilFictif = ReturnType<typeof profilFictif>;
+type FiltreProfil = {
+  id?: string;
+  is_subscription_active?: boolean;
+  user?: { id?: string; is_active?: boolean };
+};
+type RechercheProfil = (options: {
+  where?: FiltreProfil;
+}) => Promise<ProfilFictif | null>;
+type RequeteUtilisateur = {
+  select: (...arguments_: unknown[]) => RequeteUtilisateur;
+  addSelect: (...arguments_: unknown[]) => RequeteUtilisateur;
+  where: (...arguments_: unknown[]) => RequeteUtilisateur;
+  getRawOne: () => Promise<{
+    latitude: string;
+    longitude: string;
+    location_updated_at: null;
+  }>;
+};
+type CorpsProfil = {
+  data: {
+    id: string;
+    user_id: string;
+    user: { verification_status: string };
+  };
+};
+
+function lireCorpsProfil(response: SupertestResponse): CorpsProfil {
+  const body: unknown = response.body;
+  return body as CorpsProfil;
+}
+
 describe('Lot 1 — GET /api/v1/artisan/:id', () => {
-  let app: INestApplication;
+  type ServeurSupertest = Parameters<typeof request>[0];
+  type ApplicationDeTest = Omit<INestApplication, 'getHttpServer'> & {
+    getHttpServer(): ServeurSupertest;
+  };
+
+  let app: ApplicationDeTest;
   let profil = profilFictif();
-  const rechercheProfil = jest.fn();
+  const rechercheProfil: jest.MockedFunction<RechercheProfil> = jest.fn();
   const journaliser = jest.fn().mockResolvedValue(undefined);
 
   beforeAll(async () => {
     const depotProfils = {
-      findOne: rechercheProfil.mockImplementation(async ({ where }: any) => {
+      findOne: rechercheProfil.mockImplementation(({ where }) => {
         if (where?.id !== undefined && where.id !== profil.id) return null;
-        if (where?.user?.id !== undefined && where.user.id !== profil.user.id) return null;
-        if (where?.is_subscription_active !== undefined &&
-            where.is_subscription_active !== profil.is_subscription_active) return null;
-        if (where?.user?.is_active !== undefined &&
-            where.user.is_active !== profil.user.is_active) return null;
+        if (where?.user?.id !== undefined && where.user.id !== profil.user.id)
+          return null;
+        if (
+          where?.is_subscription_active !== undefined &&
+          where.is_subscription_active !== profil.is_subscription_active
+        )
+          return null;
+        if (
+          where?.user?.is_active !== undefined &&
+          where.user.is_active !== profil.user.is_active
+        )
+          return null;
         return structuredClone(profil);
       }),
     };
     const depotUtilisateurs = {
       createQueryBuilder: () => {
-        const requete: any = {};
-        requete.select = () => requete;
-        requete.addSelect = () => requete;
-        requete.where = () => requete;
-        requete.getRawOne = async () => ({
-          latitude: '5.35', longitude: '-3.98', location_updated_at: null,
-        });
+        const requete: RequeteUtilisateur = {
+          select: () => requete,
+          addSelect: () => requete,
+          where: () => requete,
+          getRawOne: () => ({
+            latitude: '5.35',
+            longitude: '-3.98',
+            location_updated_at: null,
+          }),
+        };
         return requete;
       },
     };
@@ -98,58 +148,84 @@ describe('Lot 1 — GET /api/v1/artisan/:id', () => {
 
     app = module.createNestApplication();
     app.setGlobalPrefix('api/v1');
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     app.useGlobalInterceptors(new TransformInterceptor());
     app.useGlobalFilters(new GlobalExceptionFilter());
     await app.init();
   });
 
-  beforeEach(() => { profil = profilFictif(); rechercheProfil.mockClear(); });
-  afterAll(async () => { await app.close(); });
+  beforeEach(() => {
+    profil = profilFictif();
+    rechercheProfil.mockClear();
+  });
+  afterAll(async () => {
+    await app.close();
+  });
 
   it('BASELINE : accepte un ID de profil (HTTP 200)', async () => {
-    const r = await request(app.getHttpServer()).get(`/api/v1/artisan/${ID_PROFIL}`);
+    const r = await request(app.getHttpServer()).get(
+      `/api/v1/artisan/${ID_PROFIL}`,
+    );
     expect(r.status).toBe(200);
-    expect(r.body.data.id).toBe(ID_PROFIL);
+    expect(lireCorpsProfil(r).data.id).toBe(ID_PROFIL);
   });
 
   it('BASELINE : accepte un ID utilisateur (contrat Flutter)', async () => {
-    const r = await request(app.getHttpServer()).get(`/api/v1/artisan/${ID_UTILISATEUR}`);
+    const r = await request(app.getHttpServer()).get(
+      `/api/v1/artisan/${ID_UTILISATEUR}`,
+    );
     expect(r.status).toBe(200);
-    expect(r.body.data.user_id).toBe(ID_UTILISATEUR);
+    expect(lireCorpsProfil(r).data.user_id).toBe(ID_UTILISATEUR);
   });
 
   it('BASELINE : refuse un ID syntaxiquement invalide (HTTP 400)', async () => {
-    const r = await request(app.getHttpServer()).get('/api/v1/artisan/identifiant-invalide');
+    const r = await request(app.getHttpServer()).get(
+      '/api/v1/artisan/identifiant-invalide',
+    );
     expect(r.status).toBe(400);
   });
 
   it('BASELINE : retourne 404 pour un profil inexistant', async () => {
-    const r = await request(app.getHttpServer()).get(`/api/v1/artisan/${ID_ABSENT}`);
+    const r = await request(app.getHttpServer()).get(
+      `/api/v1/artisan/${ID_ABSENT}`,
+    );
     expect(r.status).toBe(404);
   });
 
   it('CIBLE S01 / SECURITE : ne divulgue jamais les secrets ou champs internes', async () => {
-    const r = await request(app.getHttpServer()).get(`/api/v1/artisan/${ID_UTILISATEUR}`);
+    const r = await request(app.getHttpServer()).get(
+      `/api/v1/artisan/${ID_UTILISATEUR}`,
+    );
     expect(r.status).toBe(200);
     const corps = JSON.stringify(r.body);
-    for (const nomInterdit of ['pin_hash', 'password_hash', 'fcm_token', 'refresh_token']) {
+    for (const nomInterdit of [
+      'pin_hash',
+      'password_hash',
+      'fcm_token',
+      'refresh_token',
+    ]) {
       expect(corps).not.toContain(`"${nomInterdit}"`);
     }
-    expect(r.body.data.user.verification_status).toBe('PENDING');
+    expect(lireCorpsProfil(r).data.user.verification_status).toBe('PENDING');
   });
 
   it('CIBLE S02 / SECURITE : refuse un profil dont le compte est desactive', async () => {
     profil = profilFictif({ compteActif: false });
     for (const identifiant of [ID_PROFIL, ID_UTILISATEUR]) {
-      const reponse = await request(app.getHttpServer()).get(`/api/v1/artisan/${identifiant}`);
+      const reponse = await request(app.getHttpServer()).get(
+        `/api/v1/artisan/${identifiant}`,
+      );
       expect(reponse.status).toBe(404);
     }
   });
 
   it('CIBLE V01 / GRATUITE : le profil public fonctionne sans abonnement', async () => {
     profil = profilFictif({ abonnement: false });
-    const r = await request(app.getHttpServer()).get(`/api/v1/artisan/${ID_UTILISATEUR}`);
+    const r = await request(app.getHttpServer()).get(
+      `/api/v1/artisan/${ID_UTILISATEUR}`,
+    );
     expect(r.status).toBe(200);
   });
 });
