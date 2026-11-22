@@ -24,7 +24,7 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 
 ## Fichiers et dépendances
 
-- 150 fichiers modifiés par rapport à `origin/develop` au dernier contrôle : 2 581 lignes ajoutées et 12 237 supprimées.
+- 150 fichiers modifiés par rapport à `origin/develop` au dernier contrôle : 2 585 lignes ajoutées et 12 237 supprimées.
 - La dépendance directe `prom-client` a été supprimée.
 - Les dépendances backend et administration ont été mises à jour avec leurs lockfiles régénérés sous Node 22.23.4.
 - Les mises à jour transitoires compatibles ont supprimé les vulnérabilités critiques de l'API et ramené l'audit production backend à 9 alertes sans critique. L'audit production de l'administration est à 0 alerte.
@@ -69,7 +69,7 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 2. La date de la dernière APK supportée et la preuve qu'aucune ancienne APK ne consomme encore les routes legacy ne sont pas disponibles dans le dépôt.
 3. L'exécution de la migration additive exige une sauvegarde restaurée et vérifiée dans un staging isolé. La suppression de MongoDB, des migrations paiement et des modules legacy ne doit être faite qu'après cette validation humaine.
 4. La configuration locale utilise encore une image MinIO définie par le `.env` ignoré du poste (`inox-lab-minio`). Elle n'est pas promue dans le dépôt ; l'image officielle et les secrets de staging/production doivent être confirmés avant tout déploiement.
-5. Aucun secret, clé Firebase, OTP, mot de passe de production ou donnée réelle n'a été versionné ni affiché dans le dépôt ou le rapport. Les copies Firebase locales ont été supprimées ; les fichiers originaux fournis restent uniquement dans `Downloads`.
+5. Aucun secret, clé Firebase, OTP, mot de passe de production ou donnée réelle ne figure dans l'arbre actuel ni dans ce rapport. Les copies Firebase locales ont été supprimées ; les fichiers originaux fournis restent uniquement dans `Downloads`. En revanche, l'historique Git déjà atteignable contient d'anciens chemins `.env`, Firebase et certificat TLS : ces secrets doivent être révoqués ou renouvelés avant toute publication de la branche.
 
 ## Plan de retour arrière
 

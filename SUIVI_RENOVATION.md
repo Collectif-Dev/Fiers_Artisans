@@ -56,7 +56,7 @@ La saisie du PIN dans l'interface Flutter rendue sur Canvas n'est pas entièreme
 | Prometheus / Grafana | Présents | Retirés de la pile moderne |
 | Endpoint moderne `/api/v1/metrics` | Présent | 404 attendu |
 | Routes modernes chat / paiement / abonnement | Présentes | 404 attendu |
-| Fichiers touchés par rapport à `origin/develop` | — | 150 fichiers, 2 581 ajouts, 12 237 suppressions |
+| Fichiers touchés par rapport à `origin/develop` | — | 150 fichiers, 2 585 ajouts, 12 237 suppressions |
 
 ## Actions restantes avant l'objectif final
 
@@ -65,11 +65,13 @@ La saisie du PIN dans l'interface Flutter rendue sur Canvas n'est pas entièreme
 3. Corriger progressivement les 448 problèmes du lint backend complet, en séparant le legacy du parcours actif.
 4. Revoir les 9 alertes d'audit production backend restantes et documenter chacune d'elles.
 5. Réaliser, si nécessaire, un build APK avec un appareil physique ou un environnement distant ; ne pas installer d'émulateur local sans nouvelle décision.
-6. Faire confirmer par l'utilisateur les contrôles locaux et le contenu du commit, puis pousser la branche vers GitHub sans secrets.
+6. Après révocation/renouvellement des secrets historiques et décision explicite sur le traitement de l'historique, faire confirmer le contenu du commit puis publier la branche vers GitHub sans secrets.
 
 ## Règle de publication GitHub
 
 Le commit préparé doit exclure : `.env`, certificats, clés privées, `google-services.json`, `GoogleService-Info.plist`, fichiers Firebase Admin, tokens, mots de passe et données réelles. Les fichiers d'exemple et ce suivi peuvent être publiés. Aucun nettoyage d'historique destructif ni push forcé ne sera réalisé ; si un secret historique est découvert, il devra être révoqué puis traité séparément.
+
+Le contrôle du 22 novembre 2026 confirme que l'arbre actuel respecte cette règle. Il confirme aussi que des commits déjà atteignables depuis `origin/develop` contiennent les chemins historiques `.env`, Firebase et certificat TLS. Le push de la branche de rénovation reste donc suspendu jusqu'à la révocation ou au renouvellement de ces secrets et à une décision humaine sur une réécriture coordonnée de l'historique ou sur la conservation de cet historique connu.
 
 ## Prochaine décision attendue
 
