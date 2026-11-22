@@ -24,7 +24,7 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 
 ## Fichiers et dépendances
 
-- 148 fichiers modifiés par rapport à `origin/develop` au dernier contrôle : 2 580 lignes ajoutées et 11 594 supprimées.
+- 150 fichiers modifiés par rapport à `origin/develop` au dernier contrôle : 2 581 lignes ajoutées et 12 237 supprimées.
 - La dépendance directe `prom-client` a été supprimée.
 - Les dépendances backend et administration ont été mises à jour avec leurs lockfiles régénérés sous Node 22.23.4.
 - Les mises à jour transitoires compatibles ont supprimé les vulnérabilités critiques de l'API et ramené l'audit production backend à 9 alertes sans critique. L'audit production de l'administration est à 0 alerte.

@@ -18,6 +18,7 @@ Les secrets, fichiers `.env`, certificats TLS, fichiers Firebase et données de 
 - Retrait de Grafana, Prometheus et des métriques modernes ; réduction de la pile Docker principale à cinq services.
 - Migration additive préparée vers PostgreSQL pour les journaux, notifications, médias et portfolio ; aucune donnée réelle MongoDB n'a été supprimée ni migrée depuis ce poste.
 - Nettoyage des dépendances, configurations orphelines, certificats suivis par Git et exemples d'environnement contenant d'anciens paramètres de paiement.
+- Suppression d'un ancien arbre de dépôt généré et d'une configuration de fournisseurs non consommée, afin d'éviter les doublons et les références Wave mortes.
 - Réinstallation de l'environnement Android minimal : outils de commande, `platform-tools`, Android 36 et Build Tools 36.0.0. Aucun émulateur, image système ou NDK n'est installé.
 - Configuration Flutter Web avec Chrome existant. Le serveur de test Flutter Web est disponible sur `http://127.0.0.1:3003` pendant la session de test ; l'administration Docker reste disponible sur `http://127.0.0.1:3002`.
 
@@ -53,7 +54,7 @@ La saisie du PIN dans l'interface Flutter rendue sur Canvas n'est pas entièreme
 | Prometheus / Grafana | Présents | Retirés de la pile moderne |
 | Endpoint moderne `/api/v1/metrics` | Présent | 404 attendu |
 | Routes modernes chat / paiement / abonnement | Présentes | 404 attendu |
-| Fichiers touchés par rapport à `origin/develop` | — | 148 fichiers, 2 580 ajouts, 11 594 suppressions |
+| Fichiers touchés par rapport à `origin/develop` | — | 150 fichiers, 2 581 ajouts, 12 237 suppressions |
 
 ## Actions restantes avant l'objectif final
 
