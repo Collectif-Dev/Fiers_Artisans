@@ -11,6 +11,12 @@ Publication, push et déploiement : non effectués.
 - Le WebSocket de visibilité cartographique reste conservé. Le WebSocket du chat n'est chargé que dans la pile legacy.
 - Les contrats encore susceptibles d'être consommés par une ancienne APK ne sont pas renommés brutalement.
 
+## Preuve de compatibilité APK
+
+L'audit de l'étape 1 n'a trouvé qu'une version de code mobile : `1.0.0+1`, déclarée dans `Fiers Artisans/pubspec.yaml` sur toutes les branches distantes inspectées. Aucun APK/AAB, tag Git, release GitHub, mécanisme de version minimale ou fenêtre de support n'est présent dans le dépôt ou dans les artefacts locaux contrôlés.
+
+Le snapshot `origin/develop` (`0d217b2`, 21 novembre 2026) démontre néanmoins que cette version de code consommait encore les routes et clients du chat, du paiement manuel et de l'abonnement. La branche de rénovation retire ces consommateurs de l'UI active, mais laisse les contrats backend dans l'overlay legacy jusqu'à confirmation humaine. Il est interdit d'en déduire que `1.0.0+1` est la dernière APK effectivement distribuée.
+
 ## Fonctionnalités retirées de la pile moderne
 
 - Écrans, modèles, fournisseurs et dépôts mobiles du chat, du paiement manuel et des abonnements payants.
@@ -24,11 +30,11 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 
 ## Fichiers et dépendances
 
-- 177 fichiers de code et de configuration modifiés par rapport à `origin/develop` au dernier contrôle, hors rapports de suivi : 2 738 lignes ajoutées et 12 374 supprimées.
+- 188 fichiers de code et de configuration modifiés par rapport à `origin/develop` au dernier contrôle, hors rapports de suivi : 2 855 lignes ajoutées et 12 417 lignes supprimées.
 - La dépendance directe `prom-client` a été supprimée.
 - Les dépendances backend et administration ont été mises à jour avec leurs lockfiles régénérés sous Node 22.23.4.
 - Les mises à jour transitoires compatibles ont supprimé les vulnérabilités critiques de l'API et ramené l'audit production backend à 9 alertes sans critique. L'audit production de l'administration est à 0 alerte.
-- Le lint backend complet reste non conforme : 246 problèmes au dernier contrôle (191 erreurs et 55 avertissements), tous concentrés dans 10 fichiers legacy de paiement, Wave, chat et leurs tests. Le socle moderne modifié, l'authentification OTP, les contrôleurs actifs, le contrat du profil public, les notifications et la visibilité cartographique passent le lint ciblé.
+- Le lint backend complet est conforme : 0 erreur et 0 avertissement après typage des adaptateurs legacy et annotation locale des doubles dynamiques de test. Les tests de compatibilité restent exécutés ; aucun code métier legacy n'a été supprimé dans ce lot.
 
 ## Infrastructure et mesures avant/après
 
@@ -48,6 +54,7 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 - Backend : 7 suites / 23 tests unitaires passés.
 - Backend E2E : 3 suites / 18 tests passés.
 - Backend : build NestJS passé.
+- Backend : lint TypeScript complet passé sans correction automatique, 0 erreur et 0 avertissement.
 - Administration : lint passé sans erreur ni avertissement.
 - Administration : build Next.js 16.4.6 passé, routes générées vérifiées.
 - Administration Docker : image reconstruite ; conteneur vérifié avec Next.js 16.4.6 et état `healthy`.
@@ -66,7 +73,7 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 ## Risques et validations encore nécessaires
 
 1. Aucun APK de validation n'a été produit dans ce lot. Les outils minimaux Android sont disponibles, mais l'environnement ne contient volontairement ni émulateur, ni image système, ni NDK ; un build APK pourra nécessiter les dépendances natives supplémentaires attendues par les plugins.
-2. La date de la dernière APK supportée et la preuve qu'aucune ancienne APK ne consomme encore les routes legacy ne sont pas disponibles dans le dépôt.
+2. La seule version de code identifiable est `1.0.0+1`, mais la date de la dernière APK supportée et la preuve de non-consommation des routes legacy ne sont pas disponibles. Une décision humaine est requise avant toute suppression définitive.
 3. L'exécution de la migration additive exige une sauvegarde restaurée et vérifiée dans un staging isolé. La suppression de MongoDB, des migrations paiement et des modules legacy ne doit être faite qu'après cette validation humaine.
 4. La configuration locale utilise encore une image MinIO définie par le `.env` ignoré du poste (`inox-lab-minio`). Elle n'est pas promue dans le dépôt ; l'image officielle et les secrets de staging/production doivent être confirmés avant tout déploiement.
 5. Aucun secret, clé Firebase, OTP, mot de passe de production ou donnée réelle ne figure dans l'arbre actuel ni dans ce rapport. Les copies Firebase locales ont été supprimées ; les fichiers originaux fournis restent uniquement dans `Downloads`. En revanche, l'historique Git déjà atteignable contient d'anciens chemins `.env`, Firebase et certificat TLS : ces secrets doivent être révoqués ou renouvelés avant toute publication de la branche.
@@ -80,4 +87,4 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 
 ## Prochaine étape unique
 
-Obtenir la validation humaine de la version minimale APK et de la sauvegarde/restauration staging ; ensuite, confirmer les contrôles locaux avant le push GitHub sans secrets.
+Obtenir la validation humaine de la version minimale APK — ou la confirmation qu'aucune ancienne APK ne doit être supportée — puis préparer la sauvegarde/restauration staging avant toute suppression définitive et avant le push GitHub sans secrets.

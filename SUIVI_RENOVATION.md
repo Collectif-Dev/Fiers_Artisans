@@ -10,6 +10,19 @@ Le lot de réduction des fonctionnalités abandonnées est implémenté sur la b
 
 Les secrets, fichiers `.env`, certificats TLS, fichiers Firebase et données de production ne font pas partie du commit préparé. Les fichiers d'exemple contiennent uniquement des valeurs `change_me_*` ou des valeurs locales génériques.
 
+## Audit de compatibilité APK — étape 1
+
+Les éléments vérifiables au 22 novembre 2026 sont les suivants :
+
+- toutes les branches distantes inspectées (`develop`, `main`, `merge`, `sauver_main_globale` et `vers_production`) déclarent `version: 1.0.0+1` dans `Fiers Artisans/pubspec.yaml` ;
+- aucun fichier APK ou AAB n'est versionné ou présent dans le workspace et le dossier de téléchargements inspecté ;
+- aucun tag Git distant et aucune release GitHub n'ont été trouvés ;
+- la dernière branche distante `origin/develop` contrôlée est `0d217b2` (21 novembre 2026) et ne documente aucune version minimale, aucun canal de dépréciation et aucune fenêtre de support ;
+- le snapshot mobile de `origin/develop` consomme encore les contrats historiques : `/chat`, `/chat/:conversationId`, `/subscription/*`, `/payments/manual/*`, les repositories de chat/paiement/abonnement et `ChatRealtimeService` ;
+- la branche de rénovation retire ces consommateurs de l'UI active, mais conserve le backend legacy dans l'overlay dédié pour éviter de casser une éventuelle APK déjà distribuée.
+
+Conclusion : `1.0.0+1` est la seule version de code identifiable, mais elle ne peut pas être déclarée comme version minimale supportée sans confirmation du responsable produit ou preuve d'absence d'APK distribuée. La suppression définitive des 37 fichiers legacy et des contrats associés reste donc suspendue.
+
 ## Actions menées
 
 - Retrait vertical du chat interne moderne et de ses écrans, modèles, dépôts, fournisseurs et WebSockets ; conservation limitée des contrats legacy nécessaires à la transition.
@@ -30,7 +43,7 @@ Les secrets, fichiers `.env`, certificats TLS, fichiers Firebase et données de 
 | Backend | 7 suites / 23 tests unitaires | Passé |
 | Backend | 3 suites / 18 tests E2E | Passé |
 | Backend | Build NestJS | Passé |
-| Backend | Lint complet sans correction automatique | 246 problèmes legacy restants (191 erreurs, 55 avertissements) ; socle moderne contrôlé séparément |
+| Backend | Lint complet sans correction automatique | 0 erreur, 0 avertissement |
 | Administration | Lint et build Next.js | Passé |
 | Administration | Audit production | 0 alerte |
 | Infrastructure | `docker compose config --quiet` moderne et legacy | Passé |
@@ -57,13 +70,13 @@ La saisie du PIN dans l'interface Flutter rendue sur Canvas n'est pas entièreme
 | Prometheus / Grafana | Présents | Retirés de la pile moderne |
 | Endpoint moderne `/api/v1/metrics` | Présent | 404 attendu |
 | Routes modernes chat / paiement / abonnement | Présentes | 404 attendu |
-| Fichiers de code et configuration touchés par rapport à `origin/develop` (hors rapports) | — | 177 fichiers, 2 738 ajouts, 12 374 suppressions |
+| Fichiers de code et configuration touchés par rapport à `origin/develop` (hors rapports) | — | 188 fichiers, 2 855 ajouts, 12 417 suppressions |
 
 ## Actions restantes avant l'objectif final
 
-1. Obtenir la date de la dernière APK supportée et confirmer la fenêtre de compatibilité des routes legacy.
+1. Obtenir la décision humaine sur la version minimale supportée : confirmer si `1.0.0+1` est la dernière APK à préserver, fournir la version réellement distribuée si elle diffère, ou confirmer qu'aucune APK ancienne n'est encore en service.
 2. Exécuter en staging isolé la sauvegarde, la restauration et la migration additive MongoDB vers PostgreSQL avec données fictives ou copie autorisée.
-3. Corriger progressivement les 246 problèmes du lint backend complet, en séparant le legacy du parcours actif, ou supprimer le code legacy après la validation de la fenêtre APK.
+3. Après la décision sur la compatibilité APK, supprimer verticalement le code legacy ou fixer sa fenêtre de dépréciation ; le lint backend complet est désormais conforme.
 4. Revoir les 9 alertes d'audit production backend restantes et documenter chacune d'elles.
 5. Réaliser, si nécessaire, un build APK avec un appareil physique ou un environnement distant ; ne pas installer d'émulateur local sans nouvelle décision.
 6. Après révocation/renouvellement des secrets historiques et décision explicite sur le traitement de l'historique, faire confirmer le contenu du commit puis publier la branche vers GitHub sans secrets.
