@@ -51,9 +51,10 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 - Administration : lint passé sans erreur ni avertissement.
 - Administration : build Next.js 16.4.6 passé, routes générées vérifiées.
 - Administration Docker : image reconstruite ; conteneur vérifié avec Next.js 16.4.6 et état `healthy`.
+- API Docker moderne : image reconstruite après l'isolation de la configuration legacy ; `/api/v1/health` répond 200 et les tables PostgreSQL modernes `activity_logs`, `media_files`, `notifications` et `portfolio_items` sont présentes, sans table locale `payment`, `subscription`, `chat` ou `message` détectée.
 - UI navigateur : libellés français visibles, champs téléphone et code PIN accessibles, message d'identifiants incorrects vérifié avec des valeurs de test fictives, aucune erreur console observée.
 - Flutter Web : build Debug produit, écran d'accueil et écran de connexion vérifiés dans Chrome sur `127.0.0.1:3003`, API de santé accessible depuis le navigateur ; l'automatisation du champ PIN Flutter Canvas ne permet pas de confirmer une soumission complète sans compte de test dédié.
-- API Docker moderne : `/health` 200, recherche publique 200 avec `lat/lng`, `/metrics` 404, routes chat/paiement/abonnement 404.
+- API Docker moderne : `/health` 200, recherche publique 200 avec `lat/lng`, `/metrics` 404, routes chat/paiement/abonnement 404. L'ancien endpoint `media/upload/chat` reste enregistré pour compatibilité mais son garde-fonctionnalité répond 404 lorsque le mode legacy est désactivé.
 - Contrats backend/mobile/admin : script de synchronisation passé.
 - Compose moderne et overlay legacy : `docker compose config --quiet` passé.
 - Scripts shell : `bash -n` passé.

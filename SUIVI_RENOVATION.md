@@ -21,6 +21,7 @@ Les secrets, fichiers `.env`, certificats TLS, fichiers Firebase et données de 
 - Suppression d'un ancien arbre de dépôt généré et d'une configuration de fournisseurs non consommée, afin d'éviter les doublons et les références Wave mortes.
 - Réinstallation de l'environnement Android minimal : outils de commande, `platform-tools`, Android 36 et Build Tools 36.0.0. Aucun émulateur, image système ou NDK n'est installé.
 - Configuration Flutter Web avec Chrome existant. Le serveur de test Flutter Web est disponible sur `http://127.0.0.1:3003` pendant la session de test ; l'administration Docker reste disponible sur `http://127.0.0.1:3002`.
+- Reconstruction et redémarrage du seul conteneur API moderne après isolation des configurations legacy ; `/api/v1/health` répond 200 et aucune table locale de paiement, abonnement, chat ou message n'est détectée.
 
 ## Contrôles exécutés
 
@@ -40,6 +41,7 @@ Les secrets, fichiers `.env`, certificats TLS, fichiers Firebase et données de 
 | Mobile Web | `flutter build web --debug` | Passé ; avertissement WASM provenant d'une dépendance Socket.IO |
 | Navigateur | Accueil, passage à la connexion, champs et états en français | Vérifiés visuellement dans Chrome |
 | API depuis navigateur | `/api/v1/health` | HTTP 200 |
+| API moderne | Routes chat, paiement, abonnement, métriques et upload chat | HTTP 404 |
 | Authentification de test | Identifiants fictifs via API | HTTP 401 attendu avec message d'erreur métier |
 | Git | `git diff --check` | Passé |
 
