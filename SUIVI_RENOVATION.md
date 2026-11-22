@@ -31,6 +31,7 @@ Conclusion : `1.0.0+1` est la seule version de code identifiable, mais elle ne p
 - Retrait de Grafana, Prometheus et des métriques modernes ; réduction de la pile Docker principale à cinq services.
 - Migration additive préparée vers PostgreSQL pour les journaux, notifications, médias et portfolio ; aucune donnée réelle MongoDB n'a été supprimée ni migrée depuis ce poste.
 - Renforcement du script de migration : validation des UUID, comptage des insertions réelles malgré les conflits, vérification de chaque identifiant cible et sortie JSON source/inséré/cible ; garde-fous `MIGRATION_CONFIRM` et `DATABASE_MONGO_URL` vérifiés sous Node 22.23.4.
+- Préparation d'un Compose de migration staging jetable avec PostgreSQL/PostGIS et MongoDB en `tmpfs`, ports limités à localhost et aucun volume persistant ; sa configuration passe `docker compose config --quiet` sans démarrer MongoDB.
 - Nettoyage des dépendances, configurations orphelines, certificats suivis par Git et exemples d'environnement contenant d'anciens paramètres de paiement.
 - Mise à jour ciblée de la surcharge `js-yaml` vers `4.3.2` avec lockfile régénéré ; l'audit de production backend passe de 9 à 8 alertes, sans critique. Les alertes restantes sont liées à MinIO et TypeORM/Glob transitifs et restent à traiter après validation des contrats legacy.
 - Suppression d'un ancien arbre de dépôt généré et d'une configuration de fournisseurs non consommée, afin d'éviter les doublons et les références Wave mortes.
@@ -58,6 +59,7 @@ Conclusion : `1.0.0+1` est la seule version de code identifiable, mais elle ne p
 | Navigateur | Accueil, passage à la connexion, champs et états en français | Vérifiés visuellement dans Chrome |
 | API depuis navigateur | `/api/v1/health` | HTTP 200 |
 | API moderne | Routes chat, paiement, abonnement, métriques et upload chat | HTTP 404 |
+| Staging migration | `docker-compose.migration.staging.yml config --quiet` | Passé ; aucun conteneur ni volume créé |
 | Authentification de test | Identifiants fictifs via API | HTTP 401 attendu avec message d'erreur métier |
 | Git | `git diff --check` | Passé |
 
@@ -72,7 +74,7 @@ La saisie du PIN dans l'interface Flutter rendue sur Canvas n'est pas entièreme
 | Prometheus / Grafana | Présents | Retirés de la pile moderne |
 | Endpoint moderne `/api/v1/metrics` | Présent | 404 attendu |
 | Routes modernes chat / paiement / abonnement | Présentes | 404 attendu |
-| Fichiers de code et configuration touchés par rapport à `origin/develop` (hors rapports) | — | 188 fichiers, 2 962 ajouts, 12 421 suppressions |
+| Fichiers de code et configuration touchés par rapport à `origin/develop` (hors rapports) | — | 190 fichiers, 3 109 ajouts, 12 421 suppressions |
 
 ## Actions restantes avant l'objectif final
 

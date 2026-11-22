@@ -30,12 +30,13 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 
 ## Fichiers et dépendances
 
-- 188 fichiers de code et de configuration modifiés par rapport à `origin/develop` au dernier contrôle, hors rapports de suivi : 2 962 lignes ajoutées et 12 421 lignes supprimées.
+- 190 fichiers de code et de configuration modifiés par rapport à `origin/develop` au dernier contrôle, hors rapports de suivi : 3 109 lignes ajoutées et 12 421 lignes supprimées.
 - La dépendance directe `prom-client` a été supprimée.
 - Les dépendances backend et administration ont été mises à jour avec leurs lockfiles régénérés sous Node 22.23.4.
 - Les mises à jour transitoires compatibles ont supprimé les vulnérabilités critiques de l'API. La surcharge `js-yaml` a été actualisée vers `4.3.2` avec lockfile régénéré ; l'audit production backend est maintenant à 8 alertes sans critique. L'audit production de l'administration est à 0 alerte.
 - Le lint backend complet est conforme : 0 erreur et 0 avertissement après typage des adaptateurs legacy et annotation locale des doubles dynamiques de test. Les tests de compatibilité restent exécutés ; aucun code métier legacy n'a été supprimé dans ce lot.
 - Le script de migration MongoDB -> PostgreSQL valide maintenant les UUID, compte les insertions réelles, vérifie les identifiants cibles et produit un bilan JSON source/inséré/cible. Ses refus préalables sans `MIGRATION_CONFIRM=YES` ou sans `DATABASE_MONGO_URL` ont été vérifiés sous Node 22.23.4.
+- Un Compose de migration staging jetable a été ajouté : PostgreSQL/PostGIS et MongoDB utilisent `tmpfs`, des ports localhost et aucun volume persistant. La configuration passe `docker compose config --quiet` ; aucun démarrage ni restauration réelle n'a été prétendu.
 
 ## Infrastructure et mesures avant/après
 
@@ -65,6 +66,7 @@ La compatibilité historique est isolée dans `docker-compose.legacy.yml` et `do
 - API Docker moderne : `/health` 200, recherche publique 200 avec `lat/lng`, `/metrics` 404, routes chat/paiement/abonnement 404. L'ancien endpoint `media/upload/chat` reste enregistré pour compatibilité mais son garde-fonctionnalité répond 404 lorsque le mode legacy est désactivé.
 - Contrats backend/mobile/admin : script de synchronisation passé.
 - Compose moderne et overlay legacy : `docker compose config --quiet` passé.
+- Compose de migration staging jetable : `docker-compose.migration.staging.yml config --quiet` passé avec mots de passe temporaires en mémoire ; aucun conteneur ni volume créé.
 - Scripts shell : `bash -n` passé.
 - Diff Git : `git diff --check` passé.
 - Migration Mongo -> PostgreSQL : script syntaxiquement valide, renforcé avec vérification des identifiants, protégé par `MIGRATION_CONFIRM=YES`; aucune migration de données réelles n'a été lancée.
