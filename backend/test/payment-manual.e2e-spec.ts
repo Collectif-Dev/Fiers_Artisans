@@ -8,6 +8,13 @@ import {
 } from '../src/modules/payment-manual/entities/payment-manual.entity';
 import { SubscriptionStatus } from '../src/modules/subscription/entities/subscription.entity';
 
+/*
+ * Ce scénario de caractérisation utilise des doubles TypeORM dynamiques pour
+ * isoler le service legacy de toute base persistante. Les diagnostics unsafe
+ * concernent uniquement ce harnais de test, pas le code métier exécuté.
+ */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-base-to-string */
+
 type AnyRecord = Record<string, any>;
 
 function createHarness() {

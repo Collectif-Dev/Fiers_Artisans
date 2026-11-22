@@ -1,4 +1,6 @@
 import { Repository } from 'typeorm';
+/* Les doubles de dépôt legacy utilisent volontairement des retours dynamiques. */
+/* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return, @typescript-eslint/require-await, @typescript-eslint/unbound-method */
 import { PaymentManualService } from './payment-manual.service';
 import {
   PaymentManualStatus,

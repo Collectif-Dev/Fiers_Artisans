@@ -171,7 +171,7 @@ export class ExifExtractorService {
 
       const raw = valueBytes
         .toString('utf8')
-        .replace(/\u0000/g, '')
+        .replaceAll(String.fromCharCode(0), '')
         .trim();
       return raw.length > 0 ? raw : null;
     };

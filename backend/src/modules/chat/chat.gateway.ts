@@ -10,11 +10,13 @@ import {
   WsException,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { Types } from 'mongoose';
 import { Logger } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { ChatEventsBridge } from './chat-events.bridge';
+import { Message } from './schemas/message.schema';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity';
@@ -23,6 +25,22 @@ import { FcmProvider } from '../notifications/providers/fcm.provider';
 const WS_ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS?.split(',') || [
   'https://fiers-artisans.ci',
 ];
+
+type ChatSocket = Omit<Socket, 'data'> & {
+  data: {
+    userId?: string;
+  };
+};
+
+function identifierAsString(value: unknown): string {
+  if (typeof value === 'string' || typeof value === 'number') {
+    return String(value);
+  }
+  if (value instanceof Types.ObjectId) {
+    return value.toString();
+  }
+  return '';
+}
 
 @WebSocketGateway({
   namespace: '/ws/chat',
@@ -41,14 +59,17 @@ export class ChatGateway
   private readonly logger = new Logger(ChatGateway.name);
   private userSockets = new Map<string, Set<string>>(); // userId -> socketIds
 
-  private toClientMessage(message: any) {
+  private toClientMessage(
+    message: Message | null | undefined,
+  ): Record<string, unknown> | null | undefined {
     if (!message) return message;
-    const plain =
-      typeof message.toObject === 'function' ? message.toObject() : message;
+    const plain = message.toObject() as unknown as Record<string, unknown>;
+    const rawId = plain._id ?? plain.id;
+    const id = identifierAsString(rawId);
     return {
       ...plain,
-      id: plain?._id?.toString?.() ?? plain?.id?.toString?.() ?? '',
-      _id: plain?._id?.toString?.() ?? plain?.id?.toString?.() ?? '',
+      id,
+      _id: id,
     };
   }
 
@@ -66,7 +87,7 @@ export class ChatGateway
     this.chatEventsBridge.bindServer(server);
   }
 
-  handleConnection(client: Socket) {
+  handleConnection(client: ChatSocket): void {
     const token = this.extractSocketToken(client);
     if (!token) {
       this.logger.warn(`Socket ${client.id} rejected: missing auth token`);
@@ -85,12 +106,12 @@ export class ChatGateway
     const socketSet = this.userSockets.get(userId) ?? new Set<string>();
     socketSet.add(client.id);
     this.userSockets.set(userId, socketSet);
-    client.join(`user:${userId}`);
+    void client.join(`user:${userId}`);
     this.logger.log(`User ${userId} connected via socket ${client.id}`);
   }
 
-  handleDisconnect(client: Socket) {
-    const userId = client.data?.userId as string | undefined;
+  handleDisconnect(client: ChatSocket): void {
+    const userId = client.data.userId;
     if (userId) {
       const socketSet = this.userSockets.get(userId);
       if (socketSet) {
@@ -107,17 +128,17 @@ export class ChatGateway
 
   @SubscribeMessage('joinConversation')
   async handleJoinConversation(
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: ChatSocket,
     @MessageBody() data: { conversationId: string },
   ) {
     const userId = this.requireSocketUserId(client);
     await this.chatService.ensureParticipant(data.conversationId, userId);
-    client.join(`conversation:${data.conversationId}`);
+    void client.join(`conversation:${data.conversationId}`);
   }
 
   @SubscribeMessage('sendMessage')
   async handleSendMessage(
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: ChatSocket,
     @MessageBody()
     data: {
       conversationId: string;
@@ -156,9 +177,8 @@ export class ChatGateway
 
     await Promise.allSettled(
       recipientIds.map(async (recipientId) => {
-        const badgeCounts = await this.chatService.getUnreadBadgeSummary(
-          recipientId,
-        );
+        const badgeCounts =
+          await this.chatService.getUnreadBadgeSummary(recipientId);
 
         await this.emitUserSyncEvent(
           recipientId,
@@ -184,7 +204,7 @@ export class ChatGateway
 
   @SubscribeMessage('markAsRead')
   async handleMarkAsRead(
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: ChatSocket,
     @MessageBody()
     data: { conversationId: string },
   ) {
@@ -248,6 +268,7 @@ export class ChatGateway
           `Failed to fan-out ${event} for user ${userId}: ${error}`,
         );
       });
+    return Promise.resolve();
   }
 
   async emitGlobalSyncEvent(
@@ -258,9 +279,10 @@ export class ChatGateway
     this.chatEventsBridge.publishGlobalEvent(event, payload).catch((error) => {
       this.logger.warn(`Failed to fan-out global ${event}: ${error}`);
     });
+    return Promise.resolve();
   }
 
-  private extractSocketToken(client: Socket): string | null {
+  private extractSocketToken(client: ChatSocket): string | null {
     const authHeader = client.handshake.headers?.authorization;
     if (typeof authHeader === 'string') {
       const match = authHeader.match(/^Bearer\s+(.+)$/i);
@@ -269,7 +291,8 @@ export class ChatGateway
       }
     }
 
-    const authToken = client.handshake.auth?.token;
+    const socketAuth = client.handshake.auth as Record<string, unknown>;
+    const authToken = socketAuth.token;
     if (typeof authToken === 'string' && authToken.trim().length > 0) {
       return authToken.trim();
     }
@@ -284,17 +307,19 @@ export class ChatGateway
         this.logger.error(
           'FATAL: JWT_SECRET is missing or too short for WebSocket verification. Rejecting connection.',
         );
-        return null; 
+        return null;
       }
-      const payload = this.jwtService.verify<{ sub?: string }>(token, { secret });
+      const payload = this.jwtService.verify<{ sub?: string }>(token, {
+        secret,
+      });
       return payload?.sub || null;
     } catch {
       return null;
     }
   }
 
-  private requireSocketUserId(client: Socket): string {
-    const userId = client.data?.userId as string | undefined;
+  private requireSocketUserId(client: ChatSocket): string {
+    const userId = client.data.userId;
     if (!userId) {
       throw new WsException('Unauthorized socket connection.');
     }

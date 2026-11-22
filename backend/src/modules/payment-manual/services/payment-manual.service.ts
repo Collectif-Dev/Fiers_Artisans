@@ -39,7 +39,7 @@ interface AdminListFilters {
   status?: PaymentManualStatus | 'REFUND_REQUIRED';
   page?: number;
   limit?: number;
-  sort?: 'asc' | 'desc' | string;
+  sort?: string;
 }
 
 type AutoReplacementReason =
@@ -61,7 +61,10 @@ export class PaymentManualService implements OnModuleDestroy {
   private readonly maxExpireBatchLoops: number;
   private readonly disableRedisRateLimit: boolean;
   private rateLimitRedis: Redis | null = null;
-  private readonly recipientByProvider: Record<PaymentProviderManual, string | null>;
+  private readonly recipientByProvider: Record<
+    PaymentProviderManual,
+    string | null
+  >;
 
   constructor(
     @InjectRepository(PaymentManual)
@@ -1683,8 +1686,14 @@ export class PaymentManualService implements OnModuleDestroy {
   private async streamToBuffer(stream: NodeJS.ReadableStream): Promise<Buffer> {
     return new Promise<Buffer>((resolve, reject) => {
       const chunks: Buffer[] = [];
-      stream.on('data', (chunk) => {
-        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      stream.on('data', (chunk: unknown) => {
+        if (Buffer.isBuffer(chunk)) {
+          chunks.push(chunk);
+          return;
+        }
+        if (typeof chunk === 'string' || chunk instanceof Uint8Array) {
+          chunks.push(Buffer.from(chunk));
+        }
       });
       stream.on('error', reject);
       stream.on('end', () => resolve(Buffer.concat(chunks)));

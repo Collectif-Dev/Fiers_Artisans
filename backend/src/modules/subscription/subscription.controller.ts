@@ -11,6 +11,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { Request } from 'express';
 import { SkipThrottle } from '@nestjs/throttler';
 import { SubscriptionService } from './subscription.service';
+import type { WaveWebhookPayload } from './subscription.service';
 import { CurrentUser, Roles } from '../../common/decorators';
 import { RolesGuard, PhoneVerifiedGuard } from '../../common/guards';
 
@@ -33,7 +34,7 @@ export class SubscriptionController {
   @SkipThrottle()
   async handleWaveWebhook(
     @Req() req: RawBodyRequest,
-    @Body() body: any,
+    @Body() body: WaveWebhookPayload,
     @Headers('wave-signature') signature: string,
   ) {
     const rawBody = req.rawBody?.toString() || JSON.stringify(body);

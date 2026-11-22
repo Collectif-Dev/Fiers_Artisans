@@ -16,6 +16,15 @@ import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 import { WaveProvider, WaveCheckoutSession } from './providers/wave.provider';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
+import { PAYMENT_PROVIDERS } from './payment-providers.config';
+
+export interface WaveWebhookPayload {
+  transaction_id?: string;
+  id?: string;
+  merchant_reference?: string;
+  payment_status?: string;
+  checkout_session_id?: string;
+}
 import { NotificationsService } from '../notifications/notifications.service';
 import { ChatGateway } from '../chat/chat.gateway';
 
@@ -229,7 +238,7 @@ export class SubscriptionService {
   }
 
   async handleWaveWebhook(
-    payload: any,
+    payload: WaveWebhookPayload,
     rawBody: string,
     signature: string,
   ): Promise<void> {
@@ -240,6 +249,9 @@ export class SubscriptionService {
 
     const transactionId = payload.transaction_id || payload.id;
     const merchantRef = payload.merchant_reference;
+    if (!transactionId || !merchantRef) {
+      throw new BadRequestException('Payload Wave incomplet.');
+    }
 
     // 2. Idempotence : ignorer si déjà traité
     const existingPayment = await this.paymentRepository.findOne({
@@ -381,11 +393,10 @@ export class SubscriptionService {
     };
   }
 
-  async getAvailableProviders() {
-    const { PAYMENT_PROVIDERS } = require('./payment-providers.config');
+  getAvailableProviders() {
     return Object.entries(PAYMENT_PROVIDERS)
-      .filter(([, config]: [string, any]) => config.enabled)
-      .map(([key, config]: [string, any]) => ({
+      .filter(([, config]) => config.enabled)
+      .map(([key, config]) => ({
         id: key,
         label: config.label,
       }));

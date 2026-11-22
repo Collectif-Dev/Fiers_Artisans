@@ -1,4 +1,6 @@
 import 'reflect-metadata';
+/* Les métadonnées NestJS sont lues sur des méthodes non liées dans ce test de contrat. */
+/* eslint-disable @typescript-eslint/unbound-method */
 import {
   THROTTLER_LIMIT,
   THROTTLER_TTL,

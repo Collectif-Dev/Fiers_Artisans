@@ -1,4 +1,6 @@
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
+/* Les dépôts TypeORM sont simulés par des doubles dynamiques dans ces tests legacy. */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { Subscription } from './entities/subscription.entity';
 import { SubscriptionStatus } from './entities/subscription.entity';
 import { SubscriptionService } from './subscription.service';
