@@ -57,7 +57,7 @@ La saisie du PIN dans l'interface Flutter rendue sur Canvas n'est pas entièreme
 | Prometheus / Grafana | Présents | Retirés de la pile moderne |
 | Endpoint moderne `/api/v1/metrics` | Présent | 404 attendu |
 | Routes modernes chat / paiement / abonnement | Présentes | 404 attendu |
-| Fichiers de code et configuration touchés par rapport à `origin/develop` (hors rapports) | — | 148 fichiers, 2 426 ajouts, 12 237 suppressions |
+| Fichiers de code et configuration touchés par rapport à `origin/develop` (hors rapports) | — | 176 fichiers, 2 632 ajouts, 12 344 suppressions |
 
 ## Actions restantes avant l'objectif final
 
