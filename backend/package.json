@@ -89,7 +89,7 @@
     "engine.io": "^6.6.12",
     "fast-xml-parser": "^5.12.1",
     "glob": "^11.0.0",
-    "js-yaml": "^4.2.0",
+    "js-yaml": "^4.3.2",
     "proxy-addr": "^2.0.8",
     "qs": "^6.17.1",
     "socket.io-parser": "^4.2.7",
