@@ -29,7 +29,7 @@ type ResultatRecherche = Omit<ProfilArtisan, 'user'> & {
 };
 
 @Injectable()
-export class RechercheService {
+export class ServiceRecherche {
   constructor(
     @InjectRepository(ProfilArtisan)
     private readonly artisanProfileRepository: Repository<ProfilArtisan>,

@@ -1,11 +1,11 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { RechercheService } from './recherche.service';
+import { ServiceRecherche } from './recherche.service';
 import { RechercherArtisansDto } from './dto/rechercher-artisans.dto';
 
 @Controller('search')
-export class RechercheController {
-  constructor(private readonly rechercheService: RechercheService) {}
+export class ControleurRecherche {
+  constructor(private readonly rechercheService: ServiceRecherche) {}
 
   @Get('artisans')
   @Throttle({ default: { limit: 40, ttl: 60 * 1000 } })

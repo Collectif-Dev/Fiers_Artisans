@@ -23,7 +23,7 @@ import { ModuleUtilisateurs } from './modules/users/users.module';
 import { ModuleVerification } from './modules/verification/verification.module';
 import { ModuleCategories } from './modules/categories/categories.module';
 import { ModulePortfolio } from './modules/portfolio/portfolio.module';
-import { RechercheModule } from './modules/recherche/recherche.module';
+import { ModuleRecherche } from './modules/recherche/recherche.module';
 import { ModuleNotifications } from './modules/notifications/notifications.module';
 import { ModuleAvis } from './modules/avis/avis.module';
 import { ModuleMedias } from './modules/media/media.module';
@@ -90,7 +90,7 @@ const configurations = [
     ModuleVerification,
     ModuleCategories,
     ModulePortfolio,
-    RechercheModule,
+    ModuleRecherche,
     ModuleNotifications,
     ModuleAvis,
     ModuleMedias,
