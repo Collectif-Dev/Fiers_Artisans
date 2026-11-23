@@ -87,6 +87,9 @@ imprimés.
 - Déplacement mécanique des racines vers `services/api`,
   `applications/administration` et `applications/mobile`, avec mise à jour des
   contextes Compose, bind-mounts, scripts et guides opérationnels.
+- Francisation interne du domaine de recherche : fichiers et symboles backend
+  renommés en français (`recherche`, `RechercheService`, DTO et contrôleur),
+  sans modification du contrat HTTP externe `/search/artisans`.
 
 Les fichiers Firebase, `.env`, certificats TLS et autres secrets restent hors
 du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
@@ -101,6 +104,8 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
 - Audit administration : 0 vulnérabilité avec `npm audit --omit=dev`.
 - Contrats : synchronisation backend/mobile/admin passée ; avertissements
   limités à l'absence de DTO dans des modules qui n'en utilisent pas.
+- Francisation recherche : tests unitaires, E2E, build, lint et contrôle de
+  contrat passés après le renommage ; recherche HTTP 200 conservée.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé.
 - Infrastructure : Compose moderne/dev valide, cinq services sains, healthcheck
@@ -131,7 +136,7 @@ aucune APK n'ont été installés ou produits.
 - L'historique Git accessible depuis `origin/develop` contient d'anciens
   secrets. Ils doivent être révoqués ou renouvelés avant push ; une réécriture
   d'historique ne sera pas lancée automatiquement.
-- Les noms internes de domaines restent partiellement en anglais. Leur
+- Les noms internes d'autres domaines restent partiellement en anglais. Leur
   francisation doit continuer domaine par domaine, en conservant les contrats
   externes imposés par les frameworks et les services.
 - Le script `reset_clean_environment.sh --execute` est destructif et n'a pas

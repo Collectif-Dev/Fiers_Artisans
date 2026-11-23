@@ -10,7 +10,7 @@ import {
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 
-export class SearchArtisansDto {
+export class RechercherArtisansDto {
   @Type(() => Number)
   @IsNumber()
   @Min(-90)

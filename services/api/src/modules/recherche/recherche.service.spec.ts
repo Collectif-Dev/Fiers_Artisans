@@ -1,6 +1,6 @@
-import { SearchService } from './search.service';
+import { RechercheService } from './recherche.service';
 
-describe('SearchService — visibilité gratuite', () => {
+describe('RechercheService — visibilité gratuite', () => {
   it('retourne un artisan actif sans consulter un état de paiement', async () => {
     const requete = {
       innerJoinAndSelect: jest.fn().mockReturnThis(),
@@ -40,9 +40,12 @@ describe('SearchService — visibilité gratuite', () => {
       createQueryBuilder: jest.fn().mockReturnValue(requete),
     };
     const journal = { logActivity: jest.fn().mockResolvedValue(undefined) };
-    const service = new SearchService(depotProfils as never, journal as never);
+    const service = new RechercheService(
+      depotProfils as never,
+      journal as never,
+    );
 
-    const resultat = await service.searchArtisans({
+    const resultat = await service.rechercherArtisans({
       lat: 5.35,
       lng: -3.98,
     });

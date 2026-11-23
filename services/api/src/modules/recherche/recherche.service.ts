@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
-import { SearchArtisansDto } from './dto/search-artisans.dto';
+import { RechercherArtisansDto } from './dto/rechercher-artisans.dto';
 import { AnalyticsService } from '../analytics/analytics.service';
 
 type ResultatBrutRecherche = {
@@ -29,14 +29,14 @@ type ResultatRecherche = Omit<ArtisanProfile, 'user'> & {
 };
 
 @Injectable()
-export class SearchService {
+export class RechercheService {
   constructor(
     @InjectRepository(ArtisanProfile)
     private readonly artisanProfileRepository: Repository<ArtisanProfile>,
     private readonly analyticsService: AnalyticsService,
   ) {}
 
-  async searchArtisans(dto: SearchArtisansDto) {
+  async rechercherArtisans(dto: RechercherArtisansDto) {
     const {
       lat,
       lng,
@@ -198,7 +198,7 @@ export class SearchService {
       const resultat = entity as unknown as ResultatRecherche;
       const user = entity.user;
 
-      // Expose distance in km for mobile cards and sorting transparency.
+      // Expose la distance en km pour les cartes mobiles et le tri lisible.
       resultat.distance = Number.isFinite(distanceMeters)
         ? distanceMeters / 1000
         : null;
@@ -206,7 +206,7 @@ export class SearchService {
       resultat.longitude = rawLongitude != null ? Number(rawLongitude) : null;
       resultat.location_updated_at = rawRow?.user_location_updated_at ?? null;
 
-      // ── SECURITY: Strip sensitive user fields from search results ──
+      // ── SÉCURITÉ : ne pas exposer les champs sensibles dans les résultats ──
       if (entity.user) {
         resultat.user = {
           id: user.id,
@@ -216,7 +216,7 @@ export class SearchService {
           verification_status: user.verification_status,
         };
       }
-      // ── FIN SECURITY ──
+      // ── FIN SÉCURITÉ ──
 
       return resultat;
     });
@@ -224,7 +224,7 @@ export class SearchService {
     const roundedLat = Number(Number(lat).toFixed(4));
     const roundedLng = Number(Number(lng).toFixed(4));
 
-    // Fire-and-forget analytics
+    // Journalisation analytique non bloquante
     this.analyticsService
       .logActivity({
         actorId: 'anonymous',

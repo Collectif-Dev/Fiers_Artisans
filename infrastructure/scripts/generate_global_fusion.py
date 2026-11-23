@@ -103,7 +103,7 @@ SKIP_FILES = {".DS_Store"}
 CRITICAL_FILES = {
     "services/api/src/config/jwt.config.ts",
     "services/api/src/modules/auth/strategies/jwt-refresh.strategy.ts",
-    "services/api/src/modules/search/search.service.ts",
+    "services/api/src/modules/recherche/recherche.service.ts",
     "infrastructure/docker-compose.yml",
     "infrastructure/docker-compose.portainer.yml",
     "services/api/src/main.ts",

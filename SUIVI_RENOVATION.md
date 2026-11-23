@@ -43,6 +43,9 @@ car il appartient à un parcours encore présent dans l'application.
   `applications/administration` et `applications/mobile`. Les chemins Docker,
   scripts de validation, documentation et variables d'environnement ont été
   mis à jour sans dupliquer les sources.
+- Premier lot de francisation interne réalisé sur le domaine de recherche :
+  `recherche`, `RechercheModule`, `RechercheService`, le contrôleur et le DTO
+  sont en français ; le contrat externe `/search/artisans` reste inchangé.
 
 ## Preuve de migration disponible
 
@@ -77,6 +80,7 @@ lue, déplacée ou supprimée.
 | Infrastructure | Compose moderne et développement | Configuration valide avec l'environnement local |
 | Infrastructure | Stack Docker moderne | API, admin, PostgreSQL, Redis et MinIO sains |
 | Contrats | Synchronisation backend/mobile/admin | Passée, avertissements DTO non bloquants |
+| Francisation domaine recherche | Tests, build, lint et contrat après renommage interne | Passés ; route publique `/search/artisans` conservée |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |
 | Navigateur | Administration | Écran français et erreur d'identifiants fictifs vérifiés |
@@ -109,7 +113,7 @@ lot courant.
 
 ## Actions restantes
 
-1. Franciser progressivement les noms internes par domaine, sans renommer
+1. Franciser progressivement les autres noms internes par domaine, sans renommer
    brutalement les contrats ou les symboles imposés par NestJS, Next.js et
    Flutter.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging

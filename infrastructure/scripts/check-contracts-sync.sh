@@ -48,7 +48,7 @@ MODULE_SPECS=(
   "verification||VerificationDocument VerificationDocumentPage"
   "categories|category_model.dart|"
   "portfolio|portfolio_model.dart|"
-  "search|artisan_model.dart|"
+  "recherche|artisan_model.dart|"
   "notifications||"
 )
 
@@ -58,7 +58,7 @@ REPOSITORY_SPECS=(
   "users|artisan_repository.dart"
   "reviews|artisan_repository.dart"
   "verification|verification_repository.dart"
-  "search|search_repository.dart"
+  "recherche|search_repository.dart"
   "notifications|notification_repository.dart"
 )
 
@@ -75,7 +75,7 @@ BACKEND_HANDLER_SPECS=(
   "Flutter GET /client/profile|users/users.controller.ts|@Get('client/profile')"
   "Flutter GET /client/favorites|users/users.controller.ts|@Get('client/favorites')"
   "Flutter GET /categories|categories/categories.controller.ts|@Get()"
-  "Flutter GET /search/artisans|search/search.controller.ts|@Get('artisans')"
+  "Flutter GET /search/artisans|recherche/recherche.controller.ts|@Get('artisans')"
   "Flutter POST /reviews|reviews/reviews.controller.ts|@Post()"
   "Flutter GET /portfolio|portfolio/portfolio.controller.ts|@Get()"
   "Flutter POST /verification/submit|verification/verification.controller.ts|@Post('submit')"
