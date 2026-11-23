@@ -13,7 +13,7 @@ import { Throttle } from '@nestjs/throttler';
 import { ConfigService } from '@nestjs/config';
 import { UserRole } from '../users/entities/user.entity';
 import type { AppCookieConfig } from '../../config/app.config';
-import { AuthService } from './auth.service';
+import { ServiceAuthentification } from './auth.service';
 import {
   RegisterArtisanDto,
   RegisterClientDto,
@@ -25,32 +25,32 @@ import {
 import { CurrentUser } from '../../common/decorators';
 
 @Controller('auth')
-export class AuthController {
+export class ControleurAuthentification {
   constructor(
-    private readonly authService: AuthService,
+    private readonly serviceAuthentification: ServiceAuthentification,
     private readonly configService: ConfigService,
   ) {}
 
   @Post('register/artisan')
   registerArtisan(@Body() dto: RegisterArtisanDto) {
-    return this.authService.registerArtisan(dto);
+    return this.serviceAuthentification.registerArtisan(dto);
   }
 
   @Post('register/client')
   registerClient(@Body() dto: RegisterClientDto) {
-    return this.authService.registerClient(dto);
+    return this.serviceAuthentification.registerClient(dto);
   }
 
   @Post('send-otp')
   @Throttle({ default: { limit: 3, ttl: 3600000 } })
   sendOtp(@Body() dto: SendOtpDto) {
-    return this.authService.sendOtp(dto.phone_number);
+    return this.serviceAuthentification.sendOtp(dto.phone_number);
   }
 
   @Post('verify-otp')
   @Throttle({ default: { limit: 5, ttl: 300000 } })
   verifyOtp(@Body() dto: VerifyOtpDto) {
-    return this.authService.verifyOtp(dto.phone_number, dto.code);
+    return this.serviceAuthentification.verifyOtp(dto.phone_number, dto.code);
   }
 
   @Post('login')
@@ -60,7 +60,7 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const data = await this.authService.login(dto);
+    const data = await this.serviceAuthentification.login(dto);
 
     if (this.isAdminCookieMode(request)) {
       if (data.user.role !== UserRole.ADMIN) {
@@ -76,7 +76,7 @@ export class AuthController {
 
   @Post('setup-pin')
   setupPin(@Body() dto: SetupPinDto) {
-    return this.authService.setupPin(dto);
+    return this.serviceAuthentification.setupPin(dto);
   }
 
   @Post('refresh')
@@ -86,7 +86,7 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = this.authService.refreshToken(userId);
+    const result = this.serviceAuthentification.refreshToken(userId);
     return result.then((data) => {
       if (this.isAdminCookieMode(request)) {
         if (data.user.role !== UserRole.ADMIN) {

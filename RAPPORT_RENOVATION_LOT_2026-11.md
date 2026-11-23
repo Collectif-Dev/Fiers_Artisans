@@ -99,6 +99,10 @@ imprimés.
 - Francisation interne du portfolio : entité `ElementPortfolio`, service,
   module et contrôleurs renommés en français, sans modification de `/portfolio`,
   de la table `portfolio_items` ou des réponses mobile.
+- Francisation interne de l'authentification : module, service et contrôleur
+  renommés autour de `ModuleAuthentification`, `ServiceAuthentification` et
+  `ControleurAuthentification`, sans modification des routes `/auth/*` ni des
+  réponses de connexion.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -126,6 +130,9 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
 - Francisation portfolio : tests unitaires, E2E, build, lint et démarrage Docker
   passés après le renommage ; les routes `/portfolio` sont remappées et un appel
   sans session répond `401` au lieu d'exposer des données.
+- Francisation authentification : tests unitaires, E2E, build, lint et démarrage
+  Docker passés après le renommage ; `/api/v1/auth/login` répond `401` avec des
+  identifiants factices et le message métier attendu.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

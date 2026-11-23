@@ -22,8 +22,8 @@ import { AdminRealtimeService } from '../../common/realtime/admin-realtime.servi
 import type { SignOptions } from 'jsonwebtoken';
 
 @Injectable()
-export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
+export class ServiceAuthentification {
+  private readonly logger = new Logger(ServiceAuthentification.name);
 
   constructor(
     @InjectRepository(User)

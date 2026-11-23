@@ -18,7 +18,7 @@ import {
 } from './config';
 
 // Modules
-import { AuthModule } from './modules/auth/auth.module';
+import { ModuleAuthentification } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
 import { CategorieModule } from './modules/categories/categories.module';
@@ -85,7 +85,7 @@ const configurations = [
 
     // ── Feature Modules ───────────────────────────────────────────
     HealthModule,
-    AuthModule,
+    ModuleAuthentification,
     UsersModule,
     VerificationModule,
     CategorieModule,

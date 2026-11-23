@@ -4,8 +4,8 @@ import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import type { SignOptions } from 'jsonwebtoken';
-import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
+import { ServiceAuthentification } from './auth.service';
+import { ControleurAuthentification } from './auth.controller';
 import { OtpService } from './otp/otp.service';
 import { WhatsappOtpProvider } from './otp/whatsapp-otp.provider';
 import { JwtStrategy } from './strategies/jwt.strategy';
@@ -49,15 +49,15 @@ import { PinLoginGuardService } from './pin-login-guard.service';
     ]),
     AnalyticsModule,
   ],
-  controllers: [AuthController],
+  controllers: [ControleurAuthentification],
   providers: [
-    AuthService,
+    ServiceAuthentification,
     OtpService,
     PinLoginGuardService,
     WhatsappOtpProvider,
     JwtStrategy,
     JwtRefreshStrategy,
   ],
-  exports: [AuthService, JwtStrategy],
+  exports: [ServiceAuthentification, JwtStrategy],
 })
-export class AuthModule {}
+export class ModuleAuthentification {}
