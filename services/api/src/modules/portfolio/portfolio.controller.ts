@@ -11,15 +11,15 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import type { Request } from 'express';
-import { PortfolioService } from './portfolio.service';
+import { ServicePortfolio } from './portfolio.service';
 import { CurrentUser, Roles } from '../../common/decorators';
 import { RolesGuard, PhoneVerifiedGuard } from '../../common/guards';
 
 @Controller('portfolio')
 @UseGuards(AuthGuard('jwt'), PhoneVerifiedGuard, RolesGuard)
 @Roles('ARTISAN')
-export class PortfolioController {
-  constructor(private readonly portfolioService: PortfolioService) {}
+export class ControleurPortfolio {
+  constructor(private readonly servicePortfolio: ServicePortfolio) {}
 
   private getRequestBaseUrl(req: Request): string {
     const forwardedProto = req.headers['x-forwarded-proto'];
@@ -37,7 +37,7 @@ export class PortfolioController {
 
   @Get()
   findMyItems(@CurrentUser('id') userId: string, @Req() req: Request) {
-    return this.portfolioService.findMyItems(
+    return this.servicePortfolio.findMyItems(
       userId,
       this.getRequestBaseUrl(req),
     );
@@ -49,7 +49,7 @@ export class PortfolioController {
     @Body() dto: Record<string, unknown>,
     @Req() req: Request,
   ) {
-    return this.portfolioService.create(
+    return this.servicePortfolio.create(
       userId,
       dto,
       this.getRequestBaseUrl(req),
@@ -63,7 +63,7 @@ export class PortfolioController {
     @Body() dto: Record<string, unknown>,
     @Req() req: Request,
   ) {
-    return this.portfolioService.update(
+    return this.servicePortfolio.update(
       userId,
       id,
       dto,
@@ -73,13 +73,13 @@ export class PortfolioController {
 
   @Delete(':id')
   remove(@CurrentUser('id') userId: string, @Param('id') id: string) {
-    return this.portfolioService.remove(userId, id);
+    return this.servicePortfolio.remove(userId, id);
   }
 }
 
 @Controller('artisan')
-export class ArtisanPortfolioController {
-  constructor(private readonly portfolioService: PortfolioService) {}
+export class ControleurPortfolioArtisan {
+  constructor(private readonly servicePortfolio: ServicePortfolio) {}
 
   private getRequestBaseUrl(req: Request): string {
     const forwardedProto = req.headers['x-forwarded-proto'];
@@ -97,6 +97,6 @@ export class ArtisanPortfolioController {
 
   @Get(':id/portfolio')
   findByArtisan(@Param('id') id: string, @Req() req: Request) {
-    return this.portfolioService.findByArtisan(id, this.getRequestBaseUrl(req));
+    return this.servicePortfolio.findByArtisan(id, this.getRequestBaseUrl(req));
   }
 }

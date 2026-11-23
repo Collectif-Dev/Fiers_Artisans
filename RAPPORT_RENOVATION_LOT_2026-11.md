@@ -96,6 +96,9 @@ imprimés.
 - Francisation interne du domaine des catégories : entités, service, contrôleur
   et module renommés autour de `Categorie` et `SousCategorie`, sans modification
   de `/categories`, des tables SQL ou des champs JSON `category`/`subcategory`.
+- Francisation interne du portfolio : entité `ElementPortfolio`, service,
+  module et contrôleurs renommés en français, sans modification de `/portfolio`,
+  de la table `portfolio_items` ou des réponses mobile.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -120,6 +123,9 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
 - Francisation catégories : tests unitaires, E2E, build, lint et contrôle de
   contrat passés après le renommage ; l'API `/api/v1/categories` répond HTTP 200
   avec la taxonomie active et ses sous-catégories.
+- Francisation portfolio : tests unitaires, E2E, build, lint et démarrage Docker
+  passés après le renommage ; les routes `/portfolio` sont remappées et un appel
+  sans session répond `401` au lieu d'exposer des données.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

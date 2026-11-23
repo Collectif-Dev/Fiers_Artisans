@@ -7,17 +7,17 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import { Repository } from 'typeorm';
-import { PortfolioItem } from './entities/portfolio-item.entity';
+import { ElementPortfolio } from './entities/element-portfolio.entity';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 
-type PortfolioImageObject = { bucket: string; objectKey: string };
-type PortfolioData = Record<string, unknown>;
+type ObjetImagePortfolio = { bucket: string; objectKey: string };
+type DonneesPortfolio = Record<string, unknown>;
 
 @Injectable()
-export class PortfolioService {
+export class ServicePortfolio {
   constructor(
-    @InjectRepository(PortfolioItem)
-    private readonly portfolioRepository: Repository<PortfolioItem>,
+    @InjectRepository(ElementPortfolio)
+    private readonly depotPortfolio: Repository<ElementPortfolio>,
     @InjectRepository(ArtisanProfile)
     private readonly artisanProfileRepository: Repository<ArtisanProfile>,
     private readonly configService: ConfigService,
@@ -25,7 +25,7 @@ export class PortfolioService {
 
   async create(
     userId: string,
-    dto: PortfolioData,
+    dto: DonneesPortfolio,
     requestBaseUrl?: string,
   ): Promise<Record<string, any>> {
     const profile = await this.artisanProfileRepository.findOne({
@@ -39,14 +39,14 @@ export class PortfolioService {
     delete rest.imageObjects;
     delete rest.images;
 
-    const created = this.portfolioRepository.create({
+    const created = this.depotPortfolio.create({
       id: randomUUID(),
       artisanProfileId: profile.id,
       ...rest,
       imageObjects,
       imageUrls: imageObjects.map((img) => this.toStorageMediaValue(img)),
     });
-    const saved = await this.portfolioRepository.save(created);
+    const saved = await this.depotPortfolio.save(created);
     return this.toResponseItem(saved, requestBaseUrl);
   }
 
@@ -59,7 +59,7 @@ export class PortfolioService {
     });
     if (!profile) throw new NotFoundException('Profil artisan non trouvé.');
 
-    const items = await this.portfolioRepository.find({
+    const items = await this.depotPortfolio.find({
       where: { artisanProfileId: profile.id },
       order: { createdAt: 'DESC' },
     });
@@ -73,7 +73,7 @@ export class PortfolioService {
     artisanId: string,
     requestBaseUrl?: string,
   ): Promise<Record<string, any>[]> {
-    const items = await this.portfolioRepository.find({
+    const items = await this.depotPortfolio.find({
       where: { artisanProfileId: artisanId },
       order: { createdAt: 'DESC' },
     });
@@ -86,7 +86,7 @@ export class PortfolioService {
   async update(
     userId: string,
     itemId: string,
-    dto: PortfolioData,
+    dto: DonneesPortfolio,
     requestBaseUrl?: string,
   ): Promise<Record<string, any>> {
     const profile = await this.artisanProfileRepository.findOne({
@@ -94,7 +94,7 @@ export class PortfolioService {
     });
     if (!profile) throw new NotFoundException('Profil artisan non trouvé.');
 
-    const item = await this.portfolioRepository.findOne({
+    const item = await this.depotPortfolio.findOne({
       where: { id: itemId },
     });
     if (!item) throw new NotFoundException('Réalisation non trouvée.');
@@ -114,7 +114,7 @@ export class PortfolioService {
       item.imageUrls = imageObjects.map((img) => this.toStorageMediaValue(img));
     }
 
-    const saved = await this.portfolioRepository.save(item);
+    const saved = await this.depotPortfolio.save(item);
     return this.toResponseItem(saved, requestBaseUrl);
   }
 
@@ -124,7 +124,7 @@ export class PortfolioService {
     });
     if (!profile) throw new NotFoundException('Profil artisan non trouvé.');
 
-    const item = await this.portfolioRepository.findOne({
+    const item = await this.depotPortfolio.findOne({
       where: { id: itemId },
     });
     if (!item) throw new NotFoundException('Réalisation non trouvée.');
@@ -132,11 +132,11 @@ export class PortfolioService {
       throw new ForbiddenException('Accès non autorisé.');
     }
 
-    await this.portfolioRepository.remove(item);
+    await this.depotPortfolio.remove(item);
   }
 
   private async toResponseItem(
-    item: PortfolioItem,
+    item: ElementPortfolio,
     requestBaseUrl?: string,
   ): Promise<Record<string, any>> {
     const raw = { ...item } as Record<string, unknown>;
@@ -149,7 +149,7 @@ export class PortfolioService {
     if (shouldPersistImageObjects) {
       item.imageObjects = imageObjects;
       item.imageUrls = imageObjects.map((img) => this.toStorageMediaValue(img));
-      await this.portfolioRepository.save(item);
+      await this.depotPortfolio.save(item);
     }
 
     const baseUrl = this.resolvePublicBaseUrl(requestBaseUrl);
@@ -160,9 +160,9 @@ export class PortfolioService {
     return raw;
   }
 
-  private resolveImageObjects(source: unknown): PortfolioImageObject[] {
+  private resolveImageObjects(source: unknown): ObjetImagePortfolio[] {
     const data =
-      source && typeof source === 'object' ? (source as PortfolioData) : {};
+      source && typeof source === 'object' ? (source as DonneesPortfolio) : {};
     const fromObjects = this.parseImageObjects(
       data.imageObjects ?? data.images,
     );
@@ -172,12 +172,12 @@ export class PortfolioService {
     return this.parseImageUrls(data.imageUrls);
   }
 
-  private parseImageObjects(values: unknown): PortfolioImageObject[] {
+  private parseImageObjects(values: unknown): ObjetImagePortfolio[] {
     if (!Array.isArray(values)) {
       return [];
     }
 
-    const normalized: PortfolioImageObject[] = [];
+    const normalized: ObjetImagePortfolio[] = [];
     for (const value of values) {
       if (!value || typeof value !== 'object') continue;
       const object = value as Record<string, unknown>;
@@ -191,12 +191,12 @@ export class PortfolioService {
     return this.dedupeImageObjects(normalized);
   }
 
-  private parseImageUrls(values: unknown): PortfolioImageObject[] {
+  private parseImageUrls(values: unknown): ObjetImagePortfolio[] {
     if (!Array.isArray(values)) {
       return [];
     }
 
-    const parsed: PortfolioImageObject[] = [];
+    const parsed: ObjetImagePortfolio[] = [];
     for (const value of values) {
       if (typeof value !== 'string') continue;
       const ref = this.extractBucketAndObjectKey(value);
@@ -206,8 +206,8 @@ export class PortfolioService {
   }
 
   private dedupeImageObjects(
-    values: PortfolioImageObject[],
-  ): PortfolioImageObject[] {
+    values: ObjetImagePortfolio[],
+  ): ObjetImagePortfolio[] {
     const seen = new Set<string>();
     return values.filter((value) => {
       const key = `${value.bucket}/${value.objectKey}`;
@@ -217,9 +217,7 @@ export class PortfolioService {
     });
   }
 
-  private extractBucketAndObjectKey(
-    value: string,
-  ): PortfolioImageObject | null {
+  private extractBucketAndObjectKey(value: string): ObjetImagePortfolio | null {
     if (!value) {
       return null;
     }
@@ -250,7 +248,7 @@ export class PortfolioService {
 
   private extractFromPathParts(
     pathParts: string[],
-  ): PortfolioImageObject | null {
+  ): ObjetImagePortfolio | null {
     if (pathParts.length < 2) {
       return null;
     }
@@ -289,14 +287,14 @@ export class PortfolioService {
 
   private buildPublicMediaUrl(
     baseUrl: string,
-    image: PortfolioImageObject,
+    image: ObjetImagePortfolio,
   ): string {
     const bucket = encodeURIComponent(image.bucket);
     const objectKey = encodeURIComponent(image.objectKey);
     return `${baseUrl}/api/v1/media/public/${bucket}/${objectKey}`;
   }
 
-  private toStorageMediaValue(image: PortfolioImageObject): string {
+  private toStorageMediaValue(image: ObjetImagePortfolio): string {
     return `${image.bucket}/${encodeURIComponent(image.objectKey)}`;
   }
 }

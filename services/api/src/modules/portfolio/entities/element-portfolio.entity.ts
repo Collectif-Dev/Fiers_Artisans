@@ -2,7 +2,7 @@ import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 @Entity('portfolio_items')
 @Index('IDX_PORTFOLIO_ITEMS_ARTISAN_CREATED', ['artisanProfileId', 'createdAt'])
-export class PortfolioItem {
+export class ElementPortfolio {
   @PrimaryColumn({ type: 'varchar', length: 64 })
   id: string;
 

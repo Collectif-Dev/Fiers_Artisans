@@ -22,7 +22,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
 import { CategorieModule } from './modules/categories/categories.module';
-import { PortfolioModule } from './modules/portfolio/portfolio.module';
+import { ModulePortfolio } from './modules/portfolio/portfolio.module';
 import { RechercheModule } from './modules/recherche/recherche.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AvisModule } from './modules/avis/avis.module';
@@ -89,7 +89,7 @@ const configurations = [
     UsersModule,
     VerificationModule,
     CategorieModule,
-    PortfolioModule,
+    ModulePortfolio,
     RechercheModule,
     NotificationsModule,
     AvisModule,

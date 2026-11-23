@@ -57,6 +57,10 @@ car il appartient à un parcours encore présent dans l'application.
 - Le mode Docker de développement de l'API est stabilisé en `build → start:prod`
   pour éviter les collisions `EADDRINUSE` du watch NestJS dans un bind-mount ;
   un redémarrage explicite du seul service API est requis après un lot backend.
+- Quatrième lot de francisation interne réalisé sur le portfolio : l'entité,
+  le service, le module et les contrôleurs utilisent des noms français
+  (`ElementPortfolio`, `ServicePortfolio`) ; `/portfolio`, les colonnes SQL et
+  les réponses mobile restent inchangés.
 - Le modèle mobile d'artisan conserve explicitement le statut de vérification
   `PENDING`, sans modifier le calcul existant des indicateurs vérifié/certifié.
 
@@ -96,6 +100,7 @@ lue, déplacée ou supprimée.
 | Francisation domaine recherche | Tests, build, lint et contrat après renommage interne | Passés ; route publique `/search/artisans` conservée |
 | Francisation domaine avis | Build, lint et contrat après renommage interne | Passés ; routes publiques `/reviews` conservées |
 | Francisation domaine catégories | Tests, build, lint, contrat et appel HTTP après renommage interne | Passés ; `/api/v1/categories` répond HTTP 200 |
+| Francisation domaine portfolio | Tests, build, lint, routes et démarrage Docker après renommage interne | Passés ; routes `/portfolio` conservées et protégées |
 | Modèle mobile de vérification | Tests, analyse et build Web après prise en charge de `PENDING` | Passés |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |

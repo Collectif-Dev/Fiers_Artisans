@@ -1,17 +1,17 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { PortfolioService } from './portfolio.service';
+import { ServicePortfolio } from './portfolio.service';
 import {
-  PortfolioController,
-  ArtisanPortfolioController,
+  ControleurPortfolio,
+  ControleurPortfolioArtisan,
 } from './portfolio.controller';
-import { PortfolioItem } from './entities/portfolio-item.entity';
+import { ElementPortfolio } from './entities/element-portfolio.entity';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 import { User } from '../users/entities/user.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([PortfolioItem, ArtisanProfile, User])],
-  controllers: [PortfolioController, ArtisanPortfolioController],
-  providers: [PortfolioService],
+  imports: [TypeOrmModule.forFeature([ElementPortfolio, ArtisanProfile, User])],
+  controllers: [ControleurPortfolio, ControleurPortfolioArtisan],
+  providers: [ServicePortfolio],
 })
-export class PortfolioModule {}
+export class ModulePortfolio {}
