@@ -8,11 +8,11 @@ import { Avis } from '../avis/entities/avis.entity';
 import { ServiceVerification } from '../verification/verification.service';
 import { ServiceStatistiques } from '../analytics/analytics.service';
 import { ExaminerDocumentDto } from '../verification/dto/review-document.dto';
-import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
+import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
 import { ServiceNotifications } from '../notifications/notifications.service';
 
 @Injectable()
-export class AdminService {
+export class ServiceAdministration {
   constructor(
     @InjectRepository(Utilisateur)
     private readonly userRepository: Repository<Utilisateur>,
@@ -24,7 +24,7 @@ export class AdminService {
     private readonly avisRepository: Repository<Avis>,
     private readonly verificationService: ServiceVerification,
     private readonly analyticsService: ServiceStatistiques,
-    private readonly adminRealtimeService: AdminRealtimeService,
+    private readonly adminRealtimeService: ServiceTempsReelAdministration,
     private readonly notificationsService: ServiceNotifications,
   ) {}
 

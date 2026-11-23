@@ -5,7 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'node:path';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ScheduleModule } from '@nestjs/schedule';
-import { AdminRealtimeModule } from './common/realtime/admin-realtime.module';
+import { ModuleTempsReelAdministration } from './common/realtime/admin-realtime.module';
 
 // Config
 import {
@@ -28,7 +28,7 @@ import { ModuleNotifications } from './modules/notifications/notifications.modul
 import { AvisModule } from './modules/avis/avis.module';
 import { ModuleMedias } from './modules/media/media.module';
 import { ModuleStatistiques } from './modules/analytics/analytics.module';
-import { AdminModule } from './modules/admin/admin.module';
+import { ModuleAdministration } from './modules/admin/admin.module';
 import { HealthModule } from './modules/health/health.module';
 import { DevModule } from './modules/dev/dev.module';
 
@@ -44,7 +44,7 @@ const configurations = [
 
 @Module({
   imports: [
-    AdminRealtimeModule,
+    ModuleTempsReelAdministration,
 
     // ── Configuration ─────────────────────────────────────────────
     ConfigModule.forRoot({
@@ -95,7 +95,7 @@ const configurations = [
     AvisModule,
     ModuleMedias,
     ModuleStatistiques,
-    AdminModule,
+    ModuleAdministration,
 
     // ── Dev Tools (uniquement en développement) ───────────────────
     // Conditionnel : chargé seulement si NODE_ENV=development + OTP_DEV_INSPECTOR=true

@@ -18,7 +18,7 @@ import { ArtisanFavori } from '../src/modules/users/entities/favorite-artisan.en
 import { SousCategorie } from '../src/modules/categories/entities/sous-categorie.entity';
 import { ServiceStatistiques } from '../src/modules/analytics/analytics.service';
 import { PasserelleVisibiliteCarte } from '../src/modules/users/map-visibility.gateway';
-import { AdminRealtimeService } from '../src/common/realtime/admin-realtime.service';
+import { ServiceTempsReelAdministration } from '../src/common/realtime/admin-realtime.service';
 import { TransformInterceptor } from '../src/common/interceptors/transform.interceptor';
 import { GlobalExceptionFilter } from '../src/common/filters/global-exception.filter';
 
@@ -137,7 +137,7 @@ describe('Lot 1 — GET /api/v1/artisan/:id', () => {
           useValue: { journaliserActivite: journaliser },
         },
         { provide: PasserelleVisibiliteCarte, useValue: {} },
-        { provide: AdminRealtimeService, useValue: {} },
+        { provide: ServiceTempsReelAdministration, useValue: {} },
       ],
     }).compile();
 

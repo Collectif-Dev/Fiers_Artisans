@@ -10,7 +10,7 @@ import { UpdateArtisanProfileDto } from './dto/update-artisan-profile.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
 import { ServiceStatistiques } from '../analytics/analytics.service';
 import { PasserelleVisibiliteCarte } from './map-visibility.gateway';
-import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
+import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
 import { BusinessException } from '../../common/exceptions/business.exception';
 
 type UserLocationSnapshot = {
@@ -34,7 +34,7 @@ export class ServiceUtilisateurs {
     private readonly sousCategorieRepository: Repository<SousCategorie>,
     private readonly analyticsService: ServiceStatistiques,
     private readonly passerelleVisibiliteCarte: PasserelleVisibiliteCarte,
-    private readonly adminRealtimeService: AdminRealtimeService,
+    private readonly adminRealtimeService: ServiceTempsReelAdministration,
   ) {}
 
   private async getUserLocationSnapshot(

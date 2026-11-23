@@ -1,9 +1,9 @@
 import { Global, Module } from '@nestjs/common';
-import { AdminRealtimeService } from './admin-realtime.service';
+import { ServiceTempsReelAdministration } from './admin-realtime.service';
 
 @Global()
 @Module({
-  providers: [AdminRealtimeService],
-  exports: [AdminRealtimeService],
+  providers: [ServiceTempsReelAdministration],
+  exports: [ServiceTempsReelAdministration],
 })
-export class AdminRealtimeModule {}
+export class ModuleTempsReelAdministration {}

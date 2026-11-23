@@ -18,7 +18,7 @@ import {
 } from './dto/auth.dto';
 import { ServiceStatistiques } from '../analytics/analytics.service';
 import { PinLoginGuardService } from './pin-login-guard.service';
-import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
+import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
 import type { SignOptions } from 'jsonwebtoken';
 
 @Injectable()
@@ -39,7 +39,7 @@ export class ServiceAuthentification {
     private readonly otpService: OtpService,
     private readonly analyticsService: ServiceStatistiques,
     private readonly pinLoginGuardService: PinLoginGuardService,
-    private readonly adminRealtimeService: AdminRealtimeService,
+    private readonly adminRealtimeService: ServiceTempsReelAdministration,
   ) {}
 
   private hasValidCoordinates(latitude?: number, longitude?: number): boolean {

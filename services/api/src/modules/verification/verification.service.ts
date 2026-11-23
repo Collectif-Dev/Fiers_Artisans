@@ -21,7 +21,7 @@ import { Utilisateur, VerificationStatus } from '../users/entities/user.entity';
 import { SoumettreDocumentDto } from './dto/submit-document.dto';
 import { ExaminerDocumentDto } from './dto/review-document.dto';
 import { ServiceNotifications } from '../notifications/notifications.service';
-import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
+import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
 
 const IDENTITY_TYPES = [DocumentType.CNI, DocumentType.PASSPORT];
 const DIPLOMA_TYPES = [
@@ -40,7 +40,7 @@ export class ServiceVerification {
     @InjectRepository(Utilisateur)
     private readonly userRepository: Repository<Utilisateur>,
     private readonly notificationsService: ServiceNotifications,
-    private readonly adminRealtimeService: AdminRealtimeService,
+    private readonly adminRealtimeService: ServiceTempsReelAdministration,
   ) {}
 
   /** Emits on new submissions and reviews — admin SSE subscribes to this. */

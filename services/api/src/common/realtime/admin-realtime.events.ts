@@ -1,4 +1,4 @@
-export type AdminRealtimeEventType =
+export type TypeEvenementTempsReelAdministration =
   | 'VERIFICATION_SUBMITTED'
   | 'VERIFICATION_REVIEWED'
   | 'ARTISAN_REGISTERED'
@@ -10,10 +10,10 @@ export type AdminRealtimeEventType =
   | 'REVIEW_DELETED'
   | 'ACTIVITY_LOGGED';
 
-export interface AdminRealtimeEvent<
+export interface EvenementTempsReelAdministration<
   TPayload extends Record<string, unknown> = Record<string, unknown>,
 > {
-  type: AdminRealtimeEventType;
+  type: TypeEvenementTempsReelAdministration;
   timestamp: string;
   payload?: TPayload;
 }

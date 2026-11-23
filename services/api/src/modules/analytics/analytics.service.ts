@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import { Repository } from 'typeorm';
-import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
+import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
 import { JournalActivite } from './entities/activity-log.entity';
 
 @Injectable()
@@ -13,7 +13,7 @@ export class ServiceStatistiques {
   constructor(
     @InjectRepository(JournalActivite)
     private readonly depotJournauxActivite: Repository<JournalActivite>,
-    private readonly adminRealtimeService: AdminRealtimeService,
+    private readonly adminRealtimeService: ServiceTempsReelAdministration,
   ) {}
 
   async journaliserActivite(data: {

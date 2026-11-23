@@ -11,9 +11,9 @@ import {
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { AdminService } from './admin.service';
+import { ServiceAdministration } from './admin.service';
 import { ServiceVerification } from '../verification/verification.service';
-import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
+import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
 import { CurrentUser, Roles } from '../../common/decorators';
 import { RolesGuard } from '../../common/guards';
 import { ExaminerDocumentDto } from '../verification/dto/review-document.dto';
@@ -22,11 +22,11 @@ import type { Observable } from 'rxjs';
 @Controller('admin')
 @UseGuards(AuthGuard('jwt'), RolesGuard)
 @Roles('ADMIN')
-export class AdminController {
+export class ControleurAdministration {
   constructor(
-    private readonly adminService: AdminService,
+    private readonly adminService: ServiceAdministration,
     private readonly verificationService: ServiceVerification,
-    private readonly adminRealtimeService: AdminRealtimeService,
+    private readonly adminRealtimeService: ServiceTempsReelAdministration,
   ) {}
 
   @Get('dashboard')

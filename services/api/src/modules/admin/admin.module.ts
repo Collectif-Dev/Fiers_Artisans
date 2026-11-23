@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AdminService } from './admin.service';
-import { AdminController } from './admin.controller';
+import { ServiceAdministration } from './admin.service';
+import { ControleurAdministration } from './admin.controller';
 import { Utilisateur } from '../users/entities/user.entity';
 import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { ProfilClient } from '../users/entities/client-profile.entity';
@@ -17,7 +17,7 @@ import { ModuleNotifications } from '../notifications/notifications.module';
     ModuleStatistiques,
     ModuleNotifications,
   ],
-  controllers: [AdminController],
-  providers: [AdminService],
+  controllers: [ControleurAdministration],
+  providers: [ServiceAdministration],
 })
-export class AdminModule {}
+export class ModuleAdministration {}

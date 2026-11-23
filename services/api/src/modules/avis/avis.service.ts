@@ -10,7 +10,7 @@ import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { ProfilClient } from '../users/entities/client-profile.entity';
 import { CreerAvisDto } from './dto/creer-avis.dto';
 import { RepondreAvisDto } from './dto/repondre-avis.dto';
-import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
+import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
 import { ServiceNotifications } from '../notifications/notifications.service';
 
 @Injectable()
@@ -22,7 +22,7 @@ export class AvisService {
     private readonly artisanProfileRepository: Repository<ProfilArtisan>,
     @InjectRepository(ProfilClient)
     private readonly clientProfileRepository: Repository<ProfilClient>,
-    private readonly adminRealtimeService: AdminRealtimeService,
+    private readonly adminRealtimeService: ServiceTempsReelAdministration,
     private readonly notificationsService: ServiceNotifications,
   ) {}
 

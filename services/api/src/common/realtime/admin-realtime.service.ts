@@ -2,15 +2,19 @@ import { Injectable } from '@nestjs/common';
 import { Observable, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
-  AdminRealtimeEvent,
-  AdminRealtimeEventType,
+  EvenementTempsReelAdministration,
+  TypeEvenementTempsReelAdministration,
 } from './admin-realtime.events';
 
 @Injectable()
-export class AdminRealtimeService {
-  private readonly eventsSubject = new Subject<AdminRealtimeEvent>();
+export class ServiceTempsReelAdministration {
+  private readonly eventsSubject =
+    new Subject<EvenementTempsReelAdministration>();
 
-  emit(type: AdminRealtimeEventType, payload?: Record<string, unknown>): void {
+  emit(
+    type: TypeEvenementTempsReelAdministration,
+    payload?: Record<string, unknown>,
+  ): void {
     this.eventsSubject.next({
       type,
       timestamp: new Date().toISOString(),

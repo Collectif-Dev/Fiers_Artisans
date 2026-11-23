@@ -95,6 +95,12 @@ car il appartient à un parcours encore présent dans l'application.
   `JournalActivite` remplacent les anciens symboles analytiques. Les actions de
   journal, la route `/analytics`, la réponse de santé et les colonnes SQL restent
   inchangées.
+- Douzième lot de francisation interne réalisé sur l'administration et son temps
+  réel : `ServiceAdministration`, `ControleurAdministration`,
+  `ModuleAdministration`, `ServiceTempsReelAdministration` et les types
+  d'événements associés remplacent les symboles anglais. Les routes `/admin`, le
+  flux SSE et les valeurs d'événements consommées par l'administration restent
+  inchangés.
 - Le modèle mobile d'artisan conserve explicitement le statut de vérification
   `PENDING`, sans modifier le calcul existant des indicateurs vérifié/certifié.
 
@@ -142,6 +148,7 @@ lue, déplacée ou supprimée.
 | Francisation notifications | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/notifications` protégé en 401, FCM absent désactivé sans erreur, aucun ancien symbole interne |
 | Francisation médias | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/media/file/...` protégé en 401, buckets et réponses conservés, aucun ancien symbole interne |
 | Francisation statistiques et journaux | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/analytics/log` protégé en 401, santé et rétention conservées, aucun ancien symbole interne |
+| Francisation administration et temps réel | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/admin/dashboard` protégé en 401, SSE et événements conservés, aucun ancien symbole interne |
 | Modèle mobile de vérification | Tests, analyse et build Web après prise en charge de `PENDING` | Passés |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |
@@ -175,6 +182,7 @@ performances du poste.
 | Symboles service/module/fournisseur notifications anglais dans le backend | 5 | 0 ; contrat `/notifications` conservé |
 | Symboles service/module/entité médias anglais dans le backend | 4 | 0 ; contrat `/media/*` conservé |
 | Symboles service/module/entité statistiques anglais dans le backend | 4 | 0 ; contrat `/analytics` et actions conservés |
+| Symboles administration/temps réel anglais dans le backend | 7 | 0 ; contrats `/admin` et SSE conservés |
 
 Les mesures de lignes, branches et fichiers seront recalculées avec le diff
 final avant le commit afin de ne pas mélanger les rapports historiques et le
@@ -185,7 +193,8 @@ lot courant.
 1. Franciser progressivement les autres noms internes par domaine, sans renommer
    brutalement les contrats ou les symboles imposés par NestJS, Next.js et
    Flutter ; les domaines recherche, avis, catégories, utilisateurs,
-   vérification, notifications, médias et statistiques sont maintenant traités.
+   vérification, notifications, médias, statistiques et administration sont
+   maintenant traités.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging
    jetable et comparer les identifiants avant toute contraction de schéma. Sans
    sauvegarde réelle, conserver le script de migration et ne pas supprimer de
