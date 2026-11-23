@@ -16,7 +16,7 @@ import {
   LoginDto,
   SetupPinDto,
 } from './dto/auth.dto';
-import { AnalyticsService } from '../analytics/analytics.service';
+import { ServiceStatistiques } from '../analytics/analytics.service';
 import { PinLoginGuardService } from './pin-login-guard.service';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 import type { SignOptions } from 'jsonwebtoken';
@@ -37,7 +37,7 @@ export class ServiceAuthentification {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly otpService: OtpService,
-    private readonly analyticsService: AnalyticsService,
+    private readonly analyticsService: ServiceStatistiques,
     private readonly pinLoginGuardService: PinLoginGuardService,
     private readonly adminRealtimeService: AdminRealtimeService,
   ) {}
@@ -165,7 +165,7 @@ export class ServiceAuthentification {
     await this.artisanProfileRepository.save(profile);
 
     this.logger.log(`Artisan registered: ${savedUser.id}`);
-    void this.analyticsService.logActivity({
+    void this.analyticsService.journaliserActivite({
       actorId: savedUser.id,
       action: 'REGISTRATION',
       metadata: { role: 'ARTISAN' },
@@ -219,7 +219,7 @@ export class ServiceAuthentification {
     await this.clientProfileRepository.save(profile);
 
     this.logger.log(`Client registered: ${savedUser.id}`);
-    void this.analyticsService.logActivity({
+    void this.analyticsService.journaliserActivite({
       actorId: savedUser.id,
       action: 'REGISTRATION',
       metadata: { role: 'CLIENT' },
@@ -316,7 +316,7 @@ export class ServiceAuthentification {
       );
     }
 
-    void this.analyticsService.logActivity({
+    void this.analyticsService.journaliserActivite({
       actorId: user.id,
       action: 'LOGIN',
       metadata: { role: user.role },
@@ -345,7 +345,7 @@ export class ServiceAuthentification {
     const saved = await this.userRepository.save(user);
 
     await this.pinLoginGuardService.clearFailures(dto.phone_number);
-    void this.analyticsService.logActivity({
+    void this.analyticsService.journaliserActivite({
       actorId: saved.id,
       action: 'PIN_SETUP',
     });

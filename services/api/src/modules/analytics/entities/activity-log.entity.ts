@@ -4,7 +4,7 @@ import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 @Entity('activity_logs')
 @Index('IDX_ACTIVITY_LOGS_ACTION_TIMESTAMP', ['action', 'timestamp'])
 @Index('IDX_ACTIVITY_LOGS_TARGET_TIMESTAMP', ['targetId', 'timestamp'])
-export class ActivityLog {
+export class JournalActivite {
   @PrimaryColumn({ type: 'varchar', length: 64 })
   id: string;
 

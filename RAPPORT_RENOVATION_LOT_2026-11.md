@@ -126,6 +126,10 @@ imprimés.
   `ModuleMedias` et `FichierMedia` remplacent les symboles anglais du domaine.
   Les routes `/media/*`, buckets, colonnes SQL, URLs signées et réponses restent
   inchangés.
+- Francisation interne des statistiques et journaux : `ServiceStatistiques`,
+  `ControleurStatistiques`, `ModuleStatistiques` et `JournalActivite` remplacent
+  les symboles analytiques anglais. Les actions de journal, `/analytics`, la
+  réponse de santé, la rétention et les colonnes SQL restent inchangées.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -177,6 +181,10 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
   synchronisation des contrats, healthcheck HTTP 200, `/media/file/...` protégé
   en HTTP 401 et démarrage Docker sain après le renommage du service,
   contrôleur, module et entité médias.
+- Francisation statistiques et journaux : 5 tests unitaires, 8 tests E2E, build,
+  lint, synchronisation des contrats, healthcheck HTTP 200 avec rétention,
+  `/analytics/log` protégé en HTTP 401 et démarrage Docker sain après le
+  renommage du service, contrôleur, module, entité et méthodes internes.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

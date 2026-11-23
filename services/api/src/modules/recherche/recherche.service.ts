@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { RechercherArtisansDto } from './dto/rechercher-artisans.dto';
-import { AnalyticsService } from '../analytics/analytics.service';
+import { ServiceStatistiques } from '../analytics/analytics.service';
 
 type ResultatBrutRecherche = {
   distance_meters?: string | number | null;
@@ -33,7 +33,7 @@ export class RechercheService {
   constructor(
     @InjectRepository(ProfilArtisan)
     private readonly artisanProfileRepository: Repository<ProfilArtisan>,
-    private readonly analyticsService: AnalyticsService,
+    private readonly analyticsService: ServiceStatistiques,
   ) {}
 
   async rechercherArtisans(dto: RechercherArtisansDto) {
@@ -226,7 +226,7 @@ export class RechercheService {
 
     // Journalisation analytique non bloquante
     this.analyticsService
-      .logActivity({
+      .journaliserActivite({
         actorId: 'anonymous',
         action: 'SEARCH',
         metadata: {

@@ -16,7 +16,7 @@ import { ProfilArtisan } from '../src/modules/users/entities/artisan-profile.ent
 import { ProfilClient } from '../src/modules/users/entities/client-profile.entity';
 import { ArtisanFavori } from '../src/modules/users/entities/favorite-artisan.entity';
 import { SousCategorie } from '../src/modules/categories/entities/sous-categorie.entity';
-import { AnalyticsService } from '../src/modules/analytics/analytics.service';
+import { ServiceStatistiques } from '../src/modules/analytics/analytics.service';
 import { PasserelleVisibiliteCarte } from '../src/modules/users/map-visibility.gateway';
 import { AdminRealtimeService } from '../src/common/realtime/admin-realtime.service';
 import { TransformInterceptor } from '../src/common/interceptors/transform.interceptor';
@@ -132,7 +132,10 @@ describe('Lot 1 — GET /api/v1/artisan/:id', () => {
         { provide: getRepositoryToken(ProfilClient), useValue: {} },
         { provide: getRepositoryToken(ArtisanFavori), useValue: {} },
         { provide: getRepositoryToken(SousCategorie), useValue: {} },
-        { provide: AnalyticsService, useValue: { logActivity: journaliser } },
+        {
+          provide: ServiceStatistiques,
+          useValue: { journaliserActivite: journaliser },
+        },
         { provide: PasserelleVisibiliteCarte, useValue: {} },
         { provide: AdminRealtimeService, useValue: {} },
       ],

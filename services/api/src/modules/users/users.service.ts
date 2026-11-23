@@ -8,7 +8,7 @@ import { ArtisanFavori } from './entities/favorite-artisan.entity';
 import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { UpdateArtisanProfileDto } from './dto/update-artisan-profile.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
-import { AnalyticsService } from '../analytics/analytics.service';
+import { ServiceStatistiques } from '../analytics/analytics.service';
 import { PasserelleVisibiliteCarte } from './map-visibility.gateway';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 import { BusinessException } from '../../common/exceptions/business.exception';
@@ -32,7 +32,7 @@ export class ServiceUtilisateurs {
     private readonly favoriteArtisanRepository: Repository<ArtisanFavori>,
     @InjectRepository(SousCategorie)
     private readonly sousCategorieRepository: Repository<SousCategorie>,
-    private readonly analyticsService: AnalyticsService,
+    private readonly analyticsService: ServiceStatistiques,
     private readonly passerelleVisibiliteCarte: PasserelleVisibiliteCarte,
     private readonly adminRealtimeService: AdminRealtimeService,
   ) {}
@@ -180,7 +180,7 @@ export class ServiceUtilisateurs {
     }
 
     this.analyticsService
-      .logActivity({
+      .journaliserActivite({
         actorId: 'anonymous',
         action: 'PROFILE_VIEW',
         targetId: profile.id,
@@ -280,7 +280,10 @@ export class ServiceUtilisateurs {
   }> {
     const profile = await this.getArtisanProfile(userId);
     const profileViews48h =
-      await this.analyticsService.countProfileViewsInLastHours(profile.id, 48);
+      await this.analyticsService.compterVuesProfilDernieresHeures(
+        profile.id,
+        48,
+      );
     return {
       profile_views_48h: profileViews48h,
       window_hours: 48,

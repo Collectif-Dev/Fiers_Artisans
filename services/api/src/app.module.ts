@@ -27,7 +27,7 @@ import { RechercheModule } from './modules/recherche/recherche.module';
 import { ModuleNotifications } from './modules/notifications/notifications.module';
 import { AvisModule } from './modules/avis/avis.module';
 import { ModuleMedias } from './modules/media/media.module';
-import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { ModuleStatistiques } from './modules/analytics/analytics.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { HealthModule } from './modules/health/health.module';
 import { DevModule } from './modules/dev/dev.module';
@@ -94,7 +94,7 @@ const configurations = [
     ModuleNotifications,
     AvisModule,
     ModuleMedias,
-    AnalyticsModule,
+    ModuleStatistiques,
     AdminModule,
 
     // ── Dev Tools (uniquement en développement) ───────────────────

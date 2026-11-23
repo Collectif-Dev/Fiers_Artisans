@@ -39,7 +39,9 @@ describe('RechercheService — visibilité gratuite', () => {
     const depotProfils = {
       createQueryBuilder: jest.fn().mockReturnValue(requete),
     };
-    const journal = { logActivity: jest.fn().mockResolvedValue(undefined) };
+    const journal = {
+      journaliserActivite: jest.fn().mockResolvedValue(undefined),
+    };
     const service = new RechercheService(
       depotProfils as never,
       journal as never,

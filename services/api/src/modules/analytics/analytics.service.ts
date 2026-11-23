@@ -3,20 +3,20 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import { Repository } from 'typeorm';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
-import { ActivityLog } from './entities/activity-log.entity';
+import { JournalActivite } from './entities/activity-log.entity';
 
 @Injectable()
-export class AnalyticsService {
-  private readonly logger = new Logger(AnalyticsService.name);
-  static readonly activityLogTtlSeconds = 1209600;
+export class ServiceStatistiques {
+  private readonly logger = new Logger(ServiceStatistiques.name);
+  static readonly dureeConservationJournauxSecondes = 1209600;
 
   constructor(
-    @InjectRepository(ActivityLog)
-    private readonly activityLogRepository: Repository<ActivityLog>,
+    @InjectRepository(JournalActivite)
+    private readonly depotJournauxActivite: Repository<JournalActivite>,
     private readonly adminRealtimeService: AdminRealtimeService,
   ) {}
 
-  async logActivity(data: {
+  async journaliserActivite(data: {
     actorId: string;
     action: string;
     targetId?: string;
@@ -25,8 +25,8 @@ export class AnalyticsService {
     userAgent?: string;
   }): Promise<void> {
     try {
-      const created = await this.activityLogRepository.save(
-        this.activityLogRepository.create({
+      const created = await this.depotJournauxActivite.save(
+        this.depotJournauxActivite.create({
           id: randomUUID(),
           actorId: data.actorId,
           action: data.action,
@@ -52,12 +52,12 @@ export class AnalyticsService {
     }
   }
 
-  async countProfileViewsInLastHours(
+  async compterVuesProfilDernieresHeures(
     profileId: string,
     hours: number,
   ): Promise<number> {
     const since = new Date(Date.now() - hours * 60 * 60 * 1000);
-    return this.activityLogRepository
+    return this.depotJournauxActivite
       .createQueryBuilder('log')
       .where('log.action = :action', { action: 'PROFILE_VIEW' })
       .andWhere('log.target_id = :profileId', { profileId })
@@ -65,9 +65,9 @@ export class AnalyticsService {
       .getCount();
   }
 
-  async getDashboardStats() {
+  async obtenirStatistiquesTableauBord() {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const recentLogs = this.activityLogRepository
+    const recentLogs = this.depotJournauxActivite
       .createQueryBuilder('log')
       .where('log.timestamp >= :since', { since: thirtyDaysAgo });
 
@@ -101,42 +101,42 @@ export class AnalyticsService {
     };
   }
 
-  async getLogs(page = 1, limit = 50, action?: string) {
+  async obtenirJournaux(page = 1, limit = 50, action?: string) {
     const where = action ? { action } : {};
     const [data, total] = await Promise.all([
-      this.activityLogRepository.find({
+      this.depotJournauxActivite.find({
         where,
         order: { timestamp: 'DESC' },
         skip: (page - 1) * limit,
         take: limit,
       }),
-      this.activityLogRepository.count({ where }),
+      this.depotJournauxActivite.count({ where }),
     ]);
 
     return { data, total, page, limit };
   }
 
   /** Purge appelée par une commande systemd ponctuelle, pas par un worker résident. */
-  async purgeExpiredLogs(): Promise<number> {
+  async purgerJournauxExpires(): Promise<number> {
     const cutoff = new Date(
-      Date.now() - AnalyticsService.activityLogTtlSeconds * 1000,
+      Date.now() - ServiceStatistiques.dureeConservationJournauxSecondes * 1000,
     );
-    const result = await this.activityLogRepository
+    const result = await this.depotJournauxActivite
       .createQueryBuilder()
       .delete()
-      .from(ActivityLog)
+      .from(JournalActivite)
       .where('timestamp < :cutoff', { cutoff })
       .execute();
     return result.affected ?? 0;
   }
 
-  getLogRetentionStatus(): {
+  obtenirRetentionJournaux(): {
     expectedTtlSeconds: number;
     indexFound: boolean;
     strategy: string;
   } {
     return {
-      expectedTtlSeconds: AnalyticsService.activityLogTtlSeconds,
+      expectedTtlSeconds: ServiceStatistiques.dureeConservationJournauxSecondes,
       indexFound: false,
       strategy: 'commande systemd outils/purger-journaux.ts',
     };

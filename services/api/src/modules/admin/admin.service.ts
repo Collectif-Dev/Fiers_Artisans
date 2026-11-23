@@ -6,7 +6,7 @@ import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { ProfilClient } from '../users/entities/client-profile.entity';
 import { Avis } from '../avis/entities/avis.entity';
 import { ServiceVerification } from '../verification/verification.service';
-import { AnalyticsService } from '../analytics/analytics.service';
+import { ServiceStatistiques } from '../analytics/analytics.service';
 import { ExaminerDocumentDto } from '../verification/dto/review-document.dto';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 import { ServiceNotifications } from '../notifications/notifications.service';
@@ -23,7 +23,7 @@ export class AdminService {
     @InjectRepository(Avis)
     private readonly avisRepository: Repository<Avis>,
     private readonly verificationService: ServiceVerification,
-    private readonly analyticsService: AnalyticsService,
+    private readonly analyticsService: ServiceStatistiques,
     private readonly adminRealtimeService: AdminRealtimeService,
     private readonly notificationsService: ServiceNotifications,
   ) {}
@@ -117,7 +117,7 @@ export class AdminService {
   }
 
   async getAnalytics() {
-    return this.analyticsService.getDashboardStats();
+    return this.analyticsService.obtenirStatistiquesTableauBord();
   }
 
   // ── Clients ─────────────────────────────────────────────────
@@ -247,6 +247,6 @@ export class AdminService {
 
   // ── Activity Logs ───────────────────────────────────────────
   async getLogs(page = 1, limit = 50, action?: string) {
-    return this.analyticsService.getLogs(page, limit, action);
+    return this.analyticsService.obtenirJournaux(page, limit, action);
   }
 }

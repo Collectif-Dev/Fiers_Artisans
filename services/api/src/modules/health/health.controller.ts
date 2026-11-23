@@ -1,15 +1,15 @@
 import { Controller, Get } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
-import { AnalyticsService } from '../analytics/analytics.service';
+import { ServiceStatistiques } from '../analytics/analytics.service';
 
 @Controller('health')
 export class HealthController {
-  constructor(private readonly analyticsService: AnalyticsService) {}
+  constructor(private readonly analyticsService: ServiceStatistiques) {}
 
   @Get()
   @SkipThrottle()
   check() {
-    const activityLogsTtl = this.analyticsService.getLogRetentionStatus();
+    const activityLogsTtl = this.analyticsService.obtenirRetentionJournaux();
 
     return {
       status: 'ok',

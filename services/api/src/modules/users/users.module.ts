@@ -11,7 +11,7 @@ import { ProfilArtisan } from './entities/artisan-profile.entity';
 import { ProfilClient } from './entities/client-profile.entity';
 import { ArtisanFavori } from './entities/favorite-artisan.entity';
 import { SousCategorie } from '../categories/entities/sous-categorie.entity';
-import { AnalyticsModule } from '../analytics/analytics.module';
+import { ModuleStatistiques } from '../analytics/analytics.module';
 import { PasserelleVisibiliteCarte } from './map-visibility.gateway';
 
 @Module({
@@ -24,7 +24,7 @@ import { PasserelleVisibiliteCarte } from './map-visibility.gateway';
       ArtisanFavori,
       SousCategorie,
     ]),
-    AnalyticsModule,
+    ModuleStatistiques,
   ],
   controllers: [ControleurUtilisateurs, ControleurArtisanPublic],
   providers: [ServiceUtilisateurs, PasserelleVisibiliteCarte],

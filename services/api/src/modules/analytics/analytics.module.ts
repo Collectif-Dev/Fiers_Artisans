@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AnalyticsService } from './analytics.service';
-import { AnalyticsController } from './analytics.controller';
-import { ActivityLog } from './entities/activity-log.entity';
+import { ServiceStatistiques } from './analytics.service';
+import { ControleurStatistiques } from './analytics.controller';
+import { JournalActivite } from './entities/activity-log.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ActivityLog])],
-  controllers: [AnalyticsController],
-  providers: [AnalyticsService],
-  exports: [AnalyticsService],
+  imports: [TypeOrmModule.forFeature([JournalActivite])],
+  controllers: [ControleurStatistiques],
+  providers: [ServiceStatistiques],
+  exports: [ServiceStatistiques],
 })
-export class AnalyticsModule {}
+export class ModuleStatistiques {}

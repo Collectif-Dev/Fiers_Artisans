@@ -1,10 +1,10 @@
 import { Controller, Post, Body, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { IsObject, IsOptional, IsString } from 'class-validator';
-import { AnalyticsService } from './analytics.service';
+import { ServiceStatistiques } from './analytics.service';
 import type { AuthenticatedRequest } from '../../common/types/http.types';
 
-class LogEventDto {
+class EvenementJournalDto {
   @IsString()
   action: string;
 
@@ -19,13 +19,16 @@ class LogEventDto {
 
 @Controller('analytics')
 @UseGuards(AuthGuard('jwt'))
-export class AnalyticsController {
-  constructor(private readonly analyticsService: AnalyticsService) {}
+export class ControleurStatistiques {
+  constructor(private readonly analyticsService: ServiceStatistiques) {}
 
   @Post('log')
-  async logEvent(@Body() dto: LogEventDto, @Req() req: AuthenticatedRequest) {
+  async logEvent(
+    @Body() dto: EvenementJournalDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
     const userAgent = req.headers['user-agent'];
-    await this.analyticsService.logActivity({
+    await this.analyticsService.journaliserActivite({
       actorId: req.user.id,
       action: dto.action,
       targetId: dto.targetId,

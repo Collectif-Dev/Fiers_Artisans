@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { HealthController } from '../src/modules/health/health.controller';
-import { AnalyticsService } from '../src/modules/analytics/analytics.service';
+import { ServiceStatistiques } from '../src/modules/analytics/analytics.service';
 
 describe('HealthController (e2e)', () => {
   let app: INestApplication;
@@ -11,9 +11,9 @@ describe('HealthController (e2e)', () => {
       controllers: [HealthController],
       providers: [
         {
-          provide: AnalyticsService,
+          provide: ServiceStatistiques,
           useValue: {
-            getLogRetentionStatus: jest
+            obtenirRetentionJournaux: jest
               .fn()
               .mockReturnValue({ ttlSeconds: 2_592_000 }),
           },

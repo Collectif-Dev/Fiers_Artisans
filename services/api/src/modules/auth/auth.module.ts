@@ -14,7 +14,7 @@ import { Utilisateur } from '../users/entities/user.entity';
 import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { ProfilClient } from '../users/entities/client-profile.entity';
 import { SousCategorie } from '../categories/entities/sous-categorie.entity';
-import { AnalyticsModule } from '../analytics/analytics.module';
+import { ModuleStatistiques } from '../analytics/analytics.module';
 import { PinLoginGuardService } from './pin-login-guard.service';
 
 @Module({
@@ -47,7 +47,7 @@ import { PinLoginGuardService } from './pin-login-guard.service';
       ProfilClient,
       SousCategorie,
     ]),
-    AnalyticsModule,
+    ModuleStatistiques,
   ],
   controllers: [ControleurAuthentification],
   providers: [
