@@ -279,6 +279,16 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
 - UI/UX : administration affichée en français, échec de connexion fictif
   compréhensible, écran Flutter Web affiché en français, champ PIN sans erreur
   initiale avant interaction.
+- Consolidation finale : backend 5 tests unitaires, 8 E2E, lint et build passés ;
+  administration lint/build passés avec audit production à 0 vulnérabilité ;
+  mobile 6 tests, analyse sans erreur bloquante et build Web debug passé ;
+  Compose valide avec API, administration, PostgreSQL, Redis et MinIO sains.
+- Secrets courants : aucun `.env`, fichier Firebase ou certificat TLS réel n'est
+  suivi par Git ; seuls les deux modèles `.env.example` sont suivis. Les chemins
+  historiques déjà présents dans `origin/develop` restent à traiter avant push.
+- Mesure de la série de francisation depuis `1a0e1eb` : 82 fichiers modifiés,
+  838 lignes ajoutées et 593 supprimées. Le dépôt local est propre et aucun push
+  n'a été effectué.
 
 Le build Web standard avec dry-run WASM n'a pas été retenu comme preuve : il a
 été interrompu pour limiter la pression mémoire du poste. Aucun émulateur et
@@ -295,19 +305,16 @@ aucune APK n'ont été installés ou produits.
 - L'historique Git accessible depuis `origin/develop` contient d'anciens
   secrets. Ils doivent être révoqués ou renouvelés avant push ; une réécriture
   d'historique ne sera pas lancée automatiquement.
-- Les noms internes d'autres domaines restent partiellement en anglais. Leur
-  francisation doit continuer domaine par domaine, en conservant les contrats
-  externes imposés par les frameworks et les services.
-- Les types de l'administration et les modèles Flutter portent encore certains
-  noms de contrat historiques en anglais ; ils seront traités séparément afin de
-  ne pas modifier les réponses JSON consommées sans lot de compatibilité.
+- Les noms anglais restants sont limités aux frontières et outils : enum de
+  contrat, stratégies JWT, migrations, types admin/mobile historiques et noms
+  imposés par les frameworks. Les renommer demanderait un lot de compatibilité
+  coordonné, sans bénéfice runtime immédiat.
 - Le script `reset_clean_environment.sh --execute` est destructif et n'a pas
   été lancé. Il exige un environnement de développement, une sauvegarde et une
   confirmation interactive `RESET-OK`.
 
 ## Prochaine étape unique
 
-Franciser le prochain domaine backend avec sa preuve de contrat, puis traiter
-les secrets historiques et confirmer l'existence ou l'absence d'une sauvegarde
-MongoDB réelle. Aucun push ou déploiement n'est autorisé implicitement par ce
-rapport.
+Traiter la sauvegarde MongoDB réelle ou confirmer son absence, puis révoquer les
+secrets historiques et décider de l'audit des dépendances. Aucun push ou
+déploiement n'est autorisé implicitement par ce rapport.

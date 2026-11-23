@@ -44,7 +44,7 @@ car il appartient à un parcours encore présent dans l'application.
   scripts de validation, documentation et variables d'environnement ont été
   mis à jour sans dupliquer les sources.
 - Premier lot de francisation interne réalisé sur le domaine de recherche :
-  `recherche`, `RechercheModule`, `RechercheService`, le contrôleur et le DTO
+  `recherche`, `ModuleRecherche`, `ServiceRecherche`, le contrôleur et le DTO
   sont en français ; le contrat externe `/search/artisans` reste inchangé.
 - Deuxième lot de francisation interne réalisé sur le domaine des avis :
   module, service, contrôleurs, DTO, entité et chemins backend sont en français
@@ -201,6 +201,11 @@ lue, déplacée ou supprimée.
 | Centralisation | Rebuild complet des images après déplacement | Non conclu : le registre NPM a interrompu `npm ci` par `ECONNRESET`; `npm ci --dry-run` Node 22 et les builds locaux passent |
 | API Docker après lot avis | Redémarrage propre et contrôle du port 3000 | Passé ; démarrage NestJS sans `EADDRINUSE`, healthcheck HTTP 200 |
 | API Docker mode stable | Compose valide, recréation API et contrôle des logs | Passé ; démarrage déterministe, healthcheck et `/categories` HTTP 200 |
+| Consolidation backend finale | Tests unitaires, E2E, lint et build après les 20 lots de francisation | Passée ; 5 tests unitaires, 8 E2E, lint et build sans erreur |
+| Consolidation administration finale | Lint, build Next.js et audit production | Passée ; build terminé avec routes générées, audit à 0 vulnérabilité |
+| Consolidation mobile finale | Tests Flutter, analyse et build Web | Passée ; 6 tests, 0 erreur bloquante, build Web debug réussi |
+| Contrôle secrets courants | Fichiers réellement sensibles suivis par Git | Aucun `.env`, Firebase ou certificat suivi ; seuls `.env.example` sont versionnés |
+| Consolidation Git | Diff depuis `1a0e1eb` | 82 fichiers, 838 ajouts, 593 suppressions ; dépôt propre, aucun push |
 | Git | `git diff --check` | Passé |
 
 Le build Flutter Web standard avec le dry-run WASM a été interrompu pour éviter
@@ -235,19 +240,16 @@ performances du poste.
 | DTO `Update*` utilisateurs anglais dans le backend | 3 | 0 ; contrats JSON conservés |
 | Symboles `Dev*` du module de développement dans le backend | 2 | 0 ; route et garde d'environnement conservées |
 
-Les mesures de lignes, branches et fichiers seront recalculées avec le diff
-final avant le commit afin de ne pas mélanger les rapports historiques et le
-lot courant.
+Les mesures de lignes, branches et fichiers ci-dessus correspondent au diff
+consolidé depuis `1a0e1eb`, point de référence du dernier lot utilisateurs
+précédant cette série de francisation.
 
 ## Actions restantes
 
-1. Franciser progressivement les autres noms internes par domaine, sans renommer
-   brutalement les contrats ou les symboles imposés par NestJS, Next.js et
-   Flutter ; les domaines recherche, avis, catégories, utilisateurs,
-   vérification, notifications, médias, statistiques, administration,
-   sous-composants d'authentification, catégories, avis, recherche, santé,
-   composants communs, DTO utilisateurs et module de développement sont
-   maintenant traités.
+1. Les symboles backend métier ont été francisés. Les noms restant en anglais
+   sont limités aux frontières et outils (`UserRole`, `DocumentStatus`, JWT,
+   migrations, types admin/mobile historiques) ; les renommer demanderait un
+   lot de compatibilité coordonné et n'est pas nécessaire au fonctionnement.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging
    jetable et comparer les identifiants avant toute contraction de schéma. Sans
    sauvegarde réelle, conserver le script de migration et ne pas supprimer de
@@ -258,7 +260,10 @@ lot courant.
 4. Traiter les secrets historiques déjà présents dans `origin/develop` :
    révocation ou renouvellement, puis décision humaine sur la stratégie Git
    (historique conservé après révocation ou réécriture coordonnée).
-5. Après lecture du diff final, demander une confirmation explicite avant tout
+5. Rejouer le rebuild complet des images quand le registre NPM ne coupe plus la
+   connexion (`ECONNRESET`) ; les images locales et les builds hors Docker sont
+   déjà validés.
+6. Après lecture du diff final, demander une confirmation explicite avant tout
    push GitHub. Aucun déploiement de production n'est inclus.
 
 ## Sécurité et limites
@@ -272,6 +277,7 @@ une validation humaine explicite au moment de l'exécution.
 
 ## Prochaine étape unique
 
-Continuer la francisation contrôlée du prochain domaine backend, puis reprendre
-la validation des secrets historiques et de la sauvegarde MongoDB réelle ; aucun
-push ni déploiement ne sera effectué avant les décisions humaines nécessaires.
+Obtenir la décision sur la sauvegarde MongoDB réelle et la révocation des secrets
+historiques, puis traiter séparément l'audit des dépendances et le rebuild NPM ;
+aucun push ni déploiement ne sera effectué avant les décisions humaines
+nécessaires.
