@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { MediaService } from './media.service';
-import { MediaController } from './media.controller';
-import { MediaFile } from './entities/media-file.entity';
+import { ServiceMedias } from './media.service';
+import { ControleurMedias } from './media.controller';
+import { FichierMedia } from './entities/media-file.entity';
 import { Utilisateur } from '../users/entities/user.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([MediaFile, Utilisateur])],
-  controllers: [MediaController],
-  providers: [MediaService],
-  exports: [MediaService],
+  imports: [TypeOrmModule.forFeature([FichierMedia, Utilisateur])],
+  controllers: [ControleurMedias],
+  providers: [ServiceMedias],
+  exports: [ServiceMedias],
 })
-export class MediaModule {}
+export class ModuleMedias {}

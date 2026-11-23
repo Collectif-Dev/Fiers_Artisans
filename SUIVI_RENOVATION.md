@@ -86,6 +86,10 @@ car il appartient à un parcours encore présent dans l'application.
   `FournisseurFcm` remplacent les symboles de service, contrôleur, module et
   fournisseur anglais. Les routes `/notifications`, les champs de réponse et
   l'intégration Firebase externe restent inchangés.
+- Dixième lot de francisation interne réalisé sur les médias : `ServiceMedias`,
+  `ControleurMedias`, `ModuleMedias` et `FichierMedia` remplacent les anciens
+  symboles anglais. Les routes `/media/*`, les buckets MinIO, les colonnes SQL,
+  les URLs signées et les réponses consommées restent inchangés.
 - Le modèle mobile d'artisan conserve explicitement le statut de vérification
   `PENDING`, sans modifier le calcul existant des indicateurs vérifié/certifié.
 
@@ -131,6 +135,7 @@ lue, déplacée ou supprimée.
 | Francisation entités utilisateurs | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; 27 fichiers contrôlés, 4 symboles anglais supprimés du backend, schéma et contrats inchangés |
 | Francisation vérification | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; anciennes classes internes supprimées, `/verification/status` protégé en 401, healthcheck HTTP 200 |
 | Francisation notifications | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/notifications` protégé en 401, FCM absent désactivé sans erreur, aucun ancien symbole interne |
+| Francisation médias | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/media/file/...` protégé en 401, buckets et réponses conservés, aucun ancien symbole interne |
 | Modèle mobile de vérification | Tests, analyse et build Web après prise en charge de `PENDING` | Passés |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |
@@ -162,6 +167,7 @@ performances du poste.
 | Symboles d'entités utilisateurs anglais dans le backend | 4 | 0 ; `Utilisateur`, `ProfilArtisan`, `ProfilClient`, `ArtisanFavori` |
 | Symboles service/module/entités vérification anglais dans le backend | 8 | 0 ; contrats de documents conservés à la frontière |
 | Symboles service/module/fournisseur notifications anglais dans le backend | 5 | 0 ; contrat `/notifications` conservé |
+| Symboles service/module/entité médias anglais dans le backend | 4 | 0 ; contrat `/media/*` conservé |
 
 Les mesures de lignes, branches et fichiers seront recalculées avec le diff
 final avant le commit afin de ne pas mélanger les rapports historiques et le
@@ -172,7 +178,7 @@ lot courant.
 1. Franciser progressivement les autres noms internes par domaine, sans renommer
    brutalement les contrats ou les symboles imposés par NestJS, Next.js et
    Flutter ; les domaines recherche, avis, catégories, utilisateurs,
-   vérification et notifications sont maintenant traités.
+   vérification, notifications et médias sont maintenant traités.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging
    jetable et comparer les identifiants avant toute contraction de schéma. Sans
    sauvegarde réelle, conserver le script de migration et ne pas supprimer de

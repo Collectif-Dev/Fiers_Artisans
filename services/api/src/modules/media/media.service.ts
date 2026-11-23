@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as Minio from 'minio';
 import sharp from 'sharp';
-import { MediaFile } from './entities/media-file.entity';
+import { FichierMedia } from './entities/media-file.entity';
 
 const ALLOWED_MIME_TYPES = [
   'image/jpeg',
@@ -16,14 +16,14 @@ const ALLOWED_MIME_TYPES = [
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 @Injectable()
-export class MediaService {
-  private readonly logger = new Logger(MediaService.name);
+export class ServiceMedias {
+  private readonly logger = new Logger(ServiceMedias.name);
   private readonly minioClient: Minio.Client;
   private readonly minioSigningClient: Minio.Client;
 
   constructor(
-    @InjectRepository(MediaFile)
-    private readonly mediaFileRepository: Repository<MediaFile>,
+    @InjectRepository(FichierMedia)
+    private readonly mediaFileRepository: Repository<FichierMedia>,
     private readonly configService: ConfigService,
   ) {
     this.minioClient = new Minio.Client({
@@ -69,7 +69,7 @@ export class MediaService {
     userId: string,
     bucket: string,
     file: Express.Multer.File,
-  ): Promise<MediaFile> {
+  ): Promise<FichierMedia> {
     // Validation
     if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
       throw new BadRequestException(

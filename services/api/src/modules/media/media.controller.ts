@@ -17,14 +17,14 @@ import { ConfigService } from '@nestjs/config';
 import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
-import { MediaService } from './media.service';
+import { ServiceMedias } from './media.service';
 import { CurrentUser } from '../../common/decorators';
 import { PhoneVerifiedGuard } from '../../common/guards';
 
 @Controller('media')
-export class MediaController {
+export class ControleurMedias {
   constructor(
-    private readonly mediaService: MediaService,
+    private readonly mediaService: ServiceMedias,
     private readonly configService: ConfigService,
   ) {}
 

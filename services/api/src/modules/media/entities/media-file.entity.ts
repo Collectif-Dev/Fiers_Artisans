@@ -5,7 +5,7 @@ import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 @Index('UQ_MEDIA_FILES_BUCKET_OBJECT', ['bucket', 'objectKey'], {
   unique: true,
 })
-export class MediaFile {
+export class FichierMedia {
   @PrimaryColumn({ type: 'varchar', length: 64 })
   id: string;
 
