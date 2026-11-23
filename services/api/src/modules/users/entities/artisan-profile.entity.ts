@@ -13,7 +13,7 @@ import {
 import { User } from './user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { Subcategory } from '../../categories/entities/subcategory.entity';
-import { Review } from '../../reviews/entities/review.entity';
+import { Avis } from '../../avis/entities/avis.entity';
 
 @Index('IDX_ARTISAN_SEARCH_FILTERS', [
   'is_available',
@@ -97,6 +97,6 @@ export class ArtisanProfile {
   @UpdateDateColumn()
   updated_at: Date;
 
-  @OneToMany(() => Review, (review) => review.artisan)
-  reviews: Review[];
+  @OneToMany(() => Avis, (avis) => avis.artisan)
+  avis: Avis[];
 }

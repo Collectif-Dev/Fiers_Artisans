@@ -20,6 +20,7 @@ class ArtisanModel {
   final String? profilePhotoUrl;
   final bool isVerified;
   final bool isCertified;
+  final String verificationStatus;
   final bool isAvailable;
   final String? categoryId;
   final String? categoryName;
@@ -51,6 +52,7 @@ class ArtisanModel {
     this.profilePhotoUrl,
     this.isVerified = false,
     this.isCertified = false,
+    this.verificationStatus = 'PENDING',
     this.isAvailable = true,
     this.categoryId,
     this.categoryName,
@@ -166,6 +168,10 @@ class ArtisanModel {
           (user['verification_status'] ?? json['verification_status']) ==
               'CERTIFIED' ||
           (profile['isCertified'] ?? json['isCertified'] ?? false) == true,
+      verificationStatus:
+          (user['verification_status'] ?? json['verification_status'])
+              ?.toString() ??
+          'PENDING',
       isAvailable:
           profile['is_available'] ??
           profile['isAvailable'] ??
@@ -278,6 +284,7 @@ class ArtisanModel {
     String? profilePhotoUrl,
     bool? isVerified,
     bool? isCertified,
+    String? verificationStatus,
     bool? isAvailable,
     String? categoryId,
     String? categoryName,
@@ -309,6 +316,7 @@ class ArtisanModel {
       profilePhotoUrl: profilePhotoUrl ?? this.profilePhotoUrl,
       isVerified: isVerified ?? this.isVerified,
       isCertified: isCertified ?? this.isCertified,
+      verificationStatus: verificationStatus ?? this.verificationStatus,
       isAvailable: isAvailable ?? this.isAvailable,
       categoryId: categoryId ?? this.categoryId,
       categoryName: categoryName ?? this.categoryName,

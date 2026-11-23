@@ -46,6 +46,12 @@ car il appartient à un parcours encore présent dans l'application.
 - Premier lot de francisation interne réalisé sur le domaine de recherche :
   `recherche`, `RechercheModule`, `RechercheService`, le contrôleur et le DTO
   sont en français ; le contrat externe `/search/artisans` reste inchangé.
+- Deuxième lot de francisation interne réalisé sur le domaine des avis :
+  module, service, contrôleurs, DTO, entité et chemins backend sont en français
+  (`avis`) ; les routes `/reviews`, les champs JSON et les événements externes
+  restent inchangés pour les clients mobile et administration.
+- Le modèle mobile d'artisan conserve explicitement le statut de vérification
+  `PENDING`, sans modifier le calcul existant des indicateurs vérifié/certifié.
 
 ## Preuve de migration disponible
 
@@ -81,12 +87,15 @@ lue, déplacée ou supprimée.
 | Infrastructure | Stack Docker moderne | API, admin, PostgreSQL, Redis et MinIO sains |
 | Contrats | Synchronisation backend/mobile/admin | Passée, avertissements DTO non bloquants |
 | Francisation domaine recherche | Tests, build, lint et contrat après renommage interne | Passés ; route publique `/search/artisans` conservée |
+| Francisation domaine avis | Build, lint et contrat après renommage interne | Passés ; routes publiques `/reviews` conservées |
+| Modèle mobile de vérification | Tests, analyse et build Web après prise en charge de `PENDING` | Passés |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |
 | Navigateur | Administration | Écran français et erreur d'identifiants fictifs vérifiés |
 | Navigateur | Flutter Web | Libellés français et absence d'erreur PIN initiale vérifiés |
 | Centralisation | Compose avec les nouveaux contextes et bind-mounts | Configuration valide ; conteneurs recréés avec les images présentes et sains |
 | Centralisation | Rebuild complet des images après déplacement | Non conclu : le registre NPM a interrompu `npm ci` par `ECONNRESET`; `npm ci --dry-run` Node 22 et les builds locaux passent |
+| API Docker après lot avis | Redémarrage propre et contrôle du port 3000 | Passé ; démarrage NestJS sans `EADDRINUSE`, healthcheck HTTP 200 |
 | Git | `git diff --check` | Passé |
 
 Le build Flutter Web standard avec le dry-run WASM a été interrompu pour éviter
@@ -115,7 +124,7 @@ lot courant.
 
 1. Franciser progressivement les autres noms internes par domaine, sans renommer
    brutalement les contrats ou les symboles imposés par NestJS, Next.js et
-   Flutter.
+   Flutter ; les domaines recherche et avis sont maintenant traités.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging
    jetable et comparer les identifiants avant toute contraction de schéma. Sans
    sauvegarde réelle, conserver le script de migration et ne pas supprimer de
@@ -140,6 +149,6 @@ une validation humaine explicite au moment de l'exécution.
 
 ## Prochaine étape unique
 
-Traiter les secrets historiques et confirmer l'existence ou l'absence d'une
-sauvegarde MongoDB réelle ; aucun push ni déploiement ne sera effectué avant
-cette décision humaine.
+Continuer la francisation contrôlée du prochain domaine backend, puis reprendre
+la validation des secrets historiques et de la sauvegarde MongoDB réelle ; aucun
+push ni déploiement ne sera effectué avant les décisions humaines nécessaires.

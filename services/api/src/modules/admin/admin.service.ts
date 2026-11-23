@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 import { ClientProfile } from '../users/entities/client-profile.entity';
-import { Review } from '../reviews/entities/review.entity';
+import { Avis } from '../avis/entities/avis.entity';
 import { VerificationService } from '../verification/verification.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { ReviewDocumentDto } from '../verification/dto/review-document.dto';
@@ -20,8 +20,8 @@ export class AdminService {
     private readonly artisanProfileRepository: Repository<ArtisanProfile>,
     @InjectRepository(ClientProfile)
     private readonly clientProfileRepository: Repository<ClientProfile>,
-    @InjectRepository(Review)
-    private readonly reviewRepository: Repository<Review>,
+    @InjectRepository(Avis)
+    private readonly avisRepository: Repository<Avis>,
     private readonly verificationService: VerificationService,
     private readonly analyticsService: AnalyticsService,
     private readonly adminRealtimeService: AdminRealtimeService,
@@ -37,7 +37,7 @@ export class AdminService {
           .getCount(),
         this.artisanProfileRepository.count(),
         this.verificationService.countPendingDocuments(),
-        this.reviewRepository.count(),
+        this.avisRepository.count(),
       ]);
 
     return {
@@ -144,10 +144,10 @@ export class AdminService {
     };
   }
 
-  // ── Reviews ─────────────────────────────────────────────────
-  async listReviews(page?: number, limit?: number, rating?: number) {
+  // ── Avis ────────────────────────────────────────────────────
+  async listAvis(page?: number, limit?: number, rating?: number) {
     const pagination = this.normalizePagination(page, limit);
-    const query = this.reviewRepository
+    const query = this.avisRepository
       .createQueryBuilder('r')
       .leftJoinAndSelect('r.client', 'client')
       .leftJoinAndSelect('r.artisan', 'artisan')
@@ -170,38 +170,38 @@ export class AdminService {
     };
   }
 
-  async deleteReview(reviewId: string) {
-    const review = await this.reviewRepository.findOne({
-      where: { id: reviewId },
+  async deleteAvis(identifiantAvis: string) {
+    const avis = await this.avisRepository.findOne({
+      where: { id: identifiantAvis },
       select: ['id', 'artisan_id', 'client_id'],
     });
 
-    if (!review) {
+    if (!avis) {
       throw new NotFoundException('Avis non trouvé.');
     }
 
-    await this.reviewRepository.delete(reviewId);
+    await this.avisRepository.delete(identifiantAvis);
 
-    const result = await this.reviewRepository
-      .createQueryBuilder('review')
-      .select('AVG(review.rating)', 'avg')
-      .addSelect('COUNT(review.id)', 'count')
-      .where('review.artisan_id = :artisanId', { artisanId: review.artisan_id })
+    const result = await this.avisRepository
+      .createQueryBuilder('avis')
+      .select('AVG(avis.rating)', 'avg')
+      .addSelect('COUNT(avis.id)', 'count')
+      .where('avis.artisan_id = :artisanId', { artisanId: avis.artisan_id })
       .getRawOne<{ avg: string | null; count: string }>();
 
-    await this.artisanProfileRepository.update(review.artisan_id, {
+    await this.artisanProfileRepository.update(avis.artisan_id, {
       rating_avg: parseFloat(result?.avg ?? '0') || 0,
       total_reviews: parseInt(result?.count ?? '0', 10) || 0,
     });
 
     this.adminRealtimeService.emit('REVIEW_DELETED', {
-      reviewId,
-      artisanId: review.artisan_id,
+      reviewId: identifiantAvis,
+      artisanId: avis.artisan_id,
     });
 
     const [artisanProfile, clientProfile] = await Promise.all([
       this.artisanProfileRepository.findOne({
-        where: { id: review.artisan_id },
+        where: { id: avis.artisan_id },
         loadEagerRelations: false,
         select: {
           id: true,
@@ -209,7 +209,7 @@ export class AdminService {
         },
       }),
       this.clientProfileRepository.findOne({
-        where: { id: review.client_id },
+        where: { id: avis.client_id },
         select: ['user_id'],
       }),
     ]);
@@ -221,7 +221,7 @@ export class AdminService {
           type: 'REVIEW_UPDATED',
           title: 'Avis supprimé',
           body: 'Un avis sur votre profil a été supprimé par la modération.',
-          data: { reviewId, artisanId: review.artisan_id },
+          data: { reviewId: identifiantAvis, artisanId: avis.artisan_id },
         })
         .catch(() => {});
     }
@@ -233,7 +233,7 @@ export class AdminService {
           type: 'REVIEW_UPDATED',
           title: 'Avis supprimé',
           body: 'Votre avis a été supprimé par la modération.',
-          data: { reviewId, artisanId: review.artisan_id },
+          data: { reviewId: identifiantAvis, artisanId: avis.artisan_id },
         })
         .catch(() => {});
     }

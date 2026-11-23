@@ -44,7 +44,7 @@ section() {
 MODULE_SPECS=(
   "auth|user_model.dart|AuthResponse User"
   "users|user_model.dart,artisan_model.dart|User ArtisanProfile ClientProfile"
-  "reviews|review_model.dart|ReviewRecord"
+  "avis|review_model.dart|ReviewRecord"
   "verification||VerificationDocument VerificationDocumentPage"
   "categories|category_model.dart|"
   "portfolio|portfolio_model.dart|"
@@ -56,7 +56,7 @@ MODULE_SPECS=(
 REPOSITORY_SPECS=(
   "auth|auth_repository.dart"
   "users|artisan_repository.dart"
-  "reviews|artisan_repository.dart"
+  "avis|artisan_repository.dart"
   "verification|verification_repository.dart"
   "recherche|search_repository.dart"
   "notifications|notification_repository.dart"
@@ -76,7 +76,7 @@ BACKEND_HANDLER_SPECS=(
   "Flutter GET /client/favorites|users/users.controller.ts|@Get('client/favorites')"
   "Flutter GET /categories|categories/categories.controller.ts|@Get()"
   "Flutter GET /search/artisans|recherche/recherche.controller.ts|@Get('artisans')"
-  "Flutter POST /reviews|reviews/reviews.controller.ts|@Post()"
+  "Flutter POST /reviews|avis/avis.controller.ts|@Post()"
   "Flutter GET /portfolio|portfolio/portfolio.controller.ts|@Get()"
   "Flutter POST /verification/submit|verification/verification.controller.ts|@Post('submit')"
   "Flutter GET /verification/status|verification/verification.controller.ts|@Get('status')"

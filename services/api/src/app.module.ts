@@ -25,7 +25,7 @@ import { CategoriesModule } from './modules/categories/categories.module';
 import { PortfolioModule } from './modules/portfolio/portfolio.module';
 import { RechercheModule } from './modules/recherche/recherche.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
-import { ReviewsModule } from './modules/reviews/reviews.module';
+import { AvisModule } from './modules/avis/avis.module';
 import { MediaModule } from './modules/media/media.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AdminModule } from './modules/admin/admin.module';
@@ -92,7 +92,7 @@ const configurations = [
     PortfolioModule,
     RechercheModule,
     NotificationsModule,
-    ReviewsModule,
+    AvisModule,
     MediaModule,
     AnalyticsModule,
     AdminModule,

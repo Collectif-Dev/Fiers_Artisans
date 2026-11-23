@@ -10,7 +10,7 @@ import { ArtisanProfile } from '../../modules/users/entities/artisan-profile.ent
 import { ClientProfile } from '../../modules/users/entities/client-profile.entity';
 import { VerificationDocument } from '../../modules/verification/entities/verification-document.entity';
 import { VerificationDocumentPage } from '../../modules/verification/entities/verification-document-page.entity';
-import { Review } from '../../modules/reviews/entities/review.entity';
+import { Avis } from '../../modules/avis/entities/avis.entity';
 import {
   isLocalPhoneNumber,
   LOCAL_PHONE_NUMBER_MESSAGE,
@@ -36,7 +36,7 @@ async function run() {
       ClientProfile,
       VerificationDocument,
       VerificationDocumentPage,
-      Review,
+      Avis,
     ],
   });
 

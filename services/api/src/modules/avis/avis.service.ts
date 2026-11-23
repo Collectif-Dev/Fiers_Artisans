@@ -5,19 +5,19 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Review } from './entities/review.entity';
+import { Avis } from './entities/avis.entity';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 import { ClientProfile } from '../users/entities/client-profile.entity';
-import { CreateReviewDto } from './dto/create-review.dto';
-import { ReplyReviewDto } from './dto/reply-review.dto';
+import { CreerAvisDto } from './dto/creer-avis.dto';
+import { RepondreAvisDto } from './dto/repondre-avis.dto';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
-export class ReviewsService {
+export class AvisService {
   constructor(
-    @InjectRepository(Review)
-    private readonly reviewRepository: Repository<Review>,
+    @InjectRepository(Avis)
+    private readonly avisRepository: Repository<Avis>,
     @InjectRepository(ArtisanProfile)
     private readonly artisanProfileRepository: Repository<ArtisanProfile>,
     @InjectRepository(ClientProfile)
@@ -26,7 +26,7 @@ export class ReviewsService {
     private readonly notificationsService: NotificationsService,
   ) {}
 
-  async create(userId: string, dto: CreateReviewDto): Promise<Review> {
+  async create(userId: string, dto: CreerAvisDto): Promise<Avis> {
     // Récupérer le profil client
     const clientProfile = await this.clientProfileRepository.findOne({
       where: { user_id: userId },
@@ -36,7 +36,7 @@ export class ReviewsService {
     }
 
     // Vérifier l'unicité : un seul avis par client par artisan
-    const existing = await this.reviewRepository.findOne({
+    const existing = await this.avisRepository.findOne({
       where: { client_id: clientProfile.id, artisan_id: dto.artisan_id },
     });
     if (existing) {
@@ -46,16 +46,16 @@ export class ReviewsService {
     }
 
     // Créer l'avis
-    const review = this.reviewRepository.create({
+    const avis = this.avisRepository.create({
       client_id: clientProfile.id,
       artisan_id: dto.artisan_id,
       rating: dto.rating,
       comment: dto.comment,
     });
-    const saved = await this.reviewRepository.save(review);
+    const saved = await this.avisRepository.save(avis);
 
     // Recalculer la note moyenne de l'artisan
-    await this.updateArtisanRating(dto.artisan_id);
+    await this.mettreAJourNoteArtisan(dto.artisan_id);
 
     this.adminRealtimeService.emit('REVIEW_CREATED', {
       reviewId: saved.id,
@@ -90,19 +90,19 @@ export class ReviewsService {
     return saved;
   }
 
-  async findByArtisan(artisanId: string): Promise<Review[]> {
-    return this.reviewRepository.find({
+  async trouverParArtisan(artisanId: string): Promise<Avis[]> {
+    return this.avisRepository.find({
       where: { artisan_id: artisanId },
       relations: ['client'],
       order: { created_at: 'DESC' },
     });
   }
 
-  async replyToReview(
+  async repondreAUnAvis(
     artisanUserId: string,
-    reviewId: string,
-    dto: ReplyReviewDto,
-  ): Promise<Review> {
+    identifiantAvis: string,
+    dto: RepondreAvisDto,
+  ): Promise<Avis> {
     const artisanProfile = await this.artisanProfileRepository.findOne({
       where: { user_id: artisanUserId },
       loadEagerRelations: false,
@@ -116,22 +116,22 @@ export class ReviewsService {
       throw new NotFoundException('Profil artisan non trouvé.');
     }
 
-    const review = await this.reviewRepository.findOne({
-      where: { id: reviewId, artisan_id: artisanProfile.id },
+    const avis = await this.avisRepository.findOne({
+      where: { id: identifiantAvis, artisan_id: artisanProfile.id },
       relations: ['client'],
     });
 
-    if (!review) {
+    if (!avis) {
       throw new NotFoundException('Avis introuvable.');
     }
 
-    if ((review.artisan_reply ?? '').trim().length > 0) {
+    if ((avis.artisan_reply ?? '').trim().length > 0) {
       throw new ConflictException('Une réponse existe déjà pour cet avis.');
     }
 
-    review.artisan_reply = dto.reply.trim();
-    review.artisan_reply_at = new Date();
-    const saved = await this.reviewRepository.save(review);
+    avis.artisan_reply = dto.reply.trim();
+    avis.artisan_reply_at = new Date();
+    const saved = await this.avisRepository.save(avis);
 
     this.adminRealtimeService.emit('REVIEW_REPLIED', {
       reviewId: saved.id,
@@ -161,12 +161,12 @@ export class ReviewsService {
     return saved;
   }
 
-  private async updateArtisanRating(artisanId: string): Promise<void> {
-    const result = await this.reviewRepository
-      .createQueryBuilder('review')
-      .select('AVG(review.rating)', 'avg')
-      .addSelect('COUNT(review.id)', 'count')
-      .where('review.artisan_id = :artisanId', { artisanId })
+  private async mettreAJourNoteArtisan(artisanId: string): Promise<void> {
+    const result = await this.avisRepository
+      .createQueryBuilder('avis')
+      .select('AVG(avis.rating)', 'avg')
+      .addSelect('COUNT(avis.id)', 'count')
+      .where('avis.artisan_id = :artisanId', { artisanId })
       .getRawOne<{ avg: string | null; count: string | null }>();
 
     await this.artisanProfileRepository.update(artisanId, {

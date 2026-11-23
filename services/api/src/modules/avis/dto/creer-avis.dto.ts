@@ -1,6 +1,6 @@
 import { IsInt, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator';
 
-export class CreateReviewDto {
+export class CreerAvisDto {
   @IsUUID()
   artisan_id: string;
 

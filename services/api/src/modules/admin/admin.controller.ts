@@ -90,17 +90,17 @@ export class AdminController {
 
   // ── Reviews ─────────────────────────────────────────────────
   @Get('reviews')
-  listReviews(
+  listAvis(
     @Query('page') page?: number,
     @Query('limit') limit?: number,
     @Query('rating') rating?: number,
   ) {
-    return this.adminService.listReviews(page, limit, rating);
+    return this.adminService.listAvis(page, limit, rating);
   }
 
   @Delete('reviews/:id')
-  deleteReview(@Param('id', ParseUUIDPipe) id: string) {
-    return this.adminService.deleteReview(id);
+  deleteAvis(@Param('id', ParseUUIDPipe) id: string) {
+    return this.adminService.deleteAvis(id);
   }
 
   // ── Activity Logs ───────────────────────────────────────────

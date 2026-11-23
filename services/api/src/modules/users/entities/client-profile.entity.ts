@@ -9,7 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { User } from './user.entity';
-import { Review } from '../../reviews/entities/review.entity';
+import { Avis } from '../../avis/entities/avis.entity';
 
 @Entity('client_profiles')
 export class ClientProfile {
@@ -41,6 +41,6 @@ export class ClientProfile {
   @UpdateDateColumn()
   updated_at: Date;
 
-  @OneToMany(() => Review, (review) => review.client)
-  reviews: Review[];
+  @OneToMany(() => Avis, (avis) => avis.client)
+  avis: Avis[];
 }

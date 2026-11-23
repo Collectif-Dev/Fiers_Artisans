@@ -1,11 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ReviewsService } from './reviews.service';
-import {
-  ReviewsController,
-  ArtisanReviewsController,
-} from './reviews.controller';
-import { Review } from './entities/review.entity';
+import { AvisService } from './avis.service';
+import { AvisController, AvisArtisanController } from './avis.controller';
+import { Avis } from './entities/avis.entity';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 import { ClientProfile } from '../users/entities/client-profile.entity';
 import { User } from '../users/entities/user.entity';
@@ -13,11 +10,11 @@ import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Review, ArtisanProfile, ClientProfile, User]),
+    TypeOrmModule.forFeature([Avis, ArtisanProfile, ClientProfile, User]),
     NotificationsModule,
   ],
-  controllers: [ReviewsController, ArtisanReviewsController],
-  providers: [ReviewsService],
-  exports: [ReviewsService],
+  controllers: [AvisController, AvisArtisanController],
+  providers: [AvisService],
+  exports: [AvisService],
 })
-export class ReviewsModule {}
+export class AvisModule {}

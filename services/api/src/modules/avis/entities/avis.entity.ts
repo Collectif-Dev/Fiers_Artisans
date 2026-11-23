@@ -13,11 +13,11 @@ import { ClientProfile } from '../../users/entities/client-profile.entity';
 
 @Entity('reviews')
 @Unique(['client_id', 'artisan_id'])
-export class Review {
+export class Avis {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => ClientProfile, (client) => client.reviews)
+  @ManyToOne(() => ClientProfile, (client) => client.avis)
   @JoinColumn({ name: 'client_id' })
   client: ClientProfile;
 
@@ -25,7 +25,7 @@ export class Review {
   @Index()
   client_id: string;
 
-  @ManyToOne(() => ArtisanProfile, (artisan) => artisan.reviews)
+  @ManyToOne(() => ArtisanProfile, (artisan) => artisan.avis)
   @JoinColumn({ name: 'artisan_id' })
   artisan: ArtisanProfile;
 

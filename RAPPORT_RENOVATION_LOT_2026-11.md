@@ -47,7 +47,7 @@ fournisseur de paiement.
 
 PostgreSQL est la source de vérité. Redis reste réservé aux données éphémères,
 verrous et limitations de débit ; MinIO reste réservé aux objets. Le script
-`backend/scripts/migrer-mongo-vers-postgres.cjs` est conservé comme outil de
+`services/api/scripts/migrer-mongo-vers-postgres.cjs` est conservé comme outil de
 transition isolé et idempotent. Mongoose est une dépendance de développement
 de cet outil uniquement, pas une dépendance runtime de l'API.
 
@@ -78,7 +78,7 @@ imprimés.
 
 - `services/api/src/app.module.ts`, `services/api/src/main.ts` et les configurations
   runtime ;
-- `services/api/src/modules/users`, `search`, `media` et les événements realtime ;
+- `services/api/src/modules/users`, `recherche`, `avis`, `media` et les événements realtime ;
 - les dossiers backend `chat`, `payment-manual` et `subscription` ;
 - les migrations SQL de paiement et le test E2E de paiement manuel ;
 - `infrastructure/docker-compose.yml`, les scripts de sauvegarde, nettoyage et
@@ -90,6 +90,12 @@ imprimés.
 - Francisation interne du domaine de recherche : fichiers et symboles backend
   renommés en français (`recherche`, `RechercheService`, DTO et contrôleur),
   sans modification du contrat HTTP externe `/search/artisans`.
+- Francisation interne du domaine des avis : module, service, contrôleurs, DTO et
+  entité renommés sous `avis`, sans modification des routes `/reviews`, des
+  champs JSON ou des événements consommés par les autres applications.
+- Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
+  par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
+  changer les règles d'affichage existantes.
 
 Les fichiers Firebase, `.env`, certificats TLS et autres secrets restent hors
 du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
@@ -106,11 +112,18 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
   limités à l'absence de DTO dans des modules qui n'en utilisent pas.
 - Francisation recherche : tests unitaires, E2E, build, lint et contrôle de
   contrat passés après le renommage ; recherche HTTP 200 conservée.
+- Francisation avis : tests unitaires, E2E, build, lint et contrôle de contrat
+  passés après le renommage ; routes `/reviews` conservées.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
-  build Web debug sans dry-run WASM passé.
+  build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
+  modèle d'artisan. Les 44 informations Flutter restantes concernent la
+  dépréciation globale de `package:flutter/material.dart` dans Flutter 3.50.1.
 - Infrastructure : Compose moderne/dev valide, cinq services sains, healthcheck
   API HTTP 200, scripts shell syntaxiquement valides et `git diff --check`
   passé.
+- Une collision de port ponctuelle a été observée pendant un rechargement à
+  chaud de l'API ; un redémarrage contrôlé du seul service local a ensuite
+  démarré NestJS sans `EADDRINUSE`, avec healthcheck HTTP 200.
 - Centralisation : les conteneurs ont été recréés avec les images déjà présentes
   et les nouveaux bind-mounts ; le rebuild complet a été tenté deux fois mais le
   registre NPM a coupé la connexion (`ECONNRESET`) pendant `npm ci`. Cette étape
@@ -145,7 +158,7 @@ aucune APK n'ont été installés ou produits.
 
 ## Prochaine étape unique
 
-Traiter les secrets historiques, confirmer l'existence ou l'absence d'une
-sauvegarde MongoDB réelle, puis attendre la confirmation explicite de
-publication. Aucun push ou déploiement n'est autorisé implicitement par ce
+Franciser le prochain domaine backend avec sa preuve de contrat, puis traiter
+les secrets historiques et confirmer l'existence ou l'absence d'une sauvegarde
+MongoDB réelle. Aucun push ou déploiement n'est autorisé implicitement par ce
 rapport.
