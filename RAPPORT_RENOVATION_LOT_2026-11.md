@@ -140,6 +140,10 @@ imprimés.
   `FournisseurOtpWhatsapp` et `ServiceConnexionCodePin` remplacent les anciens
   symboles anglais. Les routes, champs JSON, stratégies JWT et intégrations
   WhatsApp restent inchangés.
+- Francisation interne du reliquat catégories : `ServiceCategories`,
+  `ControleurCategories` et `ModuleCategories` remplacent les symboles anglais
+  d'ordre de nommage. La route, taxonomie, tables SQL et réponses JSON restent
+  inchangées.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -203,6 +207,10 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
   lint, synchronisation des contrats, healthcheck HTTP 200, login factice en
   HTTP 401 et démarrage Docker sain après le renommage des DTO, services OTP,
   fournisseur WhatsApp et service de limitation du code PIN.
+- Francisation reliquat catégories : 5 tests unitaires, 8 tests E2E, build, lint,
+  synchronisation des contrats, réponse `/api/v1/categories` en HTTP 200 avec
+  16 entrées actives et démarrage Docker sain après le renommage du service,
+  contrôleur et module.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

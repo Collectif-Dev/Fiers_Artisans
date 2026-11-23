@@ -1,9 +1,9 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { CategorieService } from './categories.service';
+import { ServiceCategories } from './categories.service';
 
 @Controller('categories')
-export class CategorieController {
-  constructor(private readonly categorieService: CategorieService) {}
+export class ControleurCategories {
+  constructor(private readonly categorieService: ServiceCategories) {}
 
   @Get()
   trouverToutes() {

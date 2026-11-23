@@ -6,8 +6,8 @@ import { SousCategorie } from './entities/sous-categorie.entity';
 import { seedCategories } from '../../database/seeds/categories.seed';
 
 @Injectable()
-export class CategorieService implements OnModuleInit {
-  private readonly logger = new Logger(CategorieService.name);
+export class ServiceCategories implements OnModuleInit {
+  private readonly logger = new Logger(ServiceCategories.name);
   private promesseInitialisation: Promise<void> | null = null;
 
   constructor(
