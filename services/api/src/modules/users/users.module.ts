@@ -6,10 +6,10 @@ import {
   ControleurUtilisateurs,
   ControleurArtisanPublic,
 } from './users.controller';
-import { User } from './entities/user.entity';
-import { ArtisanProfile } from './entities/artisan-profile.entity';
-import { ClientProfile } from './entities/client-profile.entity';
-import { FavoriteArtisan } from './entities/favorite-artisan.entity';
+import { Utilisateur } from './entities/user.entity';
+import { ProfilArtisan } from './entities/artisan-profile.entity';
+import { ProfilClient } from './entities/client-profile.entity';
+import { ArtisanFavori } from './entities/favorite-artisan.entity';
 import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { AnalyticsModule } from '../analytics/analytics.module';
 import { PasserelleVisibiliteCarte } from './map-visibility.gateway';
@@ -18,10 +18,10 @@ import { PasserelleVisibiliteCarte } from './map-visibility.gateway';
   imports: [
     JwtModule.register({}),
     TypeOrmModule.forFeature([
-      User,
-      ArtisanProfile,
-      ClientProfile,
-      FavoriteArtisan,
+      Utilisateur,
+      ProfilArtisan,
+      ProfilClient,
+      ArtisanFavori,
       SousCategorie,
     ]),
     AnalyticsModule,

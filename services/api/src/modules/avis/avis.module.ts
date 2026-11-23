@@ -3,14 +3,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AvisService } from './avis.service';
 import { AvisController, AvisArtisanController } from './avis.controller';
 import { Avis } from './entities/avis.entity';
-import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
-import { ClientProfile } from '../users/entities/client-profile.entity';
-import { User } from '../users/entities/user.entity';
+import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
+import { ProfilClient } from '../users/entities/client-profile.entity';
+import { Utilisateur } from '../users/entities/user.entity';
 import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Avis, ArtisanProfile, ClientProfile, User]),
+    TypeOrmModule.forFeature([Avis, ProfilArtisan, ProfilClient, Utilisateur]),
     NotificationsModule,
   ],
   controllers: [AvisController, AvisArtisanController],

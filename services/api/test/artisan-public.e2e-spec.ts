@@ -11,10 +11,10 @@ import request from 'supertest';
 import type { Response as SupertestResponse } from 'supertest';
 import { ServiceUtilisateurs } from '../src/modules/users/users.service';
 import { ControleurArtisanPublic } from '../src/modules/users/users.controller';
-import { User } from '../src/modules/users/entities/user.entity';
-import { ArtisanProfile } from '../src/modules/users/entities/artisan-profile.entity';
-import { ClientProfile } from '../src/modules/users/entities/client-profile.entity';
-import { FavoriteArtisan } from '../src/modules/users/entities/favorite-artisan.entity';
+import { Utilisateur } from '../src/modules/users/entities/user.entity';
+import { ProfilArtisan } from '../src/modules/users/entities/artisan-profile.entity';
+import { ProfilClient } from '../src/modules/users/entities/client-profile.entity';
+import { ArtisanFavori } from '../src/modules/users/entities/favorite-artisan.entity';
 import { SousCategorie } from '../src/modules/categories/entities/sous-categorie.entity';
 import { AnalyticsService } from '../src/modules/analytics/analytics.service';
 import { PasserelleVisibiliteCarte } from '../src/modules/users/map-visibility.gateway';
@@ -124,10 +124,13 @@ describe('Lot 1 — GET /api/v1/artisan/:id', () => {
       controllers: [ControleurArtisanPublic],
       providers: [
         ServiceUtilisateurs,
-        { provide: getRepositoryToken(User), useValue: depotUtilisateurs },
-        { provide: getRepositoryToken(ArtisanProfile), useValue: depotProfils },
-        { provide: getRepositoryToken(ClientProfile), useValue: {} },
-        { provide: getRepositoryToken(FavoriteArtisan), useValue: {} },
+        {
+          provide: getRepositoryToken(Utilisateur),
+          useValue: depotUtilisateurs,
+        },
+        { provide: getRepositoryToken(ProfilArtisan), useValue: depotProfils },
+        { provide: getRepositoryToken(ProfilClient), useValue: {} },
+        { provide: getRepositoryToken(ArtisanFavori), useValue: {} },
         { provide: getRepositoryToken(SousCategorie), useValue: {} },
         { provide: AnalyticsService, useValue: { logActivity: journaliser } },
         { provide: PasserelleVisibiliteCarte, useValue: {} },

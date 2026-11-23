@@ -8,7 +8,7 @@ import {
   CreateDateColumn,
   Index,
 } from 'typeorm';
-import { User } from '../../users/entities/user.entity';
+import { Utilisateur } from '../../users/entities/user.entity';
 import { VerificationDocumentPage } from './verification-document-page.entity';
 
 export enum DocumentType {
@@ -32,9 +32,9 @@ export class VerificationDocument {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => User, (user) => user.verification_documents)
+  @ManyToOne(() => Utilisateur, (user) => user.verification_documents)
   @JoinColumn({ name: 'user_id' })
-  user: User;
+  user: Utilisateur;
 
   @Column()
   user_id: string;

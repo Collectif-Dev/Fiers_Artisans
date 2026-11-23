@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { Repository } from 'typeorm';
 import { Notification } from './entities/notification.entity';
 import { FcmProvider } from './providers/fcm.provider';
-import { User } from '../users/entities/user.entity';
+import { Utilisateur } from '../users/entities/user.entity';
 
 @Injectable()
 export class NotificationsService {
@@ -13,8 +13,8 @@ export class NotificationsService {
   constructor(
     @InjectRepository(Notification)
     private readonly notificationRepository: Repository<Notification>,
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    @InjectRepository(Utilisateur)
+    private readonly userRepository: Repository<Utilisateur>,
     private readonly fcmProvider: FcmProvider,
   ) {}
 

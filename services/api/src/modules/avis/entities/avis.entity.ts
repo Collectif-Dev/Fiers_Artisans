@@ -8,8 +8,8 @@ import {
   Index,
   Unique,
 } from 'typeorm';
-import { ArtisanProfile } from '../../users/entities/artisan-profile.entity';
-import { ClientProfile } from '../../users/entities/client-profile.entity';
+import { ProfilArtisan } from '../../users/entities/artisan-profile.entity';
+import { ProfilClient } from '../../users/entities/client-profile.entity';
 
 @Entity('reviews')
 @Unique(['client_id', 'artisan_id'])
@@ -17,17 +17,17 @@ export class Avis {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => ClientProfile, (client) => client.avis)
+  @ManyToOne(() => ProfilClient, (client) => client.avis)
   @JoinColumn({ name: 'client_id' })
-  client: ClientProfile;
+  client: ProfilClient;
 
   @Column()
   @Index()
   client_id: string;
 
-  @ManyToOne(() => ArtisanProfile, (artisan) => artisan.avis)
+  @ManyToOne(() => ProfilArtisan, (artisan) => artisan.avis)
   @JoinColumn({ name: 'artisan_id' })
-  artisan: ArtisanProfile;
+  artisan: ProfilArtisan;
 
   @Column()
   @Index()

@@ -6,8 +6,8 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Avis } from './entities/avis.entity';
-import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
-import { ClientProfile } from '../users/entities/client-profile.entity';
+import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
+import { ProfilClient } from '../users/entities/client-profile.entity';
 import { CreerAvisDto } from './dto/creer-avis.dto';
 import { RepondreAvisDto } from './dto/repondre-avis.dto';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
@@ -18,10 +18,10 @@ export class AvisService {
   constructor(
     @InjectRepository(Avis)
     private readonly avisRepository: Repository<Avis>,
-    @InjectRepository(ArtisanProfile)
-    private readonly artisanProfileRepository: Repository<ArtisanProfile>,
-    @InjectRepository(ClientProfile)
-    private readonly clientProfileRepository: Repository<ClientProfile>,
+    @InjectRepository(ProfilArtisan)
+    private readonly artisanProfileRepository: Repository<ProfilArtisan>,
+    @InjectRepository(ProfilClient)
+    private readonly clientProfileRepository: Repository<ProfilClient>,
     private readonly adminRealtimeService: AdminRealtimeService,
     private readonly notificationsService: NotificationsService,
   ) {}

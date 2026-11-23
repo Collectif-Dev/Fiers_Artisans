@@ -1,4 +1,4 @@
-export { User, UserRole, VerificationStatus } from './user.entity';
-export { ArtisanProfile } from './artisan-profile.entity';
-export { ClientProfile } from './client-profile.entity';
-export { FavoriteArtisan } from './favorite-artisan.entity';
+export { Utilisateur, UserRole, VerificationStatus } from './user.entity';
+export { ProfilArtisan } from './artisan-profile.entity';
+export { ProfilClient } from './client-profile.entity';
+export { ArtisanFavori } from './favorite-artisan.entity';

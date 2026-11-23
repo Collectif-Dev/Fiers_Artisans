@@ -4,7 +4,7 @@ import { VerificationService } from './verification.service';
 import { VerificationController } from './verification.controller';
 import { VerificationDocument } from './entities/verification-document.entity';
 import { VerificationDocumentPage } from './entities/verification-document-page.entity';
-import { User } from '../users/entities/user.entity';
+import { Utilisateur } from '../users/entities/user.entity';
 import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
@@ -12,7 +12,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
     TypeOrmModule.forFeature([
       VerificationDocument,
       VerificationDocumentPage,
-      User,
+      Utilisateur,
     ]),
     NotificationsModule,
   ],

@@ -17,7 +17,7 @@ import {
   VerificationDocumentPage,
   PageRole,
 } from './entities/verification-document-page.entity';
-import { User, VerificationStatus } from '../users/entities/user.entity';
+import { Utilisateur, VerificationStatus } from '../users/entities/user.entity';
 import { SubmitDocumentDto } from './dto/submit-document.dto';
 import { ReviewDocumentDto } from './dto/review-document.dto';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -37,8 +37,8 @@ export class VerificationService {
     private readonly docRepository: Repository<VerificationDocument>,
     @InjectRepository(VerificationDocumentPage)
     private readonly pageRepository: Repository<VerificationDocumentPage>,
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    @InjectRepository(Utilisateur)
+    private readonly userRepository: Repository<Utilisateur>,
     private readonly notificationsService: NotificationsService,
     private readonly adminRealtimeService: AdminRealtimeService,
   ) {}

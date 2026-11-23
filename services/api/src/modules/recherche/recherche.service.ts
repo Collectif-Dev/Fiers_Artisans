@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
+import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { RechercherArtisansDto } from './dto/rechercher-artisans.dto';
 import { AnalyticsService } from '../analytics/analytics.service';
 
@@ -20,7 +20,7 @@ type UtilisateurRecherchePublique = {
   verification_status: string;
 };
 
-type ResultatRecherche = Omit<ArtisanProfile, 'user'> & {
+type ResultatRecherche = Omit<ProfilArtisan, 'user'> & {
   distance: number | null;
   latitude: number | null;
   longitude: number | null;
@@ -31,8 +31,8 @@ type ResultatRecherche = Omit<ArtisanProfile, 'user'> & {
 @Injectable()
 export class RechercheService {
   constructor(
-    @InjectRepository(ArtisanProfile)
-    private readonly artisanProfileRepository: Repository<ArtisanProfile>,
+    @InjectRepository(ProfilArtisan)
+    private readonly artisanProfileRepository: Repository<ProfilArtisan>,
     private readonly analyticsService: AnalyticsService,
   ) {}
 

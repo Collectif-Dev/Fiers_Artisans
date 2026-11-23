@@ -70,6 +70,12 @@ car il appartient à un parcours encore présent dans l'application.
   `ServiceUtilisateurs`, `ControleurUtilisateurs` et
   `PasserelleVisibiliteCarte`; les routes `/users/*`, `/artisan/*`, les messages
   WebSocket et les contrats JSON restent inchangés.
+- Septième lot de francisation interne réalisé sur les entités utilisateurs :
+  `Utilisateur`, `ProfilArtisan`, `ProfilClient` et `ArtisanFavori` remplacent
+  leurs symboles anglais dans les entités et les consommateurs backend. Les
+  fichiers restent à leur emplacement stable pour ne pas casser les imports
+  d'outillage, tandis que les tables SQL, colonnes, relations, routes, enum et
+  payloads externes restent inchangés.
 - Le modèle mobile d'artisan conserve explicitement le statut de vérification
   `PENDING`, sans modifier le calcul existant des indicateurs vérifié/certifié.
 
@@ -112,6 +118,7 @@ lue, déplacée ou supprimée.
 | Francisation domaine portfolio | Tests, build, lint, routes et démarrage Docker après renommage interne | Passés ; routes `/portfolio` conservées et protégées |
 | Francisation authentification | Tests, build, lint, remappage Docker et login factice | Passés ; `/auth/login` répond `401` sans exposer de donnée |
 | Francisation couche utilisateurs | Tests, build, lint, contrats et démarrage Docker | Passés ; routes remappées, validation UUID conservée et healthcheck HTTP 200 |
+| Francisation entités utilisateurs | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; 27 fichiers contrôlés, 4 symboles anglais supprimés du backend, schéma et contrats inchangés |
 | Modèle mobile de vérification | Tests, analyse et build Web après prise en charge de `PENDING` | Passés |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |
@@ -140,6 +147,7 @@ performances du poste.
 | Dépendances Mongo runtime de l'API | Présentes | Supprimées |
 | Critère de visibilité lié à un abonnement | Présent | Supprimé |
 | Racines applicatives | `backend`, `admin-web`, `Fiers Artisans` | `services/api`, `applications/administration`, `applications/mobile` |
+| Symboles d'entités utilisateurs anglais dans le backend | 4 | 0 ; `Utilisateur`, `ProfilArtisan`, `ProfilClient`, `ArtisanFavori` |
 
 Les mesures de lignes, branches et fichiers seront recalculées avec le diff
 final avant le commit afin de ne pas mélanger les rapports historiques et le
@@ -149,7 +157,8 @@ lot courant.
 
 1. Franciser progressivement les autres noms internes par domaine, sans renommer
    brutalement les contrats ou les symboles imposés par NestJS, Next.js et
-   Flutter ; les domaines recherche, avis et catégories sont maintenant traités.
+   Flutter ; les domaines recherche, avis, catégories et entités utilisateurs
+   sont maintenant traités.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging
    jetable et comparer les identifiants avant toute contraction de schéma. Sans
    sauvegarde réelle, conserver le script de migration et ne pas supprimer de

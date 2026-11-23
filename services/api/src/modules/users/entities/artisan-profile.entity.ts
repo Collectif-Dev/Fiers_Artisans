@@ -10,7 +10,7 @@ import {
   UpdateDateColumn,
   Index,
 } from 'typeorm';
-import { User } from './user.entity';
+import { Utilisateur } from './user.entity';
 import { Categorie } from '../../categories/entities/categorie.entity';
 import { SousCategorie } from '../../categories/entities/sous-categorie.entity';
 import { Avis } from '../../avis/entities/avis.entity';
@@ -22,13 +22,13 @@ import { Avis } from '../../avis/entities/avis.entity';
 ])
 @Index('IDX_ARTISAN_SEARCH_RATING', ['rating_avg'])
 @Entity('artisan_profiles')
-export class ArtisanProfile {
+export class ProfilArtisan {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @OneToOne(() => User, (user) => user.artisan_profile)
+  @OneToOne(() => Utilisateur, (user) => user.artisan_profile)
   @JoinColumn({ name: 'user_id' })
-  user: User;
+  user: Utilisateur;
 
   @Column()
   user_id: string;

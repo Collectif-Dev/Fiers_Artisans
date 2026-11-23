@@ -108,6 +108,11 @@ imprimés.
   `ServiceUtilisateurs`, `ControleurUtilisateurs` et
   `PasserelleVisibiliteCarte`, sans modification des routes, événements
   WebSocket ou contrats JSON.
+- Francisation interne des entités utilisateurs : `Utilisateur`,
+  `ProfilArtisan`, `ProfilClient` et `ArtisanFavori` sont désormais les symboles
+  utilisés par les entités et les consommateurs backend. Les chemins de fichiers
+  restent stables, et les tables, colonnes, relations, enum, routes et payloads
+  publics ne changent pas.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -141,6 +146,10 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
 - Francisation utilisateurs : tests unitaires, E2E, build, lint, contrats et
   démarrage Docker passés après le renommage ; `/api/v1/artisan/not-a-uuid`
   répond `400` avec la validation UUID attendue.
+- Francisation entités utilisateurs : 5 tests unitaires, 8 tests E2E, build,
+  lint, synchronisation des contrats, healthcheck HTTP 200, catégories HTTP 200,
+  connexion factice HTTP 401 et démarrage Docker sain après le renommage de
+  `Utilisateur`, `ProfilArtisan`, `ProfilClient` et `ArtisanFavori`.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la
@@ -184,6 +193,9 @@ aucune APK n'ont été installés ou produits.
 - Les noms internes d'autres domaines restent partiellement en anglais. Leur
   francisation doit continuer domaine par domaine, en conservant les contrats
   externes imposés par les frameworks et les services.
+- Les types de l'administration et les modèles Flutter portent encore certains
+  noms de contrat historiques en anglais ; ils seront traités séparément afin de
+  ne pas modifier les réponses JSON consommées sans lot de compatibilité.
 - Le script `reset_clean_environment.sh --execute` est destructif et n'a pas
   été lancé. Il exige un environnement de développement, une sauvegarde et une
   confirmation interactive `RESET-OK`.

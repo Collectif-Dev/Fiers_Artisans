@@ -8,15 +8,15 @@ import {
   Unique,
   Index,
 } from 'typeorm';
-import { ClientProfile } from './client-profile.entity';
-import { ArtisanProfile } from './artisan-profile.entity';
+import { ProfilClient } from './client-profile.entity';
+import { ProfilArtisan } from './artisan-profile.entity';
 
 @Entity('favorite_artisans')
 @Unique('UQ_favorite_client_artisan', [
   'client_profile_id',
   'artisan_profile_id',
 ])
-export class FavoriteArtisan {
+export class ArtisanFavori {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
@@ -28,13 +28,13 @@ export class FavoriteArtisan {
   @Index('IDX_favorite_artisan_profile')
   artisan_profile_id!: string;
 
-  @ManyToOne(() => ClientProfile, { onDelete: 'CASCADE' })
+  @ManyToOne(() => ProfilClient, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'client_profile_id' })
-  client_profile!: ClientProfile;
+  client_profile!: ProfilClient;
 
-  @ManyToOne(() => ArtisanProfile, { onDelete: 'CASCADE' })
+  @ManyToOne(() => ProfilArtisan, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'artisan_profile_id' })
-  artisan_profile!: ArtisanProfile;
+  artisan_profile!: ProfilArtisan;
 
   @CreateDateColumn()
   created_at!: Date;

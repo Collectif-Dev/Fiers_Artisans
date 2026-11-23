@@ -5,9 +5,12 @@ import * as bcrypt from 'bcrypt';
 import { seedCategories } from './categories.seed';
 import { Categorie } from '../../modules/categories/entities/categorie.entity';
 import { SousCategorie } from '../../modules/categories/entities/sous-categorie.entity';
-import { User, UserRole } from '../../modules/users/entities/user.entity';
-import { ArtisanProfile } from '../../modules/users/entities/artisan-profile.entity';
-import { ClientProfile } from '../../modules/users/entities/client-profile.entity';
+import {
+  Utilisateur,
+  UserRole,
+} from '../../modules/users/entities/user.entity';
+import { ProfilArtisan } from '../../modules/users/entities/artisan-profile.entity';
+import { ProfilClient } from '../../modules/users/entities/client-profile.entity';
 import { VerificationDocument } from '../../modules/verification/entities/verification-document.entity';
 import { VerificationDocumentPage } from '../../modules/verification/entities/verification-document-page.entity';
 import { Avis } from '../../modules/avis/entities/avis.entity';
@@ -31,9 +34,9 @@ async function run() {
     entities: [
       Categorie,
       SousCategorie,
-      User,
-      ArtisanProfile,
-      ClientProfile,
+      Utilisateur,
+      ProfilArtisan,
+      ProfilClient,
       VerificationDocument,
       VerificationDocumentPage,
       Avis,
@@ -59,7 +62,7 @@ async function seedAdmin(dataSource: DataSource) {
   }
 
   const pin = process.env.ADMIN_PIN || '12345';
-  const repo = dataSource.getRepository(User);
+  const repo = dataSource.getRepository(Utilisateur);
 
   const existing = await repo.findOne({ where: { phone_number: phone } });
   if (existing) {

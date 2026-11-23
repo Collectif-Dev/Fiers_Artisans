@@ -5,9 +5,9 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { User, UserRole } from '../users/entities/user.entity';
-import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
-import { ClientProfile } from '../users/entities/client-profile.entity';
+import { Utilisateur, UserRole } from '../users/entities/user.entity';
+import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
+import { ProfilClient } from '../users/entities/client-profile.entity';
 import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { OtpService } from './otp/otp.service';
 import {
@@ -26,12 +26,12 @@ export class ServiceAuthentification {
   private readonly logger = new Logger(ServiceAuthentification.name);
 
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
-    @InjectRepository(ArtisanProfile)
-    private readonly artisanProfileRepository: Repository<ArtisanProfile>,
-    @InjectRepository(ClientProfile)
-    private readonly clientProfileRepository: Repository<ClientProfile>,
+    @InjectRepository(Utilisateur)
+    private readonly userRepository: Repository<Utilisateur>,
+    @InjectRepository(ProfilArtisan)
+    private readonly artisanProfileRepository: Repository<ProfilArtisan>,
+    @InjectRepository(ProfilClient)
+    private readonly clientProfileRepository: Repository<ProfilClient>,
     @InjectRepository(SousCategorie)
     private readonly sousCategorieRepository: Repository<SousCategorie>,
     private readonly jwtService: JwtService,
@@ -82,7 +82,7 @@ export class ServiceAuthentification {
 
     await this.userRepository
       .createQueryBuilder()
-      .update(User)
+      .update(Utilisateur)
       .set({
         location: () => 'ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)',
         location_updated_at: () => 'CURRENT_TIMESTAMP',
@@ -368,7 +368,7 @@ export class ServiceAuthentification {
     return this.generateTokens(user);
   }
 
-  private async generateTokens(user: User) {
+  private async generateTokens(user: Utilisateur) {
     const payload = {
       sub: user.id,
       phone_number: user.phone_number,

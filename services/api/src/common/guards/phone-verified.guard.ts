@@ -6,15 +6,15 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from '../../modules/users/entities/user.entity';
+import { Utilisateur } from '../../modules/users/entities/user.entity';
 import { BusinessException } from '../exceptions/business.exception';
 import type { AuthenticatedRequest } from '../types/http.types';
 
 @Injectable()
 export class PhoneVerifiedGuard implements CanActivate {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    @InjectRepository(Utilisateur)
+    private readonly userRepository: Repository<Utilisateur>,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {

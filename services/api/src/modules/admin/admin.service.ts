@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from '../users/entities/user.entity';
-import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
-import { ClientProfile } from '../users/entities/client-profile.entity';
+import { Utilisateur } from '../users/entities/user.entity';
+import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
+import { ProfilClient } from '../users/entities/client-profile.entity';
 import { Avis } from '../avis/entities/avis.entity';
 import { VerificationService } from '../verification/verification.service';
 import { AnalyticsService } from '../analytics/analytics.service';
@@ -14,12 +14,12 @@ import { NotificationsService } from '../notifications/notifications.service';
 @Injectable()
 export class AdminService {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
-    @InjectRepository(ArtisanProfile)
-    private readonly artisanProfileRepository: Repository<ArtisanProfile>,
-    @InjectRepository(ClientProfile)
-    private readonly clientProfileRepository: Repository<ClientProfile>,
+    @InjectRepository(Utilisateur)
+    private readonly userRepository: Repository<Utilisateur>,
+    @InjectRepository(ProfilArtisan)
+    private readonly artisanProfileRepository: Repository<ProfilArtisan>,
+    @InjectRepository(ProfilClient)
+    private readonly clientProfileRepository: Repository<ProfilClient>,
     @InjectRepository(Avis)
     private readonly avisRepository: Repository<Avis>,
     private readonly verificationService: VerificationService,

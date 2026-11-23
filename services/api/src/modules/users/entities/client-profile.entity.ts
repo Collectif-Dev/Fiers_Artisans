@@ -8,17 +8,17 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { User } from './user.entity';
+import { Utilisateur } from './user.entity';
 import { Avis } from '../../avis/entities/avis.entity';
 
 @Entity('client_profiles')
-export class ClientProfile {
+export class ProfilClient {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @OneToOne(() => User, (user) => user.client_profile)
+  @OneToOne(() => Utilisateur, (user) => user.client_profile)
   @JoinColumn({ name: 'user_id' })
-  user: User;
+  user: Utilisateur;
 
   @Column()
   user_id: string;

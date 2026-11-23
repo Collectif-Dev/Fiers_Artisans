@@ -8,8 +8,8 @@ import {
   OneToMany,
   Index,
 } from 'typeorm';
-import { ArtisanProfile } from './artisan-profile.entity';
-import { ClientProfile } from './client-profile.entity';
+import { ProfilArtisan } from './artisan-profile.entity';
+import { ProfilClient } from './client-profile.entity';
 import { VerificationDocument } from '../../verification/entities/verification-document.entity';
 
 export enum UserRole {
@@ -27,7 +27,7 @@ export enum VerificationStatus {
 @Index('IDX_USERS_ROLE_ACTIVE', ['role', 'is_active'])
 @Index('IDX_USERS_VERIFICATION_STATUS', ['verification_status'])
 @Entity('users')
-export class User {
+export class Utilisateur {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -88,11 +88,11 @@ export class User {
   @UpdateDateColumn()
   updated_at: Date;
 
-  @OneToOne(() => ArtisanProfile, (profile) => profile.user, { nullable: true })
-  artisan_profile: ArtisanProfile;
+  @OneToOne(() => ProfilArtisan, (profile) => profile.user, { nullable: true })
+  artisan_profile: ProfilArtisan;
 
-  @OneToOne(() => ClientProfile, (profile) => profile.user, { nullable: true })
-  client_profile: ClientProfile;
+  @OneToOne(() => ProfilClient, (profile) => profile.user, { nullable: true })
+  client_profile: ProfilClient;
 
   @OneToMany(() => VerificationDocument, (doc) => doc.user)
   verification_documents: VerificationDocument[];

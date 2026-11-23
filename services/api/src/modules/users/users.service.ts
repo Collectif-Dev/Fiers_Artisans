@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException, HttpStatus } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User, UserRole } from './entities/user.entity';
-import { ArtisanProfile } from './entities/artisan-profile.entity';
-import { ClientProfile } from './entities/client-profile.entity';
-import { FavoriteArtisan } from './entities/favorite-artisan.entity';
+import { Utilisateur, UserRole } from './entities/user.entity';
+import { ProfilArtisan } from './entities/artisan-profile.entity';
+import { ProfilClient } from './entities/client-profile.entity';
+import { ArtisanFavori } from './entities/favorite-artisan.entity';
 import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { UpdateArtisanProfileDto } from './dto/update-artisan-profile.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
@@ -22,14 +22,14 @@ type UserLocationSnapshot = {
 @Injectable()
 export class ServiceUtilisateurs {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
-    @InjectRepository(ArtisanProfile)
-    private readonly artisanProfileRepository: Repository<ArtisanProfile>,
-    @InjectRepository(ClientProfile)
-    private readonly clientProfileRepository: Repository<ClientProfile>,
-    @InjectRepository(FavoriteArtisan)
-    private readonly favoriteArtisanRepository: Repository<FavoriteArtisan>,
+    @InjectRepository(Utilisateur)
+    private readonly userRepository: Repository<Utilisateur>,
+    @InjectRepository(ProfilArtisan)
+    private readonly artisanProfileRepository: Repository<ProfilArtisan>,
+    @InjectRepository(ProfilClient)
+    private readonly clientProfileRepository: Repository<ProfilClient>,
+    @InjectRepository(ArtisanFavori)
+    private readonly favoriteArtisanRepository: Repository<ArtisanFavori>,
     @InjectRepository(SousCategorie)
     private readonly sousCategorieRepository: Repository<SousCategorie>,
     private readonly analyticsService: AnalyticsService,
@@ -134,7 +134,7 @@ export class ServiceUtilisateurs {
     });
   }
 
-  async findById(id: string): Promise<User> {
+  async findById(id: string): Promise<Utilisateur> {
     const user = await this.userRepository.findOne({
       where: { id },
       relations: ['artisan_profile', 'client_profile'],
@@ -145,14 +145,14 @@ export class ServiceUtilisateurs {
     return user;
   }
 
-  async findByPhone(phone_number: string): Promise<User | null> {
+  async findByPhone(phone_number: string): Promise<Utilisateur | null> {
     return this.userRepository.findOne({
       where: { phone_number },
       relations: ['artisan_profile', 'client_profile'],
     });
   }
 
-  async getArtisanProfile(userId: string): Promise<ArtisanProfile> {
+  async getArtisanProfile(userId: string): Promise<ProfilArtisan> {
     const profile = await this.artisanProfileRepository.findOne({
       where: { user_id: userId },
       relations: ['category', 'subcategory', 'user'],
@@ -202,7 +202,7 @@ export class ServiceUtilisateurs {
   async updateArtisanProfile(
     userId: string,
     dto: UpdateArtisanProfileDto,
-  ): Promise<ArtisanProfile> {
+  ): Promise<ProfilArtisan> {
     const profile = await this.artisanProfileRepository.findOne({
       where: { user_id: userId },
       relations: ['subcategory'],
@@ -287,7 +287,7 @@ export class ServiceUtilisateurs {
     };
   }
 
-  async getClientProfile(userId: string): Promise<ClientProfile> {
+  async getClientProfile(userId: string): Promise<ProfilClient> {
     const profile = await this.clientProfileRepository.findOne({
       where: { user_id: userId },
       relations: ['user'],
@@ -301,7 +301,7 @@ export class ServiceUtilisateurs {
   async updateClientProfile(
     userId: string,
     dto: UpdateClientProfileDto,
-  ): Promise<ClientProfile> {
+  ): Promise<ProfilClient> {
     const profile = await this.clientProfileRepository.findOne({
       where: { user_id: userId },
     });
@@ -427,7 +427,7 @@ export class ServiceUtilisateurs {
 
   private async findArtisanProfileByIdentifier(
     artisanIdentifier: string,
-  ): Promise<ArtisanProfile> {
+  ): Promise<ProfilArtisan> {
     let profile = await this.artisanProfileRepository.findOne({
       where: { user: { id: artisanIdentifier } },
       relations: ['user', 'category', 'subcategory'],
@@ -460,7 +460,7 @@ export class ServiceUtilisateurs {
     await this.userRepository.manager.transaction(async (manager) => {
       await manager
         .createQueryBuilder()
-        .update(User)
+        .update(Utilisateur)
         .set({
           location: () => 'ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)',
           location_updated_at: () => 'CURRENT_TIMESTAMP',
@@ -469,7 +469,7 @@ export class ServiceUtilisateurs {
         .setParameters({ lat, lng })
         .execute();
 
-      const user = await manager.getRepository(User).findOne({
+      const user = await manager.getRepository(Utilisateur).findOne({
         where: { id: userId },
         select: ['id', 'role'],
       });
@@ -478,7 +478,7 @@ export class ServiceUtilisateurs {
         user?.role === UserRole.ARTISAN &&
         (normalizedCity || normalizedCommune)
       ) {
-        await manager.getRepository(ArtisanProfile).update(
+        await manager.getRepository(ProfilArtisan).update(
           { user_id: userId },
           {
             ...(normalizedCity ? { city: normalizedCity } : {}),
@@ -491,7 +491,7 @@ export class ServiceUtilisateurs {
         user?.role === UserRole.CLIENT &&
         (normalizedCity || normalizedCommune)
       ) {
-        await manager.getRepository(ClientProfile).update(
+        await manager.getRepository(ProfilClient).update(
           { user_id: userId },
           {
             ...(normalizedCity ? { city: normalizedCity } : {}),
@@ -567,13 +567,13 @@ export class ServiceUtilisateurs {
     const normalizedToken = (fcmToken || '').trim();
 
     await this.userRepository.manager.transaction(async (manager) => {
-      const userRepository = manager.getRepository(User);
+      const userRepository = manager.getRepository(Utilisateur);
 
       // A device token must never remain attached to another account.
       if (normalizedToken) {
         await userRepository
           .createQueryBuilder()
-          .update(User)
+          .update(Utilisateur)
           .set({ fcm_token: '' })
           .where('fcm_token = :token', { token: normalizedToken })
           .andWhere('id != :userId', { userId })

@@ -8,7 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import { Repository } from 'typeorm';
 import { ElementPortfolio } from './entities/element-portfolio.entity';
-import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
+import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 
 type ObjetImagePortfolio = { bucket: string; objectKey: string };
 type DonneesPortfolio = Record<string, unknown>;
@@ -18,8 +18,8 @@ export class ServicePortfolio {
   constructor(
     @InjectRepository(ElementPortfolio)
     private readonly depotPortfolio: Repository<ElementPortfolio>,
-    @InjectRepository(ArtisanProfile)
-    private readonly artisanProfileRepository: Repository<ArtisanProfile>,
+    @InjectRepository(ProfilArtisan)
+    private readonly artisanProfileRepository: Repository<ProfilArtisan>,
     private readonly configService: ConfigService,
   ) {}
 

@@ -10,9 +10,9 @@ import { OtpService } from './otp/otp.service';
 import { WhatsappOtpProvider } from './otp/whatsapp-otp.provider';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
-import { User } from '../users/entities/user.entity';
-import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
-import { ClientProfile } from '../users/entities/client-profile.entity';
+import { Utilisateur } from '../users/entities/user.entity';
+import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
+import { ProfilClient } from '../users/entities/client-profile.entity';
 import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { AnalyticsModule } from '../analytics/analytics.module';
 import { PinLoginGuardService } from './pin-login-guard.service';
@@ -42,9 +42,9 @@ import { PinLoginGuardService } from './pin-login-guard.service';
       },
     }),
     TypeOrmModule.forFeature([
-      User,
-      ArtisanProfile,
-      ClientProfile,
+      Utilisateur,
+      ProfilArtisan,
+      ProfilClient,
       SousCategorie,
     ]),
     AnalyticsModule,
