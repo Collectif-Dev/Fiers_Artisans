@@ -11,7 +11,7 @@ import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
 import { ServiceStatistiques } from '../analytics/analytics.service';
 import { PasserelleVisibiliteCarte } from './map-visibility.gateway';
 import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
-import { BusinessException } from '../../common/exceptions/business.exception';
+import { ExceptionMetier } from '../../common/exceptions/business.exception';
 
 type UserLocationSnapshot = {
   latitude: number | null;
@@ -93,7 +93,7 @@ export class ServiceUtilisateurs {
       return;
     }
 
-    throw new BusinessException(
+    throw new ExceptionMetier(
       'PROFILE_LOCATION_REQUIRED_FOR_AVAILABILITY',
       'Impossible de rendre votre profil visible sans position GPS valide. Mettez d abord votre localisation a jour.',
       HttpStatus.BAD_REQUEST,

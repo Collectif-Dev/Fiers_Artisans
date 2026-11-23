@@ -1,2 +1,2 @@
-export { RolesGuard } from './roles.guard';
-export { PhoneVerifiedGuard } from './phone-verified.guard';
+export { GardeRoles } from './roles.guard';
+export { GardeTelephoneVerifie } from './phone-verified.guard';

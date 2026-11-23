@@ -1,5 +1,5 @@
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
-import { BusinessException } from '../../common/exceptions/business.exception';
+import { ExceptionMetier } from '../../common/exceptions/business.exception';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -62,7 +62,7 @@ export class ServiceAuthentification {
       return;
     }
 
-    throw new BusinessException(
+    throw new ExceptionMetier(
       'AUTH_LOCATION_REQUIRED',
       role === 'artisan'
         ? 'Votre position GPS est requise pour inscrire un artisan. Utilisez le bouton "Utiliser ma position".'
@@ -100,7 +100,7 @@ export class ServiceAuthentification {
       where: { phone_number: dto.phone_number },
     });
     if (existing) {
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_PHONE_ALREADY_USED',
         'Ce numéro de téléphone est déjà utilisé.',
         HttpStatus.CONFLICT,
@@ -133,7 +133,7 @@ export class ServiceAuthentification {
     });
 
     if (!sousCategorie) {
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_INVALID_SUBCATEGORY',
         'Metier invalide.',
         HttpStatus.BAD_REQUEST,
@@ -141,7 +141,7 @@ export class ServiceAuthentification {
     }
 
     if (sousCategorie.category_id !== resolvedCategoryId) {
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_CATEGORY_SUBCATEGORY_MISMATCH',
         'La categorie ne correspond pas au metier selectionne.',
         HttpStatus.BAD_REQUEST,
@@ -186,7 +186,7 @@ export class ServiceAuthentification {
       where: { phone_number: dto.phone_number },
     });
     if (existing) {
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_PHONE_ALREADY_USED',
         'Ce numéro de téléphone est déjà utilisé.',
         HttpStatus.CONFLICT,
@@ -252,7 +252,7 @@ export class ServiceAuthentification {
       const ttl = await this.pinLoginGuardService.blockTtlSeconds(
         dto.phone_number,
       );
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_PIN_BLOCKED',
         `Trop de tentatives. Réessayez dans ${ttl || 1} secondes.`,
         HttpStatus.TOO_MANY_REQUESTS,
@@ -264,7 +264,7 @@ export class ServiceAuthentification {
     });
     if (!user) {
       await this.pinLoginGuardService.registerFailure(dto.phone_number);
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_INVALID_CREDENTIALS',
         'Numero de telephone ou code PIN incorrect.',
         HttpStatus.UNAUTHORIZED,
@@ -272,7 +272,7 @@ export class ServiceAuthentification {
     }
 
     if (!user.pin_hash) {
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_PIN_SETUP_REQUIRED',
         'Votre compte doit definir un code PIN avant la connexion.',
         HttpStatus.FORBIDDEN,
@@ -282,7 +282,7 @@ export class ServiceAuthentification {
     const isPinValid = await bcrypt.compare(dto.pin_code, user.pin_hash);
     if (!isPinValid) {
       await this.pinLoginGuardService.registerFailure(dto.phone_number);
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_INVALID_CREDENTIALS',
         'Numero de telephone ou code PIN incorrect.',
         HttpStatus.UNAUTHORIZED,
@@ -292,7 +292,7 @@ export class ServiceAuthentification {
     await this.pinLoginGuardService.clearFailures(dto.phone_number);
 
     if (!user.is_active) {
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_ACCOUNT_DISABLED',
         'Compte désactivé.',
         HttpStatus.UNAUTHORIZED,
@@ -309,7 +309,7 @@ export class ServiceAuthentification {
           `OTP send failed during login for ${user.phone_number}: ${message}`,
         );
       }
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_OTP_REQUIRED',
         'Vérification du téléphone requise.',
         HttpStatus.FORBIDDEN,
@@ -330,7 +330,7 @@ export class ServiceAuthentification {
     });
 
     if (!user) {
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_INVALID_CREDENTIALS',
         'Numero de telephone ou code PIN incorrect.',
         HttpStatus.UNAUTHORIZED,
@@ -359,7 +359,7 @@ export class ServiceAuthentification {
   async refreshToken(userId: string) {
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user || !user.is_active) {
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_INVALID_TOKEN',
         'Token invalide.',
         HttpStatus.UNAUTHORIZED,

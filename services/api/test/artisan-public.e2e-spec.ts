@@ -19,8 +19,8 @@ import { SousCategorie } from '../src/modules/categories/entities/sous-categorie
 import { ServiceStatistiques } from '../src/modules/analytics/analytics.service';
 import { PasserelleVisibiliteCarte } from '../src/modules/users/map-visibility.gateway';
 import { ServiceTempsReelAdministration } from '../src/common/realtime/admin-realtime.service';
-import { TransformInterceptor } from '../src/common/interceptors/transform.interceptor';
-import { GlobalExceptionFilter } from '../src/common/filters/global-exception.filter';
+import { IntercepteurTransformation } from '../src/common/interceptors/transform.interceptor';
+import { FiltreExceptionGlobal } from '../src/common/filters/global-exception.filter';
 
 const ID_PROFIL = '11111111-1111-4111-8111-111111111111';
 const ID_UTILISATEUR = '22222222-2222-4222-8222-222222222222';
@@ -146,8 +146,8 @@ describe('Lot 1 — GET /api/v1/artisan/:id', () => {
     app.useGlobalPipes(
       new ValidationPipe({ whitelist: true, transform: true }),
     );
-    app.useGlobalInterceptors(new TransformInterceptor());
-    app.useGlobalFilters(new GlobalExceptionFilter());
+    app.useGlobalInterceptors(new IntercepteurTransformation());
+    app.useGlobalFilters(new FiltreExceptionGlobal());
     await app.init();
   });
 

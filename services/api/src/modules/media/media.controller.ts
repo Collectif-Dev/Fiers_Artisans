@@ -19,7 +19,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
 import { ServiceMedias } from './media.service';
 import { CurrentUser } from '../../common/decorators';
-import { PhoneVerifiedGuard } from '../../common/guards';
+import { GardeTelephoneVerifie } from '../../common/guards';
 
 @Controller('media')
 export class ControleurMedias {
@@ -107,7 +107,7 @@ export class ControleurMedias {
   }
 
   @Post('upload')
-  @UseGuards(AuthGuard('jwt'), PhoneVerifiedGuard)
+  @UseGuards(AuthGuard('jwt'), GardeTelephoneVerifie)
   @UseInterceptors(FileInterceptor('file'))
   async upload(
     @CurrentUser('id') userId: string,
@@ -126,7 +126,7 @@ export class ControleurMedias {
   }
 
   @Post('upload/profile')
-  @UseGuards(AuthGuard('jwt'), PhoneVerifiedGuard)
+  @UseGuards(AuthGuard('jwt'), GardeTelephoneVerifie)
   @UseInterceptors(FileInterceptor('file'))
   async uploadProfile(
     @CurrentUser('id') userId: string,

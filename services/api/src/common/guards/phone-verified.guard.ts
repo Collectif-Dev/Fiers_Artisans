@@ -7,11 +7,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Utilisateur } from '../../modules/users/entities/user.entity';
-import { BusinessException } from '../exceptions/business.exception';
+import { ExceptionMetier } from '../exceptions/business.exception';
 import type { AuthenticatedRequest } from '../types/http.types';
 
 @Injectable()
-export class PhoneVerifiedGuard implements CanActivate {
+export class GardeTelephoneVerifie implements CanActivate {
   constructor(
     @InjectRepository(Utilisateur)
     private readonly userRepository: Repository<Utilisateur>,
@@ -21,7 +21,7 @@ export class PhoneVerifiedGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const userId = request.user?.id;
     if (!userId) {
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_OTP_REQUIRED',
         'Vérification du téléphone requise.',
         HttpStatus.FORBIDDEN,
@@ -34,7 +34,7 @@ export class PhoneVerifiedGuard implements CanActivate {
     });
 
     if (!user || !user.is_phone_verified) {
-      throw new BusinessException(
+      throw new ExceptionMetier(
         'AUTH_OTP_REQUIRED',
         'Vérification du téléphone requise.',
         HttpStatus.FORBIDDEN,

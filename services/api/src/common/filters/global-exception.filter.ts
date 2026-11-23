@@ -7,7 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { BusinessException } from '../exceptions/business.exception';
+import { ExceptionMetier } from '../exceptions/business.exception';
 
 type ExceptionResponse = {
   message?: string | string[];
@@ -34,8 +34,8 @@ function asMessage(value: unknown, fallback: string): string | string[] {
 }
 
 @Catch()
-export class GlobalExceptionFilter implements ExceptionFilter {
-  private readonly logger = new Logger(GlobalExceptionFilter.name);
+export class FiltreExceptionGlobal implements ExceptionFilter {
+  private readonly logger = new Logger(FiltreExceptionGlobal.name);
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
@@ -48,7 +48,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     let code: string | undefined;
     let details: unknown;
 
-    if (exception instanceof BusinessException) {
+    if (exception instanceof ExceptionMetier) {
       status = exception.getStatus();
       const exceptionResponse = asExceptionResponse(exception.getResponse());
       message = asMessage(exceptionResponse.message, exception.message);

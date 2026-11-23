@@ -9,7 +9,7 @@ import { Observable, tap } from 'rxjs';
 import type { Request, Response } from 'express';
 
 @Injectable()
-export class LoggingInterceptor implements NestInterceptor {
+export class IntercepteurJournalisation implements NestInterceptor {
   private readonly logger = new Logger('HTTP');
 
   intercept(

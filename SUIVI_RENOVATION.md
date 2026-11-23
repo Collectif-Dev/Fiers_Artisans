@@ -122,6 +122,12 @@ car il appartient à un parcours encore présent dans l'application.
   `ControleurSante` et `ModuleSante` remplacent `HealthController` et
   `HealthModule`. `/health`, le healthcheck Docker et la réponse de supervision
   restent inchangés.
+- Dix-huitième lot de francisation interne réalisé sur les composants communs :
+  `GardeRoles`, `GardeTelephoneVerifie`, `ExceptionMetier`,
+  `FiltreExceptionGlobal`, `IntercepteurTransformation`,
+  `IntercepteurJournalisation` et `ModuleNotificationsPush` remplacent les
+  symboles anglais. Le format d'erreur, les statuts HTTP, les réponses API et
+  l'intégration FCM restent inchangés.
 - Le modèle mobile d'artisan conserve explicitement le statut de vérification
   `PENDING`, sans modifier le calcul existant des indicateurs vérifié/certifié.
 
@@ -175,6 +181,7 @@ lue, déplacée ou supprimée.
 | Francisation reliquat avis | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; POST `/reviews` protégé en 401, routes et événements conservés, aucun ancien symbole interne |
 | Francisation reliquat recherche | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/search/artisans` HTTP 200, filtres et réponse conservés, aucun ancien symbole interne |
 | Francisation santé | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/health` HTTP 200, réponse de supervision conservée, aucun ancien symbole interne |
+| Francisation composants communs | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; erreur métier auth 401 au format conservé, healthcheck 200, aucun ancien symbole interne |
 | Modèle mobile de vérification | Tests, analyse et build Web après prise en charge de `PENDING` | Passés |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |
@@ -214,6 +221,7 @@ performances du poste.
 | Symboles service/module/contrôleurs avis anglais dans le backend | 4 | 0 ; contrat `/reviews` conservé |
 | Symboles service/module/contrôleur recherche anglais dans le backend | 3 | 0 ; contrat `/search/artisans` conservé |
 | Symboles module/contrôleur santé anglais dans le backend | 2 | 0 ; contrat `/health` conservé |
+| Symboles gardes/filtres/intercepteurs/push anglais dans le backend | 7 | 0 ; formats d'erreur et réponses conservés |
 
 Les mesures de lignes, branches et fichiers seront recalculées avec le diff
 final avant le commit afin de ne pas mélanger les rapports historiques et le
@@ -225,8 +233,8 @@ lot courant.
    brutalement les contrats ou les symboles imposés par NestJS, Next.js et
    Flutter ; les domaines recherche, avis, catégories, utilisateurs,
    vérification, notifications, médias, statistiques, administration,
-   sous-composants d'authentification, catégories, avis, recherche et santé
-   sont maintenant traités.
+   sous-composants d'authentification, catégories, avis, recherche, santé et
+   composants communs sont maintenant traités.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging
    jetable et comparer les identifiants avant toute contraction de schéma. Sans
    sauvegarde réelle, conserver le script de migration et ne pas supprimer de

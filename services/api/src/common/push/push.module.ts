@@ -5,4 +5,4 @@ import { FournisseurFcm } from '../../modules/notifications/providers/fcm.provid
   providers: [FournisseurFcm],
   exports: [FournisseurFcm],
 })
-export class PushModule {}
+export class ModuleNotificationsPush {}

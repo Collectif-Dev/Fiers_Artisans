@@ -15,12 +15,12 @@ import { ServiceAdministration } from './admin.service';
 import { ServiceVerification } from '../verification/verification.service';
 import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
 import { CurrentUser, Roles } from '../../common/decorators';
-import { RolesGuard } from '../../common/guards';
+import { GardeRoles } from '../../common/guards';
 import { ExaminerDocumentDto } from '../verification/dto/review-document.dto';
 import type { Observable } from 'rxjs';
 
 @Controller('admin')
-@UseGuards(AuthGuard('jwt'), RolesGuard)
+@UseGuards(AuthGuard('jwt'), GardeRoles)
 @Roles('ADMIN')
 export class ControleurAdministration {
   constructor(

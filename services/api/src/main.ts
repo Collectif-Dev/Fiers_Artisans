@@ -8,10 +8,10 @@ import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { GlobalExceptionFilter } from './common/filters';
+import { FiltreExceptionGlobal } from './common/filters';
 import {
-  LoggingInterceptor,
-  TransformInterceptor,
+  IntercepteurJournalisation,
+  IntercepteurTransformation,
 } from './common/interceptors';
 
 const PRIVATE_LAN_HOST_PATTERN =
@@ -170,10 +170,10 @@ async function bootstrap() {
   );
 
   // ── Filtres et Intercepteurs globaux ──────────────────────────
-  app.useGlobalFilters(new GlobalExceptionFilter());
+  app.useGlobalFilters(new FiltreExceptionGlobal());
   app.useGlobalInterceptors(
-    new LoggingInterceptor(),
-    new TransformInterceptor(),
+    new IntercepteurJournalisation(),
+    new IntercepteurTransformation(),
   );
 
   // ── Swagger (API Documentation) ───────────────────────────────

@@ -13,12 +13,12 @@ import { ServiceUtilisateurs } from './users.service';
 import { UpdateArtisanProfileDto } from './dto/update-artisan-profile.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
 import { CurrentUser } from '../../common/decorators';
-import { RolesGuard, PhoneVerifiedGuard } from '../../common/guards';
+import { GardeRoles, GardeTelephoneVerifie } from '../../common/guards';
 import { Roles } from '../../common/decorators';
 import { UpdateLocationDto } from './dto';
 
 @Controller()
-@UseGuards(AuthGuard('jwt'), PhoneVerifiedGuard)
+@UseGuards(AuthGuard('jwt'), GardeTelephoneVerifie)
 export class ControleurUtilisateurs {
   constructor(private readonly serviceUtilisateurs: ServiceUtilisateurs) {}
 
@@ -47,14 +47,14 @@ export class ControleurUtilisateurs {
 
   // ── Artisan Profile ─────────────────────────────────────────────
   @Get('artisan/profile')
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('ARTISAN')
   getMyArtisanProfile(@CurrentUser('id') userId: string) {
     return this.serviceUtilisateurs.getArtisanProfile(userId);
   }
 
   @Put('artisan/profile')
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('ARTISAN')
   updateMyArtisanProfile(
     @CurrentUser('id') userId: string,
@@ -64,7 +64,7 @@ export class ControleurUtilisateurs {
   }
 
   @Get('artisan/stats')
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('ARTISAN')
   getMyArtisanStats(@CurrentUser('id') userId: string) {
     return this.serviceUtilisateurs.getArtisanStats(userId);
@@ -72,14 +72,14 @@ export class ControleurUtilisateurs {
 
   // ── Client Profile ──────────────────────────────────────────────
   @Get('client/profile')
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('CLIENT')
   getMyClientProfile(@CurrentUser('id') userId: string) {
     return this.serviceUtilisateurs.getClientProfile(userId);
   }
 
   @Put('client/profile')
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('CLIENT')
   updateMyClientProfile(
     @CurrentUser('id') userId: string,
@@ -89,14 +89,14 @@ export class ControleurUtilisateurs {
   }
 
   @Get('client/favorites')
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('CLIENT')
   getFavoriteArtisans(@CurrentUser('id') userId: string) {
     return this.serviceUtilisateurs.listFavoriteArtisans(userId);
   }
 
   @Get('client/favorites/:artisanUserId/status')
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('CLIENT')
   getFavoriteStatus(
     @CurrentUser('id') userId: string,
@@ -106,7 +106,7 @@ export class ControleurUtilisateurs {
   }
 
   @Put('client/favorites/:artisanUserId')
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('CLIENT')
   addFavoriteArtisan(
     @CurrentUser('id') userId: string,
@@ -120,7 +120,7 @@ export class ControleurUtilisateurs {
   }
 
   @Delete('client/favorites/:artisanUserId')
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('CLIENT')
   removeFavoriteArtisan(
     @CurrentUser('id') userId: string,

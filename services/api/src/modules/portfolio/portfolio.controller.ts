@@ -13,10 +13,10 @@ import { AuthGuard } from '@nestjs/passport';
 import type { Request } from 'express';
 import { ServicePortfolio } from './portfolio.service';
 import { CurrentUser, Roles } from '../../common/decorators';
-import { RolesGuard, PhoneVerifiedGuard } from '../../common/guards';
+import { GardeRoles, GardeTelephoneVerifie } from '../../common/guards';
 
 @Controller('portfolio')
-@UseGuards(AuthGuard('jwt'), PhoneVerifiedGuard, RolesGuard)
+@UseGuards(AuthGuard('jwt'), GardeTelephoneVerifie, GardeRoles)
 @Roles('ARTISAN')
 export class ControleurPortfolio {
   constructor(private readonly servicePortfolio: ServicePortfolio) {}

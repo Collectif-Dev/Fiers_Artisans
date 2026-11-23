@@ -4,10 +4,10 @@ import { HttpException, HttpStatus } from '@nestjs/common';
  * Exception métier avec un code stable consommable par les clients.
  *
  * Exemples :
- *   throw new BusinessException('AUTH_INVALID_CREDENTIALS', 'Identifiants invalides.', HttpStatus.UNAUTHORIZED);
- *   throw new BusinessException('AUTH_OTP_REQUIRED', 'OTP_REQUIRED', HttpStatus.FORBIDDEN);
+ *   throw new ExceptionMetier('AUTH_INVALID_CREDENTIALS', 'Identifiants invalides.', HttpStatus.UNAUTHORIZED);
+ *   throw new ExceptionMetier('AUTH_OTP_REQUIRED', 'OTP_REQUIRED', HttpStatus.FORBIDDEN);
  */
-export class BusinessException extends HttpException {
+export class ExceptionMetier extends HttpException {
   readonly code: string;
 
   constructor(

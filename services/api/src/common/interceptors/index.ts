@@ -1,2 +1,2 @@
-export { LoggingInterceptor } from './logging.interceptor';
-export { TransformInterceptor } from './transform.interceptor';
+export { IntercepteurJournalisation } from './logging.interceptor';
+export { IntercepteurTransformation } from './transform.interceptor';

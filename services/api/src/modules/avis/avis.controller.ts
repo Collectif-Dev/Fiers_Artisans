@@ -13,22 +13,22 @@ import { ServiceAvis } from './avis.service';
 import { CreerAvisDto } from './dto/creer-avis.dto';
 import { RepondreAvisDto } from './dto/repondre-avis.dto';
 import { CurrentUser, Roles } from '../../common/decorators';
-import { RolesGuard, PhoneVerifiedGuard } from '../../common/guards';
+import { GardeRoles, GardeTelephoneVerifie } from '../../common/guards';
 
 @Controller('reviews')
-@UseGuards(AuthGuard('jwt'), PhoneVerifiedGuard)
+@UseGuards(AuthGuard('jwt'), GardeTelephoneVerifie)
 export class ControleurAvis {
   constructor(private readonly avisService: ServiceAvis) {}
 
   @Post()
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('CLIENT')
   create(@CurrentUser('id') userId: string, @Body() dto: CreerAvisDto) {
     return this.avisService.create(userId, dto);
   }
 
   @Put(':reviewId/reply')
-  @UseGuards(RolesGuard)
+  @UseGuards(GardeRoles)
   @Roles('ARTISAN')
   repondreAUnAvis(
     @CurrentUser('id') userId: string,

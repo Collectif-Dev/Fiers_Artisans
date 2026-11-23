@@ -4,10 +4,13 @@ import { ServiceNotifications } from './notifications.service';
 import { ControleurNotifications } from './notifications.controller';
 import { Notification } from './entities/notification.entity';
 import { Utilisateur } from '../users/entities/user.entity';
-import { PushModule } from '../../common/push/push.module';
+import { ModuleNotificationsPush } from '../../common/push/push.module';
 
 @Module({
-  imports: [PushModule, TypeOrmModule.forFeature([Notification, Utilisateur])],
+  imports: [
+    ModuleNotificationsPush,
+    TypeOrmModule.forFeature([Notification, Utilisateur]),
+  ],
   controllers: [ControleurNotifications],
   providers: [ServiceNotifications],
   exports: [ServiceNotifications],

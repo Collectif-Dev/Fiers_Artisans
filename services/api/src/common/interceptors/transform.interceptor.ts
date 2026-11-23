@@ -14,7 +14,7 @@ export interface ApiResponse<T> {
 }
 
 @Injectable()
-export class TransformInterceptor<T> implements NestInterceptor<
+export class IntercepteurTransformation<T> implements NestInterceptor<
   T,
   ApiResponse<T>
 > {

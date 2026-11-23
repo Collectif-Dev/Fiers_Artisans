@@ -1,1 +1,1 @@
-export { BusinessException } from './business.exception';
+export { ExceptionMetier } from './business.exception';
