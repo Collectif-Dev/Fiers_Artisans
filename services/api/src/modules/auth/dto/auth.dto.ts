@@ -22,7 +22,7 @@ const OTP_REGEX = /^\d{6}$/;
 const LocalPhoneNumber = () =>
   Transform(({ value }) => normalizeLocalPhoneNumber(value));
 
-export class RegisterArtisanDto {
+export class InscrireArtisanDto {
   @LocalPhoneNumber()
   @IsString()
   @Matches(LOCAL_PHONE_NUMBER_REGEX, {
@@ -97,7 +97,7 @@ export class RegisterArtisanDto {
   email?: string;
 }
 
-export class RegisterClientDto {
+export class InscrireClientDto {
   @LocalPhoneNumber()
   @IsString()
   @Matches(LOCAL_PHONE_NUMBER_REGEX, {
@@ -144,7 +144,7 @@ export class RegisterClientDto {
   longitude?: number;
 }
 
-export class SendOtpDto {
+export class EnvoyerCodeDto {
   @LocalPhoneNumber()
   @IsString()
   @Matches(LOCAL_PHONE_NUMBER_REGEX, {
@@ -153,7 +153,7 @@ export class SendOtpDto {
   phone_number: string;
 }
 
-export class VerifyOtpDto {
+export class VerifierCodeDto {
   @LocalPhoneNumber()
   @IsString()
   @Matches(LOCAL_PHONE_NUMBER_REGEX, {
@@ -168,7 +168,7 @@ export class VerifyOtpDto {
   code: string;
 }
 
-export class LoginDto {
+export class ConnexionDto {
   @LocalPhoneNumber()
   @IsString()
   @Matches(LOCAL_PHONE_NUMBER_REGEX, {
@@ -183,7 +183,7 @@ export class LoginDto {
   pin_code: string;
 }
 
-export class SetupPinDto {
+export class ConfigurerCodePinDto {
   @LocalPhoneNumber()
   @IsString()
   @Matches(LOCAL_PHONE_NUMBER_REGEX, {
@@ -204,7 +204,7 @@ export class SetupPinDto {
   pin_code: string;
 }
 
-export class RefreshTokenDto {
+export class RafraichirJetonDto {
   @IsString()
   refresh_token: string;
 }

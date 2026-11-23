@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 
 @Injectable()
-export class PinLoginGuardService {
+export class ServiceConnexionCodePin {
   private readonly redis: Redis;
   private readonly maxAttempts: number;
   private readonly blockDurationSeconds: number;

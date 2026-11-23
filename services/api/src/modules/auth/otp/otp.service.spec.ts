@@ -1,7 +1,7 @@
 import { BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { OtpService } from './otp.service';
-import { WhatsappOtpProvider } from './whatsapp-otp.provider';
+import { ServiceOtp } from './otp.service';
+import { FournisseurOtpWhatsapp } from './whatsapp-otp.provider';
 
 type RedisMockInstance = {
   store: Map<string, { value: string; expiresAt?: number }>;
@@ -116,7 +116,7 @@ jest.mock('ioredis', () => {
   };
 });
 
-describe('OtpService', () => {
+describe('ServiceOtp', () => {
   const configService = {
     get: jest.fn((key: string) => {
       const values: Record<string, unknown> = {
@@ -139,9 +139,9 @@ describe('OtpService', () => {
   });
 
   it('stores OTPs under the canonical 10-digit local phone number', async () => {
-    const service = new OtpService(
+    const service = new ServiceOtp(
       configService as unknown as ConfigService,
-      whatsappOtpProvider as unknown as WhatsappOtpProvider,
+      whatsappOtpProvider as unknown as FournisseurOtpWhatsapp,
     );
 
     await service.sendOtp('07 00 00 00 00');
@@ -156,9 +156,9 @@ describe('OtpService', () => {
   });
 
   it('rejects phone numbers that are not exactly 10 local digits', async () => {
-    const service = new OtpService(
+    const service = new ServiceOtp(
       configService as unknown as ConfigService,
-      whatsappOtpProvider as unknown as WhatsappOtpProvider,
+      whatsappOtpProvider as unknown as FournisseurOtpWhatsapp,
     );
 
     await expect(service.sendOtp('+2250700000000')).rejects.toBeInstanceOf(
@@ -170,9 +170,9 @@ describe('OtpService', () => {
   });
 
   it('blocks immediately on the last allowed wrong OTP attempt', async () => {
-    const service = new OtpService(
+    const service = new ServiceOtp(
       configService as unknown as ConfigService,
-      whatsappOtpProvider as unknown as WhatsappOtpProvider,
+      whatsappOtpProvider as unknown as FournisseurOtpWhatsapp,
     );
     await service.sendOtp('0700000000');
 
@@ -201,9 +201,9 @@ describe('OtpService', () => {
   });
 
   it('clears attempt counters after a valid OTP', async () => {
-    const service = new OtpService(
+    const service = new ServiceOtp(
       configService as unknown as ConfigService,
-      whatsappOtpProvider as unknown as WhatsappOtpProvider,
+      whatsappOtpProvider as unknown as FournisseurOtpWhatsapp,
     );
     await service.sendOtp('0700000000');
 

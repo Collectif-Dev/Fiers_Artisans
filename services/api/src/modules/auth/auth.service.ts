@@ -9,15 +9,15 @@ import { Utilisateur, UserRole } from '../users/entities/user.entity';
 import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { ProfilClient } from '../users/entities/client-profile.entity';
 import { SousCategorie } from '../categories/entities/sous-categorie.entity';
-import { OtpService } from './otp/otp.service';
+import { ServiceOtp } from './otp/otp.service';
 import {
-  RegisterArtisanDto,
-  RegisterClientDto,
-  LoginDto,
-  SetupPinDto,
+  InscrireArtisanDto,
+  InscrireClientDto,
+  ConnexionDto,
+  ConfigurerCodePinDto,
 } from './dto/auth.dto';
 import { ServiceStatistiques } from '../analytics/analytics.service';
-import { PinLoginGuardService } from './pin-login-guard.service';
+import { ServiceConnexionCodePin } from './pin-login-guard.service';
 import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
 import type { SignOptions } from 'jsonwebtoken';
 
@@ -36,9 +36,9 @@ export class ServiceAuthentification {
     private readonly sousCategorieRepository: Repository<SousCategorie>,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-    private readonly otpService: OtpService,
+    private readonly otpService: ServiceOtp,
     private readonly analyticsService: ServiceStatistiques,
-    private readonly pinLoginGuardService: PinLoginGuardService,
+    private readonly pinLoginGuardService: ServiceConnexionCodePin,
     private readonly adminRealtimeService: ServiceTempsReelAdministration,
   ) {}
 
@@ -92,7 +92,7 @@ export class ServiceAuthentification {
       .execute();
   }
 
-  async registerArtisan(dto: RegisterArtisanDto) {
+  async registerArtisan(dto: InscrireArtisanDto) {
     this.ensureCoordinatesPresent(dto.latitude, dto.longitude, 'artisan');
 
     // Vérifier l'unicité du numéro
@@ -179,7 +179,7 @@ export class ServiceAuthentification {
     return this.generateTokens(savedUser);
   }
 
-  async registerClient(dto: RegisterClientDto) {
+  async registerClient(dto: InscrireClientDto) {
     this.ensureCoordinatesPresent(dto.latitude, dto.longitude, 'client');
 
     const existing = await this.userRepository.findOne({
@@ -247,7 +247,7 @@ export class ServiceAuthentification {
     return { verified: true };
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: ConnexionDto) {
     if (await this.pinLoginGuardService.isBlocked(dto.phone_number)) {
       const ttl = await this.pinLoginGuardService.blockTtlSeconds(
         dto.phone_number,
@@ -324,7 +324,7 @@ export class ServiceAuthentification {
     return this.generateTokens(user);
   }
 
-  async setupPin(dto: SetupPinDto) {
+  async setupPin(dto: ConfigurerCodePinDto) {
     const user = await this.userRepository.findOne({
       where: { phone_number: dto.phone_number },
     });

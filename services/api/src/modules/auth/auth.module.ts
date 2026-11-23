@@ -6,8 +6,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import type { SignOptions } from 'jsonwebtoken';
 import { ServiceAuthentification } from './auth.service';
 import { ControleurAuthentification } from './auth.controller';
-import { OtpService } from './otp/otp.service';
-import { WhatsappOtpProvider } from './otp/whatsapp-otp.provider';
+import { ServiceOtp } from './otp/otp.service';
+import { FournisseurOtpWhatsapp } from './otp/whatsapp-otp.provider';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { Utilisateur } from '../users/entities/user.entity';
@@ -15,7 +15,7 @@ import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { ProfilClient } from '../users/entities/client-profile.entity';
 import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { ModuleStatistiques } from '../analytics/analytics.module';
-import { PinLoginGuardService } from './pin-login-guard.service';
+import { ServiceConnexionCodePin } from './pin-login-guard.service';
 
 @Module({
   imports: [
@@ -52,9 +52,9 @@ import { PinLoginGuardService } from './pin-login-guard.service';
   controllers: [ControleurAuthentification],
   providers: [
     ServiceAuthentification,
-    OtpService,
-    PinLoginGuardService,
-    WhatsappOtpProvider,
+    ServiceOtp,
+    ServiceConnexionCodePin,
+    FournisseurOtpWhatsapp,
     JwtStrategy,
     JwtRefreshStrategy,
   ],

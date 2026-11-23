@@ -135,6 +135,11 @@ imprimés.
   `ServiceTempsReelAdministration` et les types d'événements associés remplacent
   les symboles anglais. Les routes `/admin`, le SSE et les valeurs d'événements
   restent inchangés.
+- Francisation interne des sous-composants d'authentification : DTO
+  d'inscription, de connexion, de code et de jeton, `ServiceOtp`,
+  `FournisseurOtpWhatsapp` et `ServiceConnexionCodePin` remplacent les anciens
+  symboles anglais. Les routes, champs JSON, stratégies JWT et intégrations
+  WhatsApp restent inchangés.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -194,6 +199,10 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
   build, lint, synchronisation des contrats, healthcheck HTTP 200,
   `/admin/dashboard` protégé en HTTP 401 et démarrage Docker sain après le
   renommage du service, contrôleur, module, bus SSE et types d'événements.
+- Francisation sous-composants auth : 5 tests unitaires, 8 tests E2E, build,
+  lint, synchronisation des contrats, healthcheck HTTP 200, login factice en
+  HTTP 401 et démarrage Docker sain après le renommage des DTO, services OTP,
+  fournisseur WhatsApp et service de limitation du code PIN.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

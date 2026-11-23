@@ -3,8 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 
 @Injectable()
-export class WhatsappOtpProvider {
-  private readonly logger = new Logger(WhatsappOtpProvider.name);
+export class FournisseurOtpWhatsapp {
+  private readonly logger = new Logger(FournisseurOtpWhatsapp.name);
   private readonly apiUrl: string;
   private readonly apiToken: string;
   private readonly phoneNumberId: string;

@@ -8,7 +8,7 @@ import {
 import { randomInt } from 'crypto';
 import Redis from 'ioredis';
 import { ConfigService } from '@nestjs/config';
-import { WhatsappOtpProvider } from './whatsapp-otp.provider';
+import { FournisseurOtpWhatsapp } from './whatsapp-otp.provider';
 import {
   isLocalPhoneNumber,
   LOCAL_PHONE_NUMBER_MESSAGE,
@@ -16,8 +16,8 @@ import {
 } from '../../../common/utils/phone-number.util';
 
 @Injectable()
-export class OtpService {
-  private readonly logger = new Logger(OtpService.name);
+export class ServiceOtp {
+  private readonly logger = new Logger(ServiceOtp.name);
   private readonly redis: Redis;
   private readonly OTP_TTL: number;
   private readonly MAX_ATTEMPTS: number;
@@ -26,7 +26,7 @@ export class OtpService {
 
   constructor(
     private readonly configService: ConfigService,
-    private readonly whatsappOtpProvider: WhatsappOtpProvider,
+    private readonly whatsappOtpProvider: FournisseurOtpWhatsapp,
   ) {
     this.redis = new Redis({
       host: this.configService.get<string>('redis.host'),

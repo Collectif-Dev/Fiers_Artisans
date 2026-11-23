@@ -15,12 +15,12 @@ import { UserRole } from '../users/entities/user.entity';
 import type { AppCookieConfig } from '../../config/app.config';
 import { ServiceAuthentification } from './auth.service';
 import {
-  RegisterArtisanDto,
-  RegisterClientDto,
-  SendOtpDto,
-  VerifyOtpDto,
-  LoginDto,
-  SetupPinDto,
+  InscrireArtisanDto,
+  InscrireClientDto,
+  EnvoyerCodeDto,
+  VerifierCodeDto,
+  ConnexionDto,
+  ConfigurerCodePinDto,
 } from './dto/auth.dto';
 import { CurrentUser } from '../../common/decorators';
 
@@ -32,31 +32,31 @@ export class ControleurAuthentification {
   ) {}
 
   @Post('register/artisan')
-  registerArtisan(@Body() dto: RegisterArtisanDto) {
+  registerArtisan(@Body() dto: InscrireArtisanDto) {
     return this.serviceAuthentification.registerArtisan(dto);
   }
 
   @Post('register/client')
-  registerClient(@Body() dto: RegisterClientDto) {
+  registerClient(@Body() dto: InscrireClientDto) {
     return this.serviceAuthentification.registerClient(dto);
   }
 
   @Post('send-otp')
   @Throttle({ default: { limit: 3, ttl: 3600000 } })
-  sendOtp(@Body() dto: SendOtpDto) {
+  sendOtp(@Body() dto: EnvoyerCodeDto) {
     return this.serviceAuthentification.sendOtp(dto.phone_number);
   }
 
   @Post('verify-otp')
   @Throttle({ default: { limit: 5, ttl: 300000 } })
-  verifyOtp(@Body() dto: VerifyOtpDto) {
+  verifyOtp(@Body() dto: VerifierCodeDto) {
     return this.serviceAuthentification.verifyOtp(dto.phone_number, dto.code);
   }
 
   @Post('login')
   @Throttle({ default: { limit: 10, ttl: 900000 } })
   async login(
-    @Body() dto: LoginDto,
+    @Body() dto: ConnexionDto,
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
@@ -75,7 +75,7 @@ export class ControleurAuthentification {
   }
 
   @Post('setup-pin')
-  setupPin(@Body() dto: SetupPinDto) {
+  setupPin(@Body() dto: ConfigurerCodePinDto) {
     return this.serviceAuthentification.setupPin(dto);
   }
 
