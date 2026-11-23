@@ -110,6 +110,10 @@ car il appartient à un parcours encore présent dans l'application.
   `ServiceCategories`, `ControleurCategories` et `ModuleCategories` remplacent
   les derniers symboles anglais d'ordre de nommage. La route `/categories`, la
   taxonomie, les tables SQL et les champs JSON restent inchangés.
+- Quinzième lot de francisation interne réalisé sur les avis : `ServiceAvis`,
+  `ControleurAvis`, `ControleurAvisArtisan` et `ModuleAvis` remplacent les
+  anciens symboles d'ordre de nommage. Les routes `/reviews`, les événements et
+  les champs JSON restent inchangés.
 - Le modèle mobile d'artisan conserve explicitement le statut de vérification
   `PENDING`, sans modifier le calcul existant des indicateurs vérifié/certifié.
 
@@ -160,6 +164,7 @@ lue, déplacée ou supprimée.
 | Francisation administration et temps réel | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/admin/dashboard` protégé en 401, SSE et événements conservés, aucun ancien symbole interne |
 | Francisation sous-composants auth | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; login factice HTTP 401, `/auth/*` et stratégies JWT conservés, aucun ancien symbole interne |
 | Francisation reliquat catégories | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/categories` HTTP 200 avec 16 catégories, taxonomie conservée, aucun ancien symbole interne |
+| Francisation reliquat avis | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; POST `/reviews` protégé en 401, routes et événements conservés, aucun ancien symbole interne |
 | Modèle mobile de vérification | Tests, analyse et build Web après prise en charge de `PENDING` | Passés |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |
@@ -196,6 +201,7 @@ performances du poste.
 | Symboles administration/temps réel anglais dans le backend | 7 | 0 ; contrats `/admin` et SSE conservés |
 | Symboles DTO/services auth anglais dans le backend | 10 | 0 ; contrats `/auth/*` et JSON conservés |
 | Symboles service/module/contrôleur catégories anglais dans le backend | 3 | 0 ; contrat `/categories` conservé |
+| Symboles service/module/contrôleurs avis anglais dans le backend | 4 | 0 ; contrat `/reviews` conservé |
 
 Les mesures de lignes, branches et fichiers seront recalculées avec le diff
 final avant le commit afin de ne pas mélanger les rapports historiques et le
@@ -207,7 +213,7 @@ lot courant.
    brutalement les contrats ou les symboles imposés par NestJS, Next.js et
    Flutter ; les domaines recherche, avis, catégories, utilisateurs,
    vérification, notifications, médias, statistiques, administration,
-   sous-composants d'authentification et reliquat catégories sont maintenant
+   sous-composants d'authentification, catégories et avis sont maintenant
    traités.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging
    jetable et comparer les identifiants avant toute contraction de schéma. Sans

@@ -14,7 +14,7 @@ import { ServiceTempsReelAdministration } from '../../common/realtime/admin-real
 import { ServiceNotifications } from '../notifications/notifications.service';
 
 @Injectable()
-export class AvisService {
+export class ServiceAvis {
   constructor(
     @InjectRepository(Avis)
     private readonly avisRepository: Repository<Avis>,

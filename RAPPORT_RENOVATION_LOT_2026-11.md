@@ -144,6 +144,10 @@ imprimés.
   `ControleurCategories` et `ModuleCategories` remplacent les symboles anglais
   d'ordre de nommage. La route, taxonomie, tables SQL et réponses JSON restent
   inchangées.
+- Francisation interne du reliquat avis : `ServiceAvis`, `ControleurAvis`,
+  `ControleurAvisArtisan` et `ModuleAvis` remplacent les anciens symboles
+  d'ordre de nommage. Les routes `/reviews`, événements et champs JSON restent
+  inchangés.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -211,6 +215,9 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
   synchronisation des contrats, réponse `/api/v1/categories` en HTTP 200 avec
   16 entrées actives et démarrage Docker sain après le renommage du service,
   contrôleur et module.
+- Francisation reliquat avis : 5 tests unitaires, 8 tests E2E, build, lint,
+  synchronisation des contrats, POST `/api/v1/reviews` protégé en HTTP 401 et
+  démarrage Docker sain après le renommage du service, contrôleurs et module.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

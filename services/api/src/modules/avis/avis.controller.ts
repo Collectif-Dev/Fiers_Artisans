@@ -9,7 +9,7 @@ import {
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { AvisService } from './avis.service';
+import { ServiceAvis } from './avis.service';
 import { CreerAvisDto } from './dto/creer-avis.dto';
 import { RepondreAvisDto } from './dto/repondre-avis.dto';
 import { CurrentUser, Roles } from '../../common/decorators';
@@ -17,8 +17,8 @@ import { RolesGuard, PhoneVerifiedGuard } from '../../common/guards';
 
 @Controller('reviews')
 @UseGuards(AuthGuard('jwt'), PhoneVerifiedGuard)
-export class AvisController {
-  constructor(private readonly avisService: AvisService) {}
+export class ControleurAvis {
+  constructor(private readonly avisService: ServiceAvis) {}
 
   @Post()
   @UseGuards(RolesGuard)
@@ -40,8 +40,8 @@ export class AvisController {
 }
 
 @Controller('artisan')
-export class AvisArtisanController {
-  constructor(private readonly avisService: AvisService) {}
+export class ControleurAvisArtisan {
+  constructor(private readonly avisService: ServiceAvis) {}
 
   @Get(':id/reviews')
   findByArtisan(@Param('id', ParseUUIDPipe) id: string) {
