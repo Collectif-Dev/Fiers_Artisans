@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { CategoriesService } from './categories.service';
-import { CategoriesController } from './categories.controller';
-import { Category } from './entities/category.entity';
-import { Subcategory } from './entities/subcategory.entity';
+import { CategorieService } from './categories.service';
+import { CategorieController } from './categories.controller';
+import { Categorie } from './entities/categorie.entity';
+import { SousCategorie } from './entities/sous-categorie.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Category, Subcategory])],
-  controllers: [CategoriesController],
-  providers: [CategoriesService],
-  exports: [CategoriesService],
+  imports: [TypeOrmModule.forFeature([Categorie, SousCategorie])],
+  controllers: [CategorieController],
+  providers: [CategorieService],
+  exports: [CategorieService],
 })
-export class CategoriesModule {}
+export class CategorieModule {}

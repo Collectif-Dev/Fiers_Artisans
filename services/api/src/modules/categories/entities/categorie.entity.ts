@@ -1,8 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
-import { Subcategory } from './subcategory.entity';
+import { SousCategorie } from './sous-categorie.entity';
 
 @Entity('categories')
-export class Category {
+export class Categorie {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -21,6 +21,6 @@ export class Category {
   @Column({ type: 'int', default: 0 })
   display_order: number;
 
-  @OneToMany(() => Subcategory, (sub) => sub.category)
-  subcategories: Subcategory[];
+  @OneToMany(() => SousCategorie, (sousCategorie) => sousCategorie.category)
+  subcategories: SousCategorie[];
 }

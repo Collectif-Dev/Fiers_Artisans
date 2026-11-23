@@ -1,68 +1,68 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { Category } from './entities/category.entity';
-import { Subcategory } from './entities/subcategory.entity';
+import { Categorie } from './entities/categorie.entity';
+import { SousCategorie } from './entities/sous-categorie.entity';
 import { seedCategories } from '../../database/seeds/categories.seed';
 
 @Injectable()
-export class CategoriesService implements OnModuleInit {
-  private readonly logger = new Logger(CategoriesService.name);
-  private ensureSeedPromise: Promise<void> | null = null;
+export class CategorieService implements OnModuleInit {
+  private readonly logger = new Logger(CategorieService.name);
+  private promesseInitialisation: Promise<void> | null = null;
 
   constructor(
-    @InjectRepository(Category)
-    private readonly categoryRepository: Repository<Category>,
-    @InjectRepository(Subcategory)
-    private readonly subcategoryRepository: Repository<Subcategory>,
+    @InjectRepository(Categorie)
+    private readonly categorieRepository: Repository<Categorie>,
+    @InjectRepository(SousCategorie)
+    private readonly sousCategorieRepository: Repository<SousCategorie>,
     private readonly dataSource: DataSource,
   ) {}
 
   async onModuleInit(): Promise<void> {
-    await this.ensureDefaultTaxonomy();
+    await this.garantirTaxonomieParDefaut();
   }
 
-  private async ensureDefaultTaxonomy(): Promise<void> {
-    if (this.ensureSeedPromise) {
-      await this.ensureSeedPromise;
+  private async garantirTaxonomieParDefaut(): Promise<void> {
+    if (this.promesseInitialisation) {
+      await this.promesseInitialisation;
       return;
     }
 
-    this.ensureSeedPromise = (async () => {
-      const activeCategoriesCount = await this.categoryRepository.count({
+    this.promesseInitialisation = (async () => {
+      const nombreCategoriesActives = await this.categorieRepository.count({
         where: { is_active: true },
       });
 
-      if (activeCategoriesCount > 0) {
+      if (nombreCategoriesActives > 0) {
         return;
       }
 
       this.logger.warn(
-        'No active categories found. Seeding default taxonomy...',
+        'Aucune catégorie active. Initialisation de la taxonomie par défaut…',
       );
       await seedCategories(this.dataSource);
-      this.logger.log('Default taxonomy seeded successfully.');
+      this.logger.log('Taxonomie par défaut initialisée.');
     })().finally(() => {
-      this.ensureSeedPromise = null;
+      this.promesseInitialisation = null;
     });
 
-    await this.ensureSeedPromise;
+    await this.promesseInitialisation;
   }
 
-  async findAll(): Promise<Category[]> {
-    await this.ensureDefaultTaxonomy();
+  async trouverToutes(): Promise<Categorie[]> {
+    await this.garantirTaxonomieParDefaut();
 
-    return this.categoryRepository.find({
+    return this.categorieRepository.find({
       where: { is_active: true },
       relations: ['subcategories'],
       order: { display_order: 'ASC' },
     });
   }
 
-  async findBySlug(slug: string): Promise<Category | null> {
-    await this.ensureDefaultTaxonomy();
+  async trouverParSlug(slug: string): Promise<Categorie | null> {
+    await this.garantirTaxonomieParDefaut();
 
-    return this.categoryRepository.findOne({
+    return this.categorieRepository.findOne({
       where: { slug, is_active: true },
       relations: ['subcategories'],
     });

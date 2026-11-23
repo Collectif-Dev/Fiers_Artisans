@@ -13,7 +13,7 @@ import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { User } from '../users/entities/user.entity';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 import { ClientProfile } from '../users/entities/client-profile.entity';
-import { Subcategory } from '../categories/entities/subcategory.entity';
+import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { AnalyticsModule } from '../analytics/analytics.module';
 import { PinLoginGuardService } from './pin-login-guard.service';
 
@@ -45,7 +45,7 @@ import { PinLoginGuardService } from './pin-login-guard.service';
       User,
       ArtisanProfile,
       ClientProfile,
-      Subcategory,
+      SousCategorie,
     ]),
     AnalyticsModule,
   ],

@@ -8,7 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { User, UserRole } from '../users/entities/user.entity';
 import { ArtisanProfile } from '../users/entities/artisan-profile.entity';
 import { ClientProfile } from '../users/entities/client-profile.entity';
-import { Subcategory } from '../categories/entities/subcategory.entity';
+import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { OtpService } from './otp/otp.service';
 import {
   RegisterArtisanDto,
@@ -32,8 +32,8 @@ export class AuthService {
     private readonly artisanProfileRepository: Repository<ArtisanProfile>,
     @InjectRepository(ClientProfile)
     private readonly clientProfileRepository: Repository<ClientProfile>,
-    @InjectRepository(Subcategory)
-    private readonly subcategoryRepository: Repository<Subcategory>,
+    @InjectRepository(SousCategorie)
+    private readonly sousCategorieRepository: Repository<SousCategorie>,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly otpService: OtpService,
@@ -127,12 +127,12 @@ export class AuthService {
     const resolvedCategoryId = dto.category_id;
     const resolvedSubcategoryId = dto.subcategory_id;
 
-    const subcategory = await this.subcategoryRepository.findOne({
+    const sousCategorie = await this.sousCategorieRepository.findOne({
       where: { id: resolvedSubcategoryId },
       select: ['id', 'category_id'],
     });
 
-    if (!subcategory) {
+    if (!sousCategorie) {
       throw new BusinessException(
         'AUTH_INVALID_SUBCATEGORY',
         'Metier invalide.',
@@ -140,7 +140,7 @@ export class AuthService {
       );
     }
 
-    if (subcategory.category_id !== resolvedCategoryId) {
+    if (sousCategorie.category_id !== resolvedCategoryId) {
       throw new BusinessException(
         'AUTH_CATEGORY_SUBCATEGORY_MISMATCH',
         'La categorie ne correspond pas au metier selectionne.',

@@ -16,7 +16,16 @@ services:
       - MINIO_PUBLIC_ENDPOINT=${MINIO_PUBLIC_ENDPOINT:-localhost}
       - MINIO_PUBLIC_PORT=${MINIO_PUBLIC_PORT:-9002}
       - MINIO_PUBLIC_USE_SSL=${MINIO_PUBLIC_USE_SSL:-false}
-    command: npm run start:dev
+    # Démarrage déterministe pour éviter les collisions EADDRINUSE de Nest
+    # pendant les recompilations dans le bind-mount. Après un lot backend,
+    # relancer `docker compose ... restart api` ; le mode watch reste disponible
+    # hors Docker avec `mise exec -- npm run start:dev`.
+    command:
+      - sh
+      - -lc
+      - |
+        npm run build
+        exec npm run start:prod
     deploy:
       resources:
         limits:

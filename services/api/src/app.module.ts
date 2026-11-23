@@ -21,7 +21,7 @@ import {
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
-import { CategoriesModule } from './modules/categories/categories.module';
+import { CategorieModule } from './modules/categories/categories.module';
 import { PortfolioModule } from './modules/portfolio/portfolio.module';
 import { RechercheModule } from './modules/recherche/recherche.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -88,7 +88,7 @@ const configurations = [
     AuthModule,
     UsersModule,
     VerificationModule,
-    CategoriesModule,
+    CategorieModule,
     PortfolioModule,
     RechercheModule,
     NotificationsModule,

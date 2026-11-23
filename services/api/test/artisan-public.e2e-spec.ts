@@ -15,7 +15,7 @@ import { User } from '../src/modules/users/entities/user.entity';
 import { ArtisanProfile } from '../src/modules/users/entities/artisan-profile.entity';
 import { ClientProfile } from '../src/modules/users/entities/client-profile.entity';
 import { FavoriteArtisan } from '../src/modules/users/entities/favorite-artisan.entity';
-import { Subcategory } from '../src/modules/categories/entities/subcategory.entity';
+import { SousCategorie } from '../src/modules/categories/entities/sous-categorie.entity';
 import { AnalyticsService } from '../src/modules/analytics/analytics.service';
 import { MapVisibilityGateway } from '../src/modules/users/map-visibility.gateway';
 import { AdminRealtimeService } from '../src/common/realtime/admin-realtime.service';
@@ -128,7 +128,7 @@ describe('Lot 1 — GET /api/v1/artisan/:id', () => {
         { provide: getRepositoryToken(ArtisanProfile), useValue: depotProfils },
         { provide: getRepositoryToken(ClientProfile), useValue: {} },
         { provide: getRepositoryToken(FavoriteArtisan), useValue: {} },
-        { provide: getRepositoryToken(Subcategory), useValue: {} },
+        { provide: getRepositoryToken(SousCategorie), useValue: {} },
         { provide: AnalyticsService, useValue: { logActivity: journaliser } },
         { provide: MapVisibilityGateway, useValue: {} },
         { provide: AdminRealtimeService, useValue: {} },

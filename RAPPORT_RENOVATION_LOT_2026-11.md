@@ -93,6 +93,9 @@ imprimés.
 - Francisation interne du domaine des avis : module, service, contrôleurs, DTO et
   entité renommés sous `avis`, sans modification des routes `/reviews`, des
   champs JSON ou des événements consommés par les autres applications.
+- Francisation interne du domaine des catégories : entités, service, contrôleur
+  et module renommés autour de `Categorie` et `SousCategorie`, sans modification
+  de `/categories`, des tables SQL ou des champs JSON `category`/`subcategory`.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -114,6 +117,9 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
   contrat passés après le renommage ; recherche HTTP 200 conservée.
 - Francisation avis : tests unitaires, E2E, build, lint et contrôle de contrat
   passés après le renommage ; routes `/reviews` conservées.
+- Francisation catégories : tests unitaires, E2E, build, lint et contrôle de
+  contrat passés après le renommage ; l'API `/api/v1/categories` répond HTTP 200
+  avec la taxonomie active et ses sous-catégories.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la
@@ -124,6 +130,11 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
 - Une collision de port ponctuelle a été observée pendant un rechargement à
   chaud de l'API ; un redémarrage contrôlé du seul service local a ensuite
   démarré NestJS sans `EADDRINUSE`, avec healthcheck HTTP 200.
+- Le compose de développement utilise maintenant un démarrage API stable
+  `build → start:prod` au lieu du watch NestJS dans le bind-mount. La
+  recréation contrôlée du conteneur a démarré sans erreur, avec healthcheck et
+  `/api/v1/categories` en HTTP 200. Le watch reste disponible hors Docker pour
+  les besoins de développement actif.
 - Centralisation : les conteneurs ont été recréés avec les images déjà présentes
   et les nouveaux bind-mounts ; le rebuild complet a été tenté deux fois mais le
   registre NPM a coupé la connexion (`ECONNRESET`) pendant `npm ci`. Cette étape

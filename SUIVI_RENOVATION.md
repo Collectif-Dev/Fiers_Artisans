@@ -50,6 +50,13 @@ car il appartient à un parcours encore présent dans l'application.
   module, service, contrôleurs, DTO, entité et chemins backend sont en français
   (`avis`) ; les routes `/reviews`, les champs JSON et les événements externes
   restent inchangés pour les clients mobile et administration.
+- Troisième lot de francisation interne réalisé sur le domaine des catégories :
+  entités, service, contrôleur et module backend utilisent maintenant
+  `Categorie` et `SousCategorie`; la route `/categories`, les tables SQL et les
+  champs JSON `category`/`subcategory` restent inchangés.
+- Le mode Docker de développement de l'API est stabilisé en `build → start:prod`
+  pour éviter les collisions `EADDRINUSE` du watch NestJS dans un bind-mount ;
+  un redémarrage explicite du seul service API est requis après un lot backend.
 - Le modèle mobile d'artisan conserve explicitement le statut de vérification
   `PENDING`, sans modifier le calcul existant des indicateurs vérifié/certifié.
 
@@ -88,6 +95,7 @@ lue, déplacée ou supprimée.
 | Contrats | Synchronisation backend/mobile/admin | Passée, avertissements DTO non bloquants |
 | Francisation domaine recherche | Tests, build, lint et contrat après renommage interne | Passés ; route publique `/search/artisans` conservée |
 | Francisation domaine avis | Build, lint et contrat après renommage interne | Passés ; routes publiques `/reviews` conservées |
+| Francisation domaine catégories | Tests, build, lint, contrat et appel HTTP après renommage interne | Passés ; `/api/v1/categories` répond HTTP 200 |
 | Modèle mobile de vérification | Tests, analyse et build Web après prise en charge de `PENDING` | Passés |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |
@@ -96,6 +104,7 @@ lue, déplacée ou supprimée.
 | Centralisation | Compose avec les nouveaux contextes et bind-mounts | Configuration valide ; conteneurs recréés avec les images présentes et sains |
 | Centralisation | Rebuild complet des images après déplacement | Non conclu : le registre NPM a interrompu `npm ci` par `ECONNRESET`; `npm ci --dry-run` Node 22 et les builds locaux passent |
 | API Docker après lot avis | Redémarrage propre et contrôle du port 3000 | Passé ; démarrage NestJS sans `EADDRINUSE`, healthcheck HTTP 200 |
+| API Docker mode stable | Compose valide, recréation API et contrôle des logs | Passé ; démarrage déterministe, healthcheck et `/categories` HTTP 200 |
 | Git | `git diff --check` | Passé |
 
 Le build Flutter Web standard avec le dry-run WASM a été interrompu pour éviter
@@ -124,7 +133,7 @@ lot courant.
 
 1. Franciser progressivement les autres noms internes par domaine, sans renommer
    brutalement les contrats ou les symboles imposés par NestJS, Next.js et
-   Flutter ; les domaines recherche et avis sont maintenant traités.
+   Flutter ; les domaines recherche, avis et catégories sont maintenant traités.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging
    jetable et comparer les identifiants avant toute contraction de schéma. Sans
    sauvegarde réelle, conserver le script de migration et ne pas supprimer de

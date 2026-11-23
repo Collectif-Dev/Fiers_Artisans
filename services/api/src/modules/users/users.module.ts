@@ -7,7 +7,7 @@ import { User } from './entities/user.entity';
 import { ArtisanProfile } from './entities/artisan-profile.entity';
 import { ClientProfile } from './entities/client-profile.entity';
 import { FavoriteArtisan } from './entities/favorite-artisan.entity';
-import { Subcategory } from '../categories/entities/subcategory.entity';
+import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { AnalyticsModule } from '../analytics/analytics.module';
 import { MapVisibilityGateway } from './map-visibility.gateway';
 
@@ -19,7 +19,7 @@ import { MapVisibilityGateway } from './map-visibility.gateway';
       ArtisanProfile,
       ClientProfile,
       FavoriteArtisan,
-      Subcategory,
+      SousCategorie,
     ]),
     AnalyticsModule,
   ],

@@ -3,8 +3,8 @@ import { config } from 'dotenv';
 import { resolve } from 'path';
 import * as bcrypt from 'bcrypt';
 import { seedCategories } from './categories.seed';
-import { Category } from '../../modules/categories/entities/category.entity';
-import { Subcategory } from '../../modules/categories/entities/subcategory.entity';
+import { Categorie } from '../../modules/categories/entities/categorie.entity';
+import { SousCategorie } from '../../modules/categories/entities/sous-categorie.entity';
 import { User, UserRole } from '../../modules/users/entities/user.entity';
 import { ArtisanProfile } from '../../modules/users/entities/artisan-profile.entity';
 import { ClientProfile } from '../../modules/users/entities/client-profile.entity';
@@ -29,8 +29,8 @@ async function run() {
     password: process.env.POSTGRES_PASSWORD || 'change_me_postgres',
     database: process.env.POSTGRES_DB || 'fiers_artisans',
     entities: [
-      Category,
-      Subcategory,
+      Categorie,
+      SousCategorie,
       User,
       ArtisanProfile,
       ClientProfile,

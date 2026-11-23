@@ -1,17 +1,17 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { CategoriesService } from './categories.service';
+import { CategorieService } from './categories.service';
 
 @Controller('categories')
-export class CategoriesController {
-  constructor(private readonly categoriesService: CategoriesService) {}
+export class CategorieController {
+  constructor(private readonly categorieService: CategorieService) {}
 
   @Get()
-  findAll() {
-    return this.categoriesService.findAll();
+  trouverToutes() {
+    return this.categorieService.trouverToutes();
   }
 
   @Get(':slug')
-  findBySlug(@Param('slug') slug: string) {
-    return this.categoriesService.findBySlug(slug);
+  trouverParSlug(@Param('slug') slug: string) {
+    return this.categorieService.trouverParSlug(slug);
   }
 }

@@ -1,7 +1,7 @@
 import { DataSource } from 'typeorm';
 import { randomUUID } from 'node:crypto';
-import { Category } from '../../modules/categories/entities/category.entity';
-import { Subcategory } from '../../modules/categories/entities/subcategory.entity';
+import { Categorie } from '../../modules/categories/entities/categorie.entity';
+import { SousCategorie } from '../../modules/categories/entities/sous-categorie.entity';
 
 const categories = [
   {
@@ -248,16 +248,16 @@ function toSlug(value: string): string {
 }
 
 export async function seedCategories(dataSource: DataSource): Promise<void> {
-  const categoryRepo = dataSource.getRepository(Category);
-  const subcategoryRepo = dataSource.getRepository(Subcategory);
+  const categorieRepository = dataSource.getRepository(Categorie);
+  const sousCategorieRepository = dataSource.getRepository(SousCategorie);
 
   for (const cat of categories) {
-    const existingCat = await categoryRepo.findOne({
+    const existingCat = await categorieRepository.findOne({
       where: { slug: cat.slug },
     });
     const categoryId = existingCat?.id ?? randomUUID();
 
-    await categoryRepo.save({
+    await categorieRepository.save({
       id: categoryId,
       name: cat.name,
       slug: cat.slug,
@@ -268,11 +268,11 @@ export async function seedCategories(dataSource: DataSource): Promise<void> {
 
     for (const subName of cat.subcategories) {
       const subSlug = toSlug(subName);
-      const existingSub = await subcategoryRepo.findOne({
+      const existingSub = await sousCategorieRepository.findOne({
         where: { slug: subSlug },
       });
 
-      await subcategoryRepo.save({
+      await sousCategorieRepository.save({
         id: existingSub?.id ?? randomUUID(),
         category_id: categoryId,
         name: subName,
@@ -281,5 +281,5 @@ export async function seedCategories(dataSource: DataSource): Promise<void> {
     }
   }
 
-  console.log('✅ Categories seeded successfully');
+  console.log('✅ Catégories par défaut initialisées.');
 }

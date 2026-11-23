@@ -11,8 +11,8 @@ import {
   Index,
 } from 'typeorm';
 import { User } from './user.entity';
-import { Category } from '../../categories/entities/category.entity';
-import { Subcategory } from '../../categories/entities/subcategory.entity';
+import { Categorie } from '../../categories/entities/categorie.entity';
+import { SousCategorie } from '../../categories/entities/sous-categorie.entity';
 import { Avis } from '../../avis/entities/avis.entity';
 
 @Index('IDX_ARTISAN_SEARCH_FILTERS', [
@@ -45,17 +45,17 @@ export class ArtisanProfile {
   @Column({ type: 'text', nullable: true })
   bio: string;
 
-  @ManyToOne(() => Category, { eager: true })
+  @ManyToOne(() => Categorie, { eager: true })
   @JoinColumn({ name: 'category_id' })
-  category: Category;
+  category: Categorie;
 
   @Column({ nullable: true })
   @Index()
   category_id: string;
 
-  @ManyToOne(() => Subcategory, { eager: true, nullable: true })
+  @ManyToOne(() => SousCategorie, { eager: true, nullable: true })
   @JoinColumn({ name: 'subcategory_id' })
-  subcategory: Subcategory;
+  subcategory: SousCategorie;
 
   @Column({ nullable: true })
   @Index()

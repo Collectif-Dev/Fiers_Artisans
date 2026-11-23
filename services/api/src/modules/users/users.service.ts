@@ -5,7 +5,7 @@ import { User, UserRole } from './entities/user.entity';
 import { ArtisanProfile } from './entities/artisan-profile.entity';
 import { ClientProfile } from './entities/client-profile.entity';
 import { FavoriteArtisan } from './entities/favorite-artisan.entity';
-import { Subcategory } from '../categories/entities/subcategory.entity';
+import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { UpdateArtisanProfileDto } from './dto/update-artisan-profile.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
 import { AnalyticsService } from '../analytics/analytics.service';
@@ -30,8 +30,8 @@ export class UsersService {
     private readonly clientProfileRepository: Repository<ClientProfile>,
     @InjectRepository(FavoriteArtisan)
     private readonly favoriteArtisanRepository: Repository<FavoriteArtisan>,
-    @InjectRepository(Subcategory)
-    private readonly subcategoryRepository: Repository<Subcategory>,
+    @InjectRepository(SousCategorie)
+    private readonly sousCategorieRepository: Repository<SousCategorie>,
     private readonly analyticsService: AnalyticsService,
     private readonly mapVisibilityGateway: MapVisibilityGateway,
     private readonly adminRealtimeService: AdminRealtimeService,
@@ -217,23 +217,23 @@ export class UsersService {
     }
 
     if (dto.subcategory_id) {
-      const subcategory = await this.subcategoryRepository.findOne({
+      const sousCategorie = await this.sousCategorieRepository.findOne({
         where: { id: dto.subcategory_id },
         select: ['id', 'category_id'],
       });
 
-      if (!subcategory) {
+      if (!sousCategorie) {
         throw new NotFoundException('Metier non trouve.');
       }
 
       const nextCategoryId = dto.category_id ?? profile.category_id;
-      if (nextCategoryId && subcategory.category_id !== nextCategoryId) {
+      if (nextCategoryId && sousCategorie.category_id !== nextCategoryId) {
         throw new NotFoundException(
           'La categorie ne correspond pas au metier selectionne.',
         );
       }
 
-      dto.category_id = dto.category_id ?? subcategory.category_id;
+      dto.category_id = dto.category_id ?? sousCategorie.category_id;
     }
 
     if (
