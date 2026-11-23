@@ -3,7 +3,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { ServiceStatistiques } from '../analytics/analytics.service';
 
 @Controller('health')
-export class HealthController {
+export class ControleurSante {
   constructor(private readonly analyticsService: ServiceStatistiques) {}
 
   @Get()

@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { HealthController } from './health.controller';
+import { ControleurSante } from './health.controller';
 import { ModuleStatistiques } from '../analytics/analytics.module';
 
 @Module({
   imports: [ModuleStatistiques],
-  controllers: [HealthController],
+  controllers: [ControleurSante],
 })
-export class HealthModule {}
+export class ModuleSante {}

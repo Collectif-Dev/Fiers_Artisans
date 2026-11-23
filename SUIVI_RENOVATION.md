@@ -118,6 +118,10 @@ car il appartient à un parcours encore présent dans l'application.
   `ServiceRecherche`, `ControleurRecherche` et `ModuleRecherche` remplacent les
   anciens symboles d'ordre de nommage. `/search/artisans`, les filtres, la
   visibilité gratuite et la réponse structurée restent inchangés.
+- Dix-septième lot de francisation interne réalisé sur la santé :
+  `ControleurSante` et `ModuleSante` remplacent `HealthController` et
+  `HealthModule`. `/health`, le healthcheck Docker et la réponse de supervision
+  restent inchangés.
 - Le modèle mobile d'artisan conserve explicitement le statut de vérification
   `PENDING`, sans modifier le calcul existant des indicateurs vérifié/certifié.
 
@@ -170,6 +174,7 @@ lue, déplacée ou supprimée.
 | Francisation reliquat catégories | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/categories` HTTP 200 avec 16 catégories, taxonomie conservée, aucun ancien symbole interne |
 | Francisation reliquat avis | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; POST `/reviews` protégé en 401, routes et événements conservés, aucun ancien symbole interne |
 | Francisation reliquat recherche | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/search/artisans` HTTP 200, filtres et réponse conservés, aucun ancien symbole interne |
+| Francisation santé | Tests, E2E, build, lint, contrats, smoke HTTP et démarrage Docker | Passés ; `/health` HTTP 200, réponse de supervision conservée, aucun ancien symbole interne |
 | Modèle mobile de vérification | Tests, analyse et build Web après prise en charge de `PENDING` | Passés |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |
@@ -208,6 +213,7 @@ performances du poste.
 | Symboles service/module/contrôleur catégories anglais dans le backend | 3 | 0 ; contrat `/categories` conservé |
 | Symboles service/module/contrôleurs avis anglais dans le backend | 4 | 0 ; contrat `/reviews` conservé |
 | Symboles service/module/contrôleur recherche anglais dans le backend | 3 | 0 ; contrat `/search/artisans` conservé |
+| Symboles module/contrôleur santé anglais dans le backend | 2 | 0 ; contrat `/health` conservé |
 
 Les mesures de lignes, branches et fichiers seront recalculées avec le diff
 final avant le commit afin de ne pas mélanger les rapports historiques et le
@@ -219,8 +225,8 @@ lot courant.
    brutalement les contrats ou les symboles imposés par NestJS, Next.js et
    Flutter ; les domaines recherche, avis, catégories, utilisateurs,
    vérification, notifications, médias, statistiques, administration,
-   sous-composants d'authentification, catégories, avis et recherche sont
-   maintenant traités.
+   sous-composants d'authentification, catégories, avis, recherche et santé
+   sont maintenant traités.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging
    jetable et comparer les identifiants avant toute contraction de schéma. Sans
    sauvegarde réelle, conserver le script de migration et ne pas supprimer de

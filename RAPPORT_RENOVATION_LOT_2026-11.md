@@ -152,6 +152,9 @@ imprimés.
   `ControleurRecherche` et `ModuleRecherche` remplacent les anciens symboles
   d'ordre de nommage. `/search/artisans`, filtres, visibilité gratuite et
   réponse structurée restent inchangés.
+- Francisation interne de la santé : `ControleurSante` et `ModuleSante`
+  remplacent `HealthController` et `HealthModule`. `/health`, le healthcheck
+  Docker et la réponse de supervision restent inchangés.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -225,6 +228,9 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
 - Francisation reliquat recherche : 5 tests unitaires, 8 tests E2E, build, lint,
   synchronisation des contrats, `/api/v1/search/artisans` en HTTP 200 et
   démarrage Docker sain après le renommage du service, contrôleur et module.
+- Francisation santé : 5 tests unitaires, 8 tests E2E, build, lint,
+  synchronisation des contrats, `/api/v1/health` en HTTP 200 et démarrage Docker
+  sain après le renommage du contrôleur et module.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

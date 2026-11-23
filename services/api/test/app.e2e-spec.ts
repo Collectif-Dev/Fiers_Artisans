@@ -1,14 +1,14 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import { HealthController } from '../src/modules/health/health.controller';
+import { ControleurSante } from '../src/modules/health/health.controller';
 import { ServiceStatistiques } from '../src/modules/analytics/analytics.service';
 
-describe('HealthController (e2e)', () => {
+describe('ControleurSante (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      controllers: [HealthController],
+      controllers: [ControleurSante],
       providers: [
         {
           provide: ServiceStatistiques,
@@ -30,7 +30,7 @@ describe('HealthController (e2e)', () => {
   });
 
   it('/health (GET)', () => {
-    const controller = app.get(HealthController);
+    const controller = app.get(ControleurSante);
     const body = controller.check();
 
     expect(body).toMatchObject({

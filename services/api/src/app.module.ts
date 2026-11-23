@@ -29,7 +29,7 @@ import { ModuleAvis } from './modules/avis/avis.module';
 import { ModuleMedias } from './modules/media/media.module';
 import { ModuleStatistiques } from './modules/analytics/analytics.module';
 import { ModuleAdministration } from './modules/admin/admin.module';
-import { HealthModule } from './modules/health/health.module';
+import { ModuleSante } from './modules/health/health.module';
 import { DevModule } from './modules/dev/dev.module';
 
 const cheminsMigrations = [join(__dirname, 'database/migrations/*{.js,.ts}')];
@@ -84,7 +84,7 @@ const configurations = [
     ScheduleModule.forRoot(),
 
     // ── Feature Modules ───────────────────────────────────────────
-    HealthModule,
+    ModuleSante,
     ModuleAuthentification,
     ModuleUtilisateurs,
     ModuleVerification,
