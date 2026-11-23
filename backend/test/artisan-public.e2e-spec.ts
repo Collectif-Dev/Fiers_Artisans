@@ -1,5 +1,5 @@
 /**
- * LOT 1 — Tests de sécurité et de compatibilité du profil public.
+ * LOT 1 — Tests de sécurité et de visibilité gratuite du profil public.
  * Fichier à copier dans backend/test/ sur une copie locale du dépôt.
  * IMPORTANT : tests de cible intentionnellement ROUGES avant correction.
  * Aucune base réelle, aucun fournisseur externe, aucune donnée personnelle réelle.
@@ -17,7 +17,6 @@ import { ClientProfile } from '../src/modules/users/entities/client-profile.enti
 import { FavoriteArtisan } from '../src/modules/users/entities/favorite-artisan.entity';
 import { Subcategory } from '../src/modules/categories/entities/subcategory.entity';
 import { AnalyticsService } from '../src/modules/analytics/analytics.service';
-import { ChatGateway } from '../src/modules/chat/chat.gateway';
 import { MapVisibilityGateway } from '../src/modules/users/map-visibility.gateway';
 import { AdminRealtimeService } from '../src/common/realtime/admin-realtime.service';
 import { TransformInterceptor } from '../src/common/interceptors/transform.interceptor';
@@ -27,9 +26,7 @@ const ID_PROFIL = '11111111-1111-4111-8111-111111111111';
 const ID_UTILISATEUR = '22222222-2222-4222-8222-222222222222';
 const ID_ABSENT = '33333333-3333-4333-8333-333333333333';
 
-function profilFictif(
-  options: { compteActif?: boolean; abonnement?: boolean } = {},
-) {
+function profilFictif(options: { compteActif?: boolean } = {}) {
   return {
     id: ID_PROFIL,
     user_id: ID_UTILISATEUR,
@@ -38,7 +35,6 @@ function profilFictif(
     category_id: '44444444-4444-4444-8444-444444444444',
     subcategory_id: '55555555-5555-4555-8555-555555555555',
     is_available: true,
-    is_subscription_active: options.abonnement ?? true,
     user: {
       id: ID_UTILISATEUR,
       is_active: options.compteActif ?? true,
@@ -55,7 +51,6 @@ function profilFictif(
 type ProfilFictif = ReturnType<typeof profilFictif>;
 type FiltreProfil = {
   id?: string;
-  is_subscription_active?: boolean;
   user?: { id?: string; is_active?: boolean };
 };
 type RechercheProfil = (options: {
@@ -102,11 +97,6 @@ describe('Lot 1 — GET /api/v1/artisan/:id', () => {
         if (where?.user?.id !== undefined && where.user.id !== profil.user.id)
           return null;
         if (
-          where?.is_subscription_active !== undefined &&
-          where.is_subscription_active !== profil.is_subscription_active
-        )
-          return null;
-        if (
           where?.user?.is_active !== undefined &&
           where.user.is_active !== profil.user.is_active
         )
@@ -140,7 +130,6 @@ describe('Lot 1 — GET /api/v1/artisan/:id', () => {
         { provide: getRepositoryToken(FavoriteArtisan), useValue: {} },
         { provide: getRepositoryToken(Subcategory), useValue: {} },
         { provide: AnalyticsService, useValue: { logActivity: journaliser } },
-        { provide: ChatGateway, useValue: {} },
         { provide: MapVisibilityGateway, useValue: {} },
         { provide: AdminRealtimeService, useValue: {} },
       ],
@@ -221,8 +210,7 @@ describe('Lot 1 — GET /api/v1/artisan/:id', () => {
     }
   });
 
-  it('CIBLE V01 / GRATUITE : le profil public fonctionne sans abonnement', async () => {
-    profil = profilFictif({ abonnement: false });
+  it('CIBLE V01 / GRATUITE : le profil public fonctionne sans paiement', async () => {
     const r = await request(app.getHttpServer()).get(
       `/api/v1/artisan/${ID_UTILISATEUR}`,
     );

@@ -2,7 +2,6 @@
 const fs = require('fs');
 const path = require('path');
 const { Client } = require('pg');
-const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
@@ -145,11 +144,7 @@ function buildDbConfigs() {
     database: process.env.POSTGRES_DB || 'fiers_artisans',
   };
 
-  const mongoUri =
-    process.env.DATABASE_MONGO_URL ||
-    `mongodb://${encodeURIComponent(process.env.MONGO_USER || 'fiers_artisans')}:${encodeURIComponent(process.env.MONGO_PASSWORD || '')}@${process.env.MONGO_HOST || 'localhost'}:${process.env.MONGO_PORT || '27017'}/${process.env.MONGO_DB || 'fiers_artisans'}?authSource=admin`;
-
-  return { pgConfig, mongoUri };
+  return { pgConfig };
 }
 
 function pickVerificationStatus(index) {
@@ -339,7 +334,6 @@ async function seedPostgres(client) {
             total_reviews,
             years_experience,
             is_available,
-            is_subscription_active,
             whatsapp_number,
             working_hours,
             last_active_at,
@@ -360,7 +354,6 @@ async function seedPostgres(client) {
             $11,
             $12,
             $13,
-            true,
             true,
             $14,
             $15::jsonb,
@@ -392,38 +385,10 @@ async function seedPostgres(client) {
 
       const artisanProfileId = profileInsert.rows[0].id;
 
-      const subscriptionInsert = await client.query(
-        `
-          INSERT INTO subscriptions (
-            artisan_profile_id,
-            plan,
-            amount_fcfa,
-            status,
-            starts_at,
-            expires_at,
-            auto_renew,
-            created_at
-          )
-          VALUES (
-            $1,
-            'MONTHLY',
-            5000,
-            'ACTIVE',
-            NOW() - (($2 % 18 + 1) || ' days')::interval,
-            NOW() + (($3 % 25 + 35) || ' days')::interval,
-            $4,
-            NOW()
-          )
-          RETURNING id
-        `,
-        [artisanProfileId, artisan.index, artisan.index, artisan.index % 3 === 0],
-      );
-
       createdRows.push({
         ...artisan,
         userId,
         artisanProfileId,
-        subscriptionId: subscriptionInsert.rows[0].id,
       });
     }
 
@@ -436,7 +401,7 @@ async function seedPostgres(client) {
   return createdRows;
 }
 
-async function seedMongoPortfolios(mongoUri, createdRows) {
+async function seedPostgresPortfolios(client, createdRows) {
   const portfolioCandidates = createdRows.filter(
     (item) => item.portfolioCount > 0,
   );
@@ -445,59 +410,60 @@ async function seedMongoPortfolios(mongoUri, createdRows) {
     return { portfolioDocs: 0, artisanWithPortfolio: 0 };
   }
 
-  await mongoose.connect(mongoUri, {
-    serverSelectionTimeoutMS: 10000,
-  });
+  const now = new Date();
+  let portfolioDocs = 0;
 
-  try {
-    const collection = mongoose.connection.db.collection('portfolio_items');
-    const now = new Date();
-    const docs = [];
-
-    for (const artisan of portfolioCandidates) {
-      for (let itemIndex = 1; itemIndex <= artisan.portfolioCount; itemIndex += 1) {
-        const objectKey = `${BATCH_ID}/${artisan.artisanProfileId}/item-${itemIndex}.jpg`;
-        docs.push({
-          artisanProfileId: artisan.artisanProfileId,
-          title: `${artisan.subcategoryName} - Projet ${itemIndex}`,
-          description: `Realisation ${itemIndex} en ${artisan.subcategoryName} a ${artisan.commune} (Grand Abidjan).`,
-          priceFcfa: 25000 + ((artisan.index * 7000 + itemIndex * 3000) % 225000),
-          imageUrls: [
+  for (const artisan of portfolioCandidates) {
+    for (let itemIndex = 1; itemIndex <= artisan.portfolioCount; itemIndex += 1) {
+      const objectKey = `${BATCH_ID}/${artisan.artisanProfileId}/item-${itemIndex}.jpg`;
+      await client.query(
+        `
+          INSERT INTO portfolio_items (
+            id,
+            artisan_profile_id,
+            title,
+            description,
+            price_fcfa,
+            image_urls,
+            image_objects,
+            tags,
+            metadata,
+            created_at,
+            updated_at
+          )
+          VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8::jsonb, $9::jsonb, $10, $10)
+          ON CONFLICT (id) DO NOTHING
+        `,
+        [
+          `${BATCH_ID}-${artisan.index}-${itemIndex}`,
+          artisan.artisanProfileId,
+          `${artisan.subcategoryName} - Projet ${itemIndex}`,
+          `Realisation ${itemIndex} en ${artisan.subcategoryName} a ${artisan.commune} (Grand Abidjan).`,
+          25000 + ((artisan.index * 7000 + itemIndex * 3000) % 225000),
+          JSON.stringify([
             `http://localhost:3000/api/v1/media/public/portfolio/${encodeURIComponent(objectKey)}`,
-          ],
-          imageObjects: [
-            {
-              bucket: 'portfolio',
-              objectKey,
-            },
-          ],
-          tags: [
+          ]),
+          JSON.stringify([{ bucket: 'portfolio', objectKey }]),
+          JSON.stringify([
             artisan.subcategoryName,
             artisan.categoryName,
             artisan.commune,
             serviceTags[(artisan.index + itemIndex) % serviceTags.length],
-          ],
-          metadata: {
+          ]),
+          JSON.stringify({
             seedBatch: BATCH_ID,
             generated: true,
             latitude: artisan.latitude,
             longitude: artisan.longitude,
-          },
-          createdAt: now,
-          updatedAt: now,
-        });
-      }
+          }),
+          now,
+        ],
+      );
+      portfolioDocs += 1;
     }
-
-    await collection.insertMany(docs, { ordered: false });
-
-    return {
-      portfolioDocs: docs.length,
-      artisanWithPortfolio: portfolioCandidates.length,
-    };
-  } finally {
-    await mongoose.disconnect();
   }
+
+  return { portfolioDocs, artisanWithPortfolio: portfolioCandidates.length };
 }
 
 function writeRegistryFiles(createdRows) {
@@ -518,7 +484,6 @@ function writeRegistryFiles(createdRows) {
     index: row.index,
     user_id: row.userId,
     artisan_profile_id: row.artisanProfileId,
-    subscription_id: row.subscriptionId,
     phone: row.phone,
     email: row.email,
     first_name: row.firstName,
@@ -553,19 +518,20 @@ function writeRegistryFiles(createdRows) {
 }
 
 async function main() {
-  const { pgConfig, mongoUri } = buildDbConfigs();
+  const { pgConfig } = buildDbConfigs();
   const pgClient = new Client(pgConfig);
 
   await pgClient.connect();
   let createdRows = [];
+  let portfolioSummary = { portfolioDocs: 0, artisanWithPortfolio: 0 };
 
   try {
     createdRows = await seedPostgres(pgClient);
+    portfolioSummary = await seedPostgresPortfolios(pgClient, createdRows);
   } finally {
     await pgClient.end();
   }
 
-  const portfolioSummary = await seedMongoPortfolios(mongoUri, createdRows);
   const files = writeRegistryFiles(createdRows);
 
   const statusCounts = createdRows.reduce(

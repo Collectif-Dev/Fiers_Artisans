@@ -11,8 +11,6 @@ import { ClientProfile } from '../../modules/users/entities/client-profile.entit
 import { VerificationDocument } from '../../modules/verification/entities/verification-document.entity';
 import { VerificationDocumentPage } from '../../modules/verification/entities/verification-document-page.entity';
 import { Review } from '../../modules/reviews/entities/review.entity';
-import { Subscription } from '../../modules/subscription/entities/subscription.entity';
-import { Payment } from '../../modules/subscription/entities/payment.entity';
 import {
   isLocalPhoneNumber,
   LOCAL_PHONE_NUMBER_MESSAGE,
@@ -39,8 +37,6 @@ async function run() {
       VerificationDocument,
       VerificationDocumentPage,
       Review,
-      Subscription,
-      Payment,
     ],
   });
 
@@ -102,7 +98,7 @@ async function seedAdmin(dataSource: DataSource) {
     is_active: true,
   });
   await repo.save(admin);
-  console.log(`🔑 Admin created: ${phone} / ${pin}`);
+  console.log(`🔑 Admin ${phone} created from the configured test secret.`);
 }
 
 run().catch((error: unknown) => {

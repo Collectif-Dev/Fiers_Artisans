@@ -1,7 +1,7 @@
 import { SearchService } from './search.service';
 
 describe('SearchService — visibilité gratuite', () => {
-  it('retourne un artisan actif même si le champ historique abonnement est faux', async () => {
+  it('retourne un artisan actif sans consulter un état de paiement', async () => {
     const requete = {
       innerJoinAndSelect: jest.fn().mockReturnThis(),
       leftJoinAndSelect: jest.fn().mockReturnThis(),
@@ -17,7 +17,6 @@ describe('SearchService — visibilité gratuite', () => {
         entities: [
           {
             id: 'profil-1',
-            is_subscription_active: false,
             is_available: true,
             user: {
               id: 'utilisateur-1',
@@ -51,11 +50,12 @@ describe('SearchService — visibilité gratuite', () => {
     expect(requete.where).toHaveBeenCalledWith('u.is_active = :isActive', {
       isActive: true,
     });
-    expect(requete.where).not.toHaveBeenCalledWith(
-      'ap.is_subscription_active = :active',
-      { active: true },
-    );
+    expect(
+      requete.andWhere.mock.calls
+        .flat()
+        .some((argument: unknown) => String(argument).includes('subscription')),
+    ).toBe(false);
     expect(resultat.data).toHaveLength(1);
-    expect(resultat.data[0].is_subscription_active).toBe(false);
+    expect(resultat.data[0].is_available).toBe(true);
   });
 });

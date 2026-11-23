@@ -9,10 +9,6 @@
 # Ou depuis la racine :
 #   docker compose --env-file .env -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.dev.yml up -d
 #
-# Compatibilité legacy temporaire (MongoDB et anciennes routes) : ajouter
-# -f docker-compose.legacy.yml. Le fichier legacy doit rester activé uniquement
-# pendant la fenêtre de compatibilité des anciennes APK.
-#
 # Liens locaux (avec docker-compose.dev.yml) :
 #   - Admin Web : http://localhost:3002
 #   - API       : http://localhost:3000/api/v1
@@ -48,8 +44,6 @@ services:
       - REDIS_PORT=6379
       - MINIO_ENDPOINT=minio
       - MINIO_PORT=9000
-      # Le Compose de référence démarre le mode moderne sans MongoDB.
-      - LEGACY_FEATURES_ENABLED=false
     networks:
       - fiers-network
     healthcheck:

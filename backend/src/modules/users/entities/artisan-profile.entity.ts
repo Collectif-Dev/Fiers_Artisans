@@ -13,20 +13,9 @@ import {
 import { User } from './user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { Subcategory } from '../../categories/entities/subcategory.entity';
-import { Subscription } from '../../subscription/entities/subscription.entity';
 import { Review } from '../../reviews/entities/review.entity';
 
-const decorateurRelationAbonnement: PropertyDecorator =
-  process.env.LEGACY_FEATURES_ENABLED === 'false'
-    ? () => undefined
-    : OneToOne(
-        () => Subscription,
-        (sub) => sub.artisan_profile,
-        { nullable: true },
-      );
-
 @Index('IDX_ARTISAN_SEARCH_FILTERS', [
-  'is_subscription_active',
   'is_available',
   'category_id',
   'subcategory_id',
@@ -93,10 +82,6 @@ export class ArtisanProfile {
   @Column({ default: true })
   is_available: boolean;
 
-  @Column({ default: false })
-  @Index()
-  is_subscription_active: boolean;
-
   @Column({ nullable: true })
   whatsapp_number: string;
 
@@ -111,9 +96,6 @@ export class ArtisanProfile {
 
   @UpdateDateColumn()
   updated_at: Date;
-
-  @decorateurRelationAbonnement
-  subscription: Subscription;
 
   @OneToMany(() => Review, (review) => review.artisan)
   reviews: Review[];

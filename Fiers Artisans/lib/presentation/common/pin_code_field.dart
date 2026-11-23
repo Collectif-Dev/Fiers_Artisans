@@ -57,7 +57,6 @@ class _PinCodeFieldState extends State<PinCodeField> {
       if (normalized != widget.controller.text) {
         _replaceControllerText(normalized);
       }
-      _formFieldKey.currentState?.didChange(normalized);
     });
   }
 

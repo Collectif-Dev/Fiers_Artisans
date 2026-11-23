@@ -77,7 +77,6 @@ export class SearchService {
         'ap.total_reviews',
         'ap.years_experience',
         'ap.is_available',
-        'ap.is_subscription_active',
         'ap.whatsapp_number',
         'ap.working_hours',
         'ap.last_active_at',

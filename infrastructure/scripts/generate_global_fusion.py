@@ -108,7 +108,6 @@ CRITICAL_FILES = {
     "infrastructure/docker-compose.portainer.yml",
     "backend/src/main.ts",
     "backend/src/modules/dev/dev-otp.controller.ts",
-    "backend/src/modules/chat/chat.gateway.ts",
     "backend/src/modules/users/map-visibility.gateway.ts",
     "backend/src/modules/auth/auth.controller.ts",
     "Fiers Artisans/lib/core/storage/secure_storage.dart",

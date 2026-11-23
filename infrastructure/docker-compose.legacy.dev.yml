@@ -1,7 +1,0 @@
-# Exposition locale uniquement pour inspecter MongoDB legacy.
-# Ne pas utiliser ce fichier en staging ou en production.
-
-services:
-  mongodb:
-    ports:
-      - "27018:27017"

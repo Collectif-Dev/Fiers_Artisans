@@ -20,7 +20,6 @@ COMPOSE_ARGS=()
 
 PRESERVED_VOLUMES=(
   postgres_data
-  mongo_data
   redis_data
   minio_data
   portainer_data
@@ -30,7 +29,6 @@ MANAGED_SERVICES=(
   api
   admin-web
   postgres
-  mongodb
   redis
   minio
   portainer
@@ -41,7 +39,6 @@ MANAGED_CONTAINERS=(
   fiers-api
   fiers-admin-web
   fiers-postgres
-  fiers-mongodb
   fiers-redis
   fiers-minio
   fiers-portainer

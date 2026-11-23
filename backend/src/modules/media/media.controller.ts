@@ -8,7 +8,6 @@ import {
   Res,
   BadRequestException,
   ForbiddenException,
-  CanActivate,
   UseGuards,
   UseInterceptors,
   UploadedFile,
@@ -21,18 +20,6 @@ import type { Request, Response } from 'express';
 import { MediaService } from './media.service';
 import { CurrentUser } from '../../common/decorators';
 import { PhoneVerifiedGuard } from '../../common/guards';
-
-/** Désactive l'ancien upload de pièces jointes quand les fonctionnalités legacy sont retirées. */
-class GardeFonctionnaliteMediaChat implements CanActivate {
-  canActivate(): boolean {
-    if (process.env.LEGACY_FEATURES_ENABLED === 'false') {
-      throw new NotFoundException(
-        'Cette fonctionnalité n’est plus disponible.',
-      );
-    }
-    return true;
-  }
-}
 
 @Controller('media')
 export class MediaController {
@@ -73,9 +60,7 @@ export class MediaController {
     return bucket === portfolioBucket || bucket === profilesBucket;
   }
 
-  private getBucket(
-    bucketKey: 'portfolio' | 'documents' | 'media' | 'profiles',
-  ): string {
+  private getBucket(bucketKey: 'portfolio' | 'documents' | 'profiles'): string {
     return (
       this.configService.get<string>(`minio.buckets.${bucketKey}`) || bucketKey
     );
@@ -149,18 +134,6 @@ export class MediaController {
     @Req() req: Request,
   ) {
     const bucket = this.getBucket('profiles');
-    return this.handleUpload(userId, bucket, file, req);
-  }
-
-  @Post('upload/chat')
-  @UseGuards(GardeFonctionnaliteMediaChat, AuthGuard('jwt'), PhoneVerifiedGuard)
-  @UseInterceptors(FileInterceptor('file'))
-  async uploadChatAttachment(
-    @CurrentUser('id') userId: string,
-    @UploadedFile() file: Express.Multer.File,
-    @Req() req: Request,
-  ) {
-    const bucket = this.getBucket('media');
     return this.handleUpload(userId, bucket, file, req);
   }
 

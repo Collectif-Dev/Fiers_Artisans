@@ -348,7 +348,6 @@ export class UsersService {
         rating_avg: profile.rating_avg,
         total_reviews: profile.total_reviews,
         is_available: profile.is_available,
-        is_subscription_active: profile.is_subscription_active,
         category_id: profile.category_id,
         subcategory_id: profile.subcategory_id,
         category: profile.category,
@@ -521,7 +520,6 @@ export class UsersService {
           'category_id',
           'subcategory_id',
           'is_available',
-          'is_subscription_active',
         ],
       });
 
@@ -537,7 +535,6 @@ export class UsersService {
           categoryId: artisanProfile.category_id,
           subcategoryId: artisanProfile.subcategory_id,
           isAvailable: artisanProfile.is_available,
-          isSubscriptionActive: artisanProfile.is_subscription_active,
           latitude: snapshot.latitude,
           longitude: snapshot.longitude,
           locationUpdatedAt: updatedAtIso,

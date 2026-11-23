@@ -108,9 +108,7 @@ async function bootstrap() {
     );
   }
 
-  const app = await NestFactory.create(AppModule, {
-    rawBody: true, // Pour la vérification HMAC du webhook Wave
-  });
+  const app = await NestFactory.create(AppModule);
   // Required behind reverse proxies (Nginx) so rate limiting sees real client IP.
   const httpAdapter = app.getHttpAdapter();
   const httpServer = httpAdapter.getInstance() as {

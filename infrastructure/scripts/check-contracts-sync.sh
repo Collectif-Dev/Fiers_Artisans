@@ -1,4 +1,4 @@
-# !/usr/bin/env bash
+#!/usr/bin/env bash
 # Verifie la synchronisation des contrats entre backend, Flutter et admin-web.
 #
 # Controles pragmatiques avant MR:

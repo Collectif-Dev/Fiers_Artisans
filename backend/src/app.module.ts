@@ -1,9 +1,8 @@
-import { Module, Type } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'node:path';
-import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AdminRealtimeModule } from './common/realtime/admin-realtime.module';
@@ -12,11 +11,9 @@ import { AdminRealtimeModule } from './common/realtime/admin-realtime.module';
 import {
   appConfig,
   databasePostgresConfig,
-  databaseMongoConfig,
   redisConfig,
   jwtConfig,
   whatsappConfig,
-  waveConfig,
   minioConfig,
 } from './config';
 
@@ -35,42 +32,8 @@ import { AdminModule } from './modules/admin/admin.module';
 import { HealthModule } from './modules/health/health.module';
 import { DevModule } from './modules/dev/dev.module';
 
-// Les anciennes APK restent compatibles tant que cette option est active.
-// La désactivation intervient uniquement après mesure d'adoption et validation
-// humaine : elle retire les routes héritées et la connexion MongoDB du processus.
-const fonctionnalitesHeriteesActives =
-  process.env.LEGACY_FEATURES_ENABLED !== 'false';
-const cheminsMigrations = fonctionnalitesHeriteesActives
-  ? [join(__dirname, 'database/migrations/*{.js,.ts}')]
-  : [
-      join(
-        __dirname,
-        'database/migrations/CreatePersistedContentTables*{.js,.ts}',
-      ),
-    ];
-const chargerModuleHerite = (
-  chemin: string,
-  nomExport: string,
-): Type<unknown> => {
-  // Le chargement dynamique évite l'enregistrement TypeORM quand la bascule est désactivée.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const exportsDuModule = require(chemin) as Record<string, Type<unknown>>;
-  return exportsDuModule[nomExport];
-};
-const modulesHerites: Type<unknown>[] = fonctionnalitesHeriteesActives
-  ? [
-      chargerModuleHerite(
-        './modules/subscription/subscription.module',
-        'SubscriptionModule',
-      ),
-      chargerModuleHerite('./modules/chat/chat.module', 'ChatModule'),
-      chargerModuleHerite(
-        './modules/payment-manual/payment-manual.module',
-        'PaymentManualModule',
-      ),
-    ]
-  : [];
-const configurationsCommunes = [
+const cheminsMigrations = [join(__dirname, 'database/migrations/*{.js,.ts}')];
+const configurations = [
   appConfig,
   databasePostgresConfig,
   redisConfig,
@@ -78,9 +41,6 @@ const configurationsCommunes = [
   whatsappConfig,
   minioConfig,
 ];
-const configurationsHeritees = fonctionnalitesHeriteesActives
-  ? [databaseMongoConfig, waveConfig]
-  : [];
 
 @Module({
   imports: [
@@ -89,7 +49,7 @@ const configurationsHeritees = fonctionnalitesHeriteesActives
     // ── Configuration ─────────────────────────────────────────────
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [...configurationsCommunes, ...configurationsHeritees],
+      load: configurations,
       envFilePath: ['../.env'],
     }),
 
@@ -112,19 +72,6 @@ const configurationsHeritees = fonctionnalitesHeriteesActives
       }),
     }),
 
-    // ── MongoDB transitoire pour les anciennes fonctionnalités ───
-    ...(fonctionnalitesHeriteesActives
-      ? [
-          MongooseModule.forRootAsync({
-            imports: [ConfigModule],
-            inject: [ConfigService],
-            useFactory: (configService: ConfigService) => ({
-              uri: configService.get<string>('database.mongo.uri'),
-            }),
-          }),
-        ]
-      : []),
-
     // ── Rate Limiting ─────────────────────────────────────────────
     ThrottlerModule.forRoot([
       {
@@ -144,7 +91,6 @@ const configurationsHeritees = fonctionnalitesHeriteesActives
     CategoriesModule,
     PortfolioModule,
     SearchModule,
-    ...modulesHerites,
     NotificationsModule,
     ReviewsModule,
     MediaModule,
