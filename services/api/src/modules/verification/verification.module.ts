@@ -1,23 +1,23 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { VerificationService } from './verification.service';
-import { VerificationController } from './verification.controller';
-import { VerificationDocument } from './entities/verification-document.entity';
-import { VerificationDocumentPage } from './entities/verification-document-page.entity';
+import { ServiceVerification } from './verification.service';
+import { ControleurVerification } from './verification.controller';
+import { DocumentVerification } from './entities/verification-document.entity';
+import { PageDocumentVerification } from './entities/verification-document-page.entity';
 import { Utilisateur } from '../users/entities/user.entity';
 import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      VerificationDocument,
-      VerificationDocumentPage,
+      DocumentVerification,
+      PageDocumentVerification,
       Utilisateur,
     ]),
     NotificationsModule,
   ],
-  controllers: [VerificationController],
-  providers: [VerificationService],
-  exports: [VerificationService],
+  controllers: [ControleurVerification],
+  providers: [ServiceVerification],
+  exports: [ServiceVerification],
 })
-export class VerificationModule {}
+export class ModuleVerification {}

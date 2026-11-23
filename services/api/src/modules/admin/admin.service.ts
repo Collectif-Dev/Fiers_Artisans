@@ -5,9 +5,9 @@ import { Utilisateur } from '../users/entities/user.entity';
 import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { ProfilClient } from '../users/entities/client-profile.entity';
 import { Avis } from '../avis/entities/avis.entity';
-import { VerificationService } from '../verification/verification.service';
+import { ServiceVerification } from '../verification/verification.service';
 import { AnalyticsService } from '../analytics/analytics.service';
-import { ReviewDocumentDto } from '../verification/dto/review-document.dto';
+import { ExaminerDocumentDto } from '../verification/dto/review-document.dto';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 import { NotificationsService } from '../notifications/notifications.service';
 
@@ -22,7 +22,7 @@ export class AdminService {
     private readonly clientProfileRepository: Repository<ProfilClient>,
     @InjectRepository(Avis)
     private readonly avisRepository: Repository<Avis>,
-    private readonly verificationService: VerificationService,
+    private readonly verificationService: ServiceVerification,
     private readonly analyticsService: AnalyticsService,
     private readonly adminRealtimeService: AdminRealtimeService,
     private readonly notificationsService: NotificationsService,
@@ -70,7 +70,11 @@ export class AdminService {
     );
   }
 
-  async reviewDocument(docId: string, adminId: string, dto: ReviewDocumentDto) {
+  async reviewDocument(
+    docId: string,
+    adminId: string,
+    dto: ExaminerDocumentDto,
+  ) {
     return this.verificationService.reviewDocument(docId, adminId, dto);
   }
 

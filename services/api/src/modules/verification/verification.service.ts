@@ -9,17 +9,17 @@ import { Repository, In } from 'typeorm';
 import { Subject, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
-  VerificationDocument,
+  DocumentVerification,
   DocumentType,
   DocumentStatus,
 } from './entities/verification-document.entity';
 import {
-  VerificationDocumentPage,
+  PageDocumentVerification,
   PageRole,
 } from './entities/verification-document-page.entity';
 import { Utilisateur, VerificationStatus } from '../users/entities/user.entity';
-import { SubmitDocumentDto } from './dto/submit-document.dto';
-import { ReviewDocumentDto } from './dto/review-document.dto';
+import { SoumettreDocumentDto } from './dto/submit-document.dto';
+import { ExaminerDocumentDto } from './dto/review-document.dto';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 
@@ -31,12 +31,12 @@ const DIPLOMA_TYPES = [
 ];
 
 @Injectable()
-export class VerificationService {
+export class ServiceVerification {
   constructor(
-    @InjectRepository(VerificationDocument)
-    private readonly docRepository: Repository<VerificationDocument>,
-    @InjectRepository(VerificationDocumentPage)
-    private readonly pageRepository: Repository<VerificationDocumentPage>,
+    @InjectRepository(DocumentVerification)
+    private readonly docRepository: Repository<DocumentVerification>,
+    @InjectRepository(PageDocumentVerification)
+    private readonly pageRepository: Repository<PageDocumentVerification>,
     @InjectRepository(Utilisateur)
     private readonly userRepository: Repository<Utilisateur>,
     private readonly notificationsService: NotificationsService,
@@ -91,8 +91,8 @@ export class VerificationService {
 
   async submitDocument(
     userId: string,
-    dto: SubmitDocumentDto,
-  ): Promise<VerificationDocument> {
+    dto: SoumettreDocumentDto,
+  ): Promise<DocumentVerification> {
     // Prevent duplicate PENDING submissions within the same family
     await this.guardDuplicatePending(userId, dto.document_type);
 
@@ -130,7 +130,7 @@ export class VerificationService {
       return this.docRepository.findOne({
         where: { id: saved.id },
         relations: ['pages'],
-      }) as Promise<VerificationDocument>;
+      }) as Promise<DocumentVerification>;
     }
 
     if (!files?.length) {
@@ -171,7 +171,7 @@ export class VerificationService {
     return this.docRepository.findOne({
       where: { id: saved.id },
       relations: ['pages'],
-    }) as Promise<VerificationDocument>;
+    }) as Promise<DocumentVerification>;
   }
 
   /**
@@ -297,8 +297,8 @@ export class VerificationService {
   async reviewDocument(
     docId: string,
     adminId: string,
-    dto: ReviewDocumentDto,
-  ): Promise<VerificationDocument> {
+    dto: ExaminerDocumentDto,
+  ): Promise<DocumentVerification> {
     const doc = await this.docRepository.findOne({
       where: { id: docId },
       relations: ['user', 'pages'],

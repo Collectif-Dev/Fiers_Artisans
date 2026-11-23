@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 import { ProfilArtisan } from './artisan-profile.entity';
 import { ProfilClient } from './client-profile.entity';
-import { VerificationDocument } from '../../verification/entities/verification-document.entity';
+import { DocumentVerification } from '../../verification/entities/verification-document.entity';
 
 export enum UserRole {
   ARTISAN = 'ARTISAN',
@@ -94,6 +94,6 @@ export class Utilisateur {
   @OneToOne(() => ProfilClient, (profile) => profile.user, { nullable: true })
   client_profile: ProfilClient;
 
-  @OneToMany(() => VerificationDocument, (doc) => doc.user)
-  verification_documents: VerificationDocument[];
+  @OneToMany(() => DocumentVerification, (doc) => doc.user)
+  verification_documents: DocumentVerification[];
 }

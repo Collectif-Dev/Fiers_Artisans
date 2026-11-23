@@ -11,8 +11,8 @@ import {
 } from '../../modules/users/entities/user.entity';
 import { ProfilArtisan } from '../../modules/users/entities/artisan-profile.entity';
 import { ProfilClient } from '../../modules/users/entities/client-profile.entity';
-import { VerificationDocument } from '../../modules/verification/entities/verification-document.entity';
-import { VerificationDocumentPage } from '../../modules/verification/entities/verification-document-page.entity';
+import { DocumentVerification } from '../../modules/verification/entities/verification-document.entity';
+import { PageDocumentVerification } from '../../modules/verification/entities/verification-document-page.entity';
 import { Avis } from '../../modules/avis/entities/avis.entity';
 import {
   isLocalPhoneNumber,
@@ -37,8 +37,8 @@ async function run() {
       Utilisateur,
       ProfilArtisan,
       ProfilClient,
-      VerificationDocument,
-      VerificationDocumentPage,
+      DocumentVerification,
+      PageDocumentVerification,
       Avis,
     ],
   });

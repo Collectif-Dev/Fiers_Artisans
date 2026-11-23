@@ -12,11 +12,11 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AdminService } from './admin.service';
-import { VerificationService } from '../verification/verification.service';
+import { ServiceVerification } from '../verification/verification.service';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 import { CurrentUser, Roles } from '../../common/decorators';
 import { RolesGuard } from '../../common/guards';
-import { ReviewDocumentDto } from '../verification/dto/review-document.dto';
+import { ExaminerDocumentDto } from '../verification/dto/review-document.dto';
 import type { Observable } from 'rxjs';
 
 @Controller('admin')
@@ -25,7 +25,7 @@ import type { Observable } from 'rxjs';
 export class AdminController {
   constructor(
     private readonly adminService: AdminService,
-    private readonly verificationService: VerificationService,
+    private readonly verificationService: ServiceVerification,
     private readonly adminRealtimeService: AdminRealtimeService,
   ) {}
 
@@ -46,7 +46,7 @@ export class AdminController {
   reviewDocument(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser('id') adminId: string,
-    @Body() dto: ReviewDocumentDto,
+    @Body() dto: ExaminerDocumentDto,
   ) {
     return this.adminService.reviewDocument(id, adminId, dto);
   }

@@ -20,7 +20,7 @@ import {
 // Modules
 import { ModuleAuthentification } from './modules/auth/auth.module';
 import { ModuleUtilisateurs } from './modules/users/users.module';
-import { VerificationModule } from './modules/verification/verification.module';
+import { ModuleVerification } from './modules/verification/verification.module';
 import { CategorieModule } from './modules/categories/categories.module';
 import { ModulePortfolio } from './modules/portfolio/portfolio.module';
 import { RechercheModule } from './modules/recherche/recherche.module';
@@ -87,7 +87,7 @@ const configurations = [
     HealthModule,
     ModuleAuthentification,
     ModuleUtilisateurs,
-    VerificationModule,
+    ModuleVerification,
     CategorieModule,
     ModulePortfolio,
     RechercheModule,

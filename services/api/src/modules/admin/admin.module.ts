@@ -6,14 +6,14 @@ import { Utilisateur } from '../users/entities/user.entity';
 import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { ProfilClient } from '../users/entities/client-profile.entity';
 import { Avis } from '../avis/entities/avis.entity';
-import { VerificationModule } from '../verification/verification.module';
+import { ModuleVerification } from '../verification/verification.module';
 import { AnalyticsModule } from '../analytics/analytics.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Utilisateur, ProfilArtisan, ProfilClient, Avis]),
-    VerificationModule,
+    ModuleVerification,
     AnalyticsModule,
     NotificationsModule,
   ],

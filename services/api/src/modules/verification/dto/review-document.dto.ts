@@ -1,12 +1,12 @@
 import { IsEnum, IsNotEmpty, IsString, ValidateIf } from 'class-validator';
 import { DocumentStatus } from '../entities/verification-document.entity';
 
-export class ReviewDocumentDto {
+export class ExaminerDocumentDto {
   @IsEnum([DocumentStatus.APPROVED, DocumentStatus.REJECTED])
   status: DocumentStatus;
 
   @ValidateIf(
-    (document: ReviewDocumentDto) =>
+    (document: ExaminerDocumentDto) =>
       document.status === DocumentStatus.REJECTED,
   )
   @IsNotEmpty({ message: 'Le motif de rejet est obligatoire.' })

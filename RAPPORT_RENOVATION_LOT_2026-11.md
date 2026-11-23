@@ -113,6 +113,11 @@ imprimés.
   utilisés par les entités et les consommateurs backend. Les chemins de fichiers
   restent stables, et les tables, colonnes, relations, enum, routes et payloads
   publics ne changent pas.
+- Francisation interne de la vérification : `ServiceVerification`,
+  `ControleurVerification`, `ModuleVerification`, `DocumentVerification`,
+  `PageDocumentVerification` et les DTO internes remplacent les anciens
+  symboles anglais. Les enum et champs JSON de documents restent les contrats
+  de frontière utilisés par mobile et administration.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -150,6 +155,11 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
   lint, synchronisation des contrats, healthcheck HTTP 200, catégories HTTP 200,
   connexion factice HTTP 401 et démarrage Docker sain après le renommage de
   `Utilisateur`, `ProfilArtisan`, `ProfilClient` et `ArtisanFavori`.
+- Francisation vérification : 5 tests unitaires, 8 tests E2E, build, lint,
+  synchronisation des contrats, healthcheck HTTP 200, `/verification/status`
+  protégé en HTTP 401 et démarrage Docker sain après le renommage des services,
+  contrôleurs, module, entités et DTO internes. Aucun ancien symbole interne de
+  vérification ne subsiste dans le backend.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

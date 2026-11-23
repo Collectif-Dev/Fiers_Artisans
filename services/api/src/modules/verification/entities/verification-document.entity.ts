@@ -9,7 +9,7 @@ import {
   Index,
 } from 'typeorm';
 import { Utilisateur } from '../../users/entities/user.entity';
-import { VerificationDocumentPage } from './verification-document-page.entity';
+import { PageDocumentVerification } from './verification-document-page.entity';
 
 export enum DocumentType {
   CNI = 'CNI',
@@ -28,7 +28,7 @@ export enum DocumentStatus {
 @Index('IDX_VERIFICATION_STATUS_SUBMITTED_AT', ['status', 'submitted_at'])
 @Index('IDX_VERIFICATION_USER_STATUS', ['user_id', 'status'])
 @Entity('verification_documents')
-export class VerificationDocument {
+export class DocumentVerification {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -48,11 +48,11 @@ export class VerificationDocument {
   @Column({ nullable: true })
   object_key: string;
 
-  @OneToMany(() => VerificationDocumentPage, (page) => page.document, {
+  @OneToMany(() => PageDocumentVerification, (page) => page.document, {
     cascade: true,
     eager: true,
   })
-  pages: VerificationDocumentPage[];
+  pages: PageDocumentVerification[];
 
   @Column({
     type: 'enum',

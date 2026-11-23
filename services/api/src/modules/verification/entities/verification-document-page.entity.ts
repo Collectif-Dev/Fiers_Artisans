@@ -6,7 +6,7 @@ import {
   JoinColumn,
   CreateDateColumn,
 } from 'typeorm';
-import { VerificationDocument } from './verification-document.entity';
+import { DocumentVerification } from './verification-document.entity';
 
 export enum PageRole {
   FRONT = 'FRONT',
@@ -16,15 +16,15 @@ export enum PageRole {
 }
 
 @Entity('verification_document_pages')
-export class VerificationDocumentPage {
+export class PageDocumentVerification {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => VerificationDocument, (doc) => doc.pages, {
+  @ManyToOne(() => DocumentVerification, (doc) => doc.pages, {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'document_id' })
-  document: VerificationDocument;
+  document: DocumentVerification;
 
   @Column()
   document_id: string;

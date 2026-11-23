@@ -12,7 +12,7 @@ import { Type } from 'class-transformer';
 import { DocumentType } from '../entities/verification-document.entity';
 import { PageRole } from '../entities/verification-document-page.entity';
 
-export class DocumentFileDto {
+export class FichierDocumentDto {
   @IsString()
   file_url: string;
 
@@ -29,7 +29,7 @@ export class DocumentFileDto {
   page_order?: number;
 }
 
-export class SubmitDocumentDto {
+export class SoumettreDocumentDto {
   @IsEnum(DocumentType)
   document_type: DocumentType;
 
@@ -40,7 +40,7 @@ export class SubmitDocumentDto {
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => DocumentFileDto)
+  @Type(() => FichierDocumentDto)
   @ArrayMinSize(1)
-  files?: DocumentFileDto[];
+  files?: FichierDocumentDto[];
 }
