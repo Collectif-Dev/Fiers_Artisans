@@ -73,7 +73,7 @@ POSTGRES_PORT=55432 \
 POSTGRES_USER="$STAGING_POSTGRES_USER" \
 POSTGRES_PASSWORD="$STAGING_POSTGRES_PASSWORD" \
 POSTGRES_DB="$STAGING_POSTGRES_DB" \
-mise exec -- node backend/scripts/migrer-mongo-vers-postgres.cjs
+mise exec -- node services/api/scripts/migrer-mongo-vers-postgres.cjs
 ```
 
 La sortie doit comparer `source`, `inserted` et `target` pour les quatre

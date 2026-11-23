@@ -10,7 +10,7 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ../backend/src:/app/src
+      - ../services/api/src:/app/src
     environment:
       - NODE_ENV=development
       - MINIO_PUBLIC_ENDPOINT=${MINIO_PUBLIC_ENDPOINT:-localhost}
@@ -29,7 +29,7 @@ services:
     ports:
       - "3002:3002"
     volumes:
-      - ../admin-web:/app
+      - ../applications/administration:/app
       - /app/node_modules
       - /app/.next
     environment:

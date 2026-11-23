@@ -129,11 +129,11 @@ Il est interdit de confondre :
 
 Cette politique s'applique a l'ensemble du depot et a toutes ses briques :
 
-- `backend/`
+- `services/api/`
   API NestJS, modules metier, auth, OTP, verification, abonnement, paiements, chat, notifications, analytics, media, admin
-- `admin-web/`
+- `applications/administration/`
   Frontend Next.js d'administration, pages dashboard, workflows de moderation, analytics, logs, auth admin
-- `Fiers Artisans/`
+- `applications/mobile/`
   Application Flutter mobile client/artisan, routing, state management, UX, chat, verification, subscription, notifications
 - `infrastructure/`
   Docker Compose, Nginx, scripts, monitoring, base de donnees, reseau, reverse proxy
@@ -839,7 +839,7 @@ Ordre logique :
 Pour une modification backend, executer selon le scope :
 
 ```bash
-cd backend
+cd services/api
 npm run build
 npm run test
 ```
@@ -847,7 +847,7 @@ npm run test
 Executer aussi si applicable :
 
 ```bash
-cd backend
+cd services/api
 npm run test:e2e
 ```
 
@@ -863,20 +863,20 @@ Cas ou `test:e2e` doit etre privilegie si possible :
 
 ### Admin Web
 
-Pour une modification `admin-web/`, executer au minimum :
+Pour une modification `applications/administration/`, executer au minimum :
 
 ```bash
-cd admin-web
+cd applications/administration
 npm run lint
 npm run build
 ```
 
 ### Flutter
 
-Pour une modification `Fiers Artisans/`, executer au minimum :
+Pour une modification `applications/mobile/`, executer au minimum :
 
 ```bash
-cd "Fiers Artisans"
+cd applications/mobile
 flutter analyze
 flutter test
 ```

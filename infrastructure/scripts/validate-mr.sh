@@ -39,23 +39,23 @@ require_node_modules() {
 
 run_check "Contrats multi-couches" "$SCRIPT_DIR/check-contracts-sync.sh"
 
-if require_node_modules "backend"; then
-  run_check "Backend tests unitaires" bash -lc "cd backend && npm run test -- --runInBand"
-  run_check "Backend build" bash -lc "cd backend && npm run build"
+if require_node_modules "services/api"; then
+  run_check "Backend tests unitaires" bash -lc "cd services/api && npm run test -- --runInBand"
+  run_check "Backend build" bash -lc "cd services/api && npm run build"
 else
   failures=$((failures + 1))
 fi
 
-if require_node_modules "admin-web"; then
-  run_check "Admin-web lint" bash -lc "cd admin-web && npm run lint"
-  run_check "Admin-web build" bash -lc "cd admin-web && npm run build"
+if require_node_modules "applications/administration"; then
+  run_check "Admin-web lint" bash -lc "cd applications/administration && npm run lint"
+  run_check "Admin-web build" bash -lc "cd applications/administration && npm run build"
 else
   failures=$((failures + 1))
 fi
 
 if command -v flutter >/dev/null 2>&1; then
-  run_check "Flutter analyze" bash -lc "cd 'Fiers Artisans' && flutter analyze"
-  run_check "Flutter tests" bash -lc "cd 'Fiers Artisans' && flutter test"
+  run_check "Flutter analyze" bash -lc "cd applications/mobile && flutter analyze"
+  run_check "Flutter tests" bash -lc "cd applications/mobile && flutter test"
 else
   echo
   echo "Flutter non disponible dans PATH. Installez Flutter ou lancez les tests mobile sur une machine equipee."

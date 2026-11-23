@@ -39,6 +39,10 @@ car il appartient à un parcours encore présent dans l'application.
 - Conservation du script MongoDB -> PostgreSQL uniquement comme outil de
   migration isolé. La dépendance `mongoose` est limitée aux outils de
   développement et ne fait plus partie des dépendances runtime de l'API.
+- Centralisation mécanique réalisée selon la cible : `services/api`,
+  `applications/administration` et `applications/mobile`. Les chemins Docker,
+  scripts de validation, documentation et variables d'environnement ont été
+  mis à jour sans dupliquer les sources.
 
 ## Preuve de migration disponible
 
@@ -77,6 +81,7 @@ lue, déplacée ou supprimée.
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |
 | Navigateur | Administration | Écran français et erreur d'identifiants fictifs vérifiés |
 | Navigateur | Flutter Web | Libellés français et absence d'erreur PIN initiale vérifiés |
+| Centralisation | Compose avec les nouveaux contextes et bind-mounts | Configuration valide ; conteneurs recréés avec les images présentes et sains |
 | Git | `git diff --check` | Passé |
 
 Le build Flutter Web standard avec le dry-run WASM a été interrompu pour éviter
@@ -95,6 +100,7 @@ performances du poste.
 | Routes chat / paiement / abonnement | Présentes | Absentes ; 404 contrôlé |
 | Dépendances Mongo runtime de l'API | Présentes | Supprimées |
 | Critère de visibilité lié à un abonnement | Présent | Supprimé |
+| Racines applicatives | `backend`, `admin-web`, `Fiers Artisans` | `services/api`, `applications/administration`, `applications/mobile` |
 
 Les mesures de lignes, branches et fichiers seront recalculées avec le diff
 final avant le commit afin de ne pas mélanger les rapports historiques et le
@@ -102,8 +108,9 @@ lot courant.
 
 ## Actions restantes
 
-1. Relancer le contrôle final backend, administration, Flutter, contrats,
-   Compose, audits de dépendances et diff Git.
+1. Franciser progressivement les noms internes par domaine, sans renommer
+   brutalement les contrats ou les symboles imposés par NestJS, Next.js et
+   Flutter.
 2. Si une sauvegarde MongoDB réelle existe encore, la restaurer dans le staging
    jetable et comparer les identifiants avant toute contraction de schéma. Sans
    sauvegarde réelle, conserver le script de migration et ne pas supprimer de

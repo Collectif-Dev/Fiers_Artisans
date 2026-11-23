@@ -21,7 +21,7 @@ services:
   # ── Backend API NestJS ─────────────────────────────────────────────
   api:
     build:
-      context: ../backend
+      context: ../services/api
       dockerfile: Dockerfile
       target: production
     container_name: fiers-api
@@ -61,7 +61,7 @@ services:
   # ── Admin Web (Next.js) ────────────────────────────────────────────
   admin-web:
     build:
-      context: ../admin-web
+      context: ../applications/administration
       dockerfile: Dockerfile
       target: production
     container_name: fiers-admin-web

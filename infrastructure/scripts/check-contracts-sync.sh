@@ -15,14 +15,14 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 cd "$ROOT_DIR"
 
-BACKEND_SRC="${ROOT_DIR}/backend/src"
+BACKEND_SRC="${ROOT_DIR}/services/api/src"
 BACKEND_MODULES="${BACKEND_SRC}/modules"
-FLUTTER_LIB="${ROOT_DIR}/Fiers Artisans/lib"
+FLUTTER_LIB="${ROOT_DIR}/applications/mobile/lib"
 FLUTTER_MODELS="${FLUTTER_LIB}/data/models"
 FLUTTER_REPOS="${FLUTTER_LIB}/data/repositories"
 FLUTTER_ENDPOINTS="${FLUTTER_LIB}/core/network/api_endpoints.dart"
-ADMIN_TYPES="${ROOT_DIR}/admin-web/src/types/index.ts"
-ADMIN_API="${ROOT_DIR}/admin-web/src/lib/api.ts"
+ADMIN_TYPES="${ROOT_DIR}/applications/administration/src/types/index.ts"
+ADMIN_API="${ROOT_DIR}/applications/administration/src/lib/api.ts"
 
 issues=0
 
@@ -176,19 +176,19 @@ check_backend_handler() {
 echo "Verification des contrats multi-couches..."
 
 if [[ ! -f "${ADMIN_TYPES}" ]]; then
-  fail "Fichier admin-web manquant: admin-web/src/types/index.ts"
+  fail "Fichier administration manquant: applications/administration/src/types/index.ts"
 fi
 
 if [[ ! -d "${FLUTTER_MODELS}" ]]; then
-  fail "Repertoire Flutter manquant: Fiers Artisans/lib/data/models"
+  fail "Repertoire mobile manquant: applications/mobile/lib/data/models"
 fi
 
 if [[ ! -f "${FLUTTER_ENDPOINTS}" ]]; then
-  fail "Fichier Flutter manquant: Fiers Artisans/lib/core/network/api_endpoints.dart"
+  fail "Fichier mobile manquant: applications/mobile/lib/core/network/api_endpoints.dart"
 fi
 
 if [[ ! -f "${ADMIN_API}" ]]; then
-  fail "Fichier admin-web manquant: admin-web/src/lib/api.ts"
+  fail "Fichier administration manquant: applications/administration/src/lib/api.ts"
 fi
 
 section "Modules metier"
@@ -200,14 +200,14 @@ for spec in "${MODULE_SPECS[@]}"; do
 
   backend_dir="${BACKEND_MODULES}/${module}"
   if [[ ! -d "${backend_dir}" ]]; then
-    fail "Module backend absent: backend/src/modules/${module}"
+    fail "Module API absent: services/api/src/modules/${module}"
     continue
   fi
 
   dto_count="$(find "${backend_dir}" -name '*.dto.ts' 2>/dev/null | wc -l | tr -d ' ')"
   echo "Backend DTOs: ${dto_count}"
   if [[ "${dto_count}" -eq 0 ]]; then
-    warn "Aucun DTO trouve dans backend/src/modules/${module}"
+    warn "Aucun DTO trouve dans services/api/src/modules/${module}"
   fi
 
   if [[ -z "${flutter_spec// /}" ]]; then
@@ -219,7 +219,7 @@ for spec in "${MODULE_SPECS[@]}"; do
       if [[ -f "${flutter_path}" ]]; then
         echo "OK Flutter: ${flutter_file}"
       else
-        fail "Modele Flutter manquant: Fiers Artisans/lib/data/models/${flutter_file}"
+        fail "Modele mobile manquant: applications/mobile/lib/data/models/${flutter_file}"
       fi
     done
   fi
@@ -233,7 +233,7 @@ for spec in "${MODULE_SPECS[@]}"; do
     if grep -q "export interface ${admin_type}" "${ADMIN_TYPES}"; then
       echo "OK Admin-web: ${admin_type}"
     else
-      fail "Type admin-web manquant: ${admin_type} (admin-web/src/types/index.ts)"
+      fail "Type administration manquant: ${admin_type} (applications/administration/src/types/index.ts)"
     fi
   done
 done
@@ -246,7 +246,7 @@ for spec in "${REPOSITORY_SPECS[@]}"; do
   if [[ -f "${repo_path}" ]]; then
     echo "OK Repository ${module}: ${repo_file}"
   else
-    fail "Repository Flutter manquant pour ${module}: Fiers Artisans/lib/data/repositories/${repo_file}"
+    fail "Repository mobile manquant pour ${module}: applications/mobile/lib/data/repositories/${repo_file}"
   fi
 done
 
@@ -265,7 +265,7 @@ for spec in "${ENUM_SPECS[@]}"; do
   echo "==> ${label} (${enum_name})"
 
   if [[ ! -f "${entity_file}" ]]; then
-    fail "Fichier enum backend absent: backend/src/modules/${backend_rel}"
+    fail "Fichier enum API absent: services/api/src/modules/${backend_rel}"
     continue
   fi
 
@@ -329,7 +329,7 @@ for retired_path in \
 done
 
 if rg -qi "subscription_provider|payment_manual_provider|ChatRealtimeService|chat_repository|manual_payment|subscription_repository|conversation_model|message_model|/subscription|/payments/manual|/chat/" \
-  "${ROOT_DIR}/admin-web/src" "${FLUTTER_LIB}"; then
+  "${ROOT_DIR}/applications/administration/src" "${FLUTTER_LIB}"; then
   fail "Une reference active a une fonctionnalite retiree subsiste dans l'UI mobile ou l'administration."
 else
   echo "OK aucune reference UI active aux paiements, abonnements ou chat"

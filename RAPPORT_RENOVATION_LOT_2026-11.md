@@ -76,14 +76,17 @@ imprimés.
 
 ## Fichiers principaux modifiés ou supprimés
 
-- `backend/src/app.module.ts`, `backend/src/main.ts` et les configurations
+- `services/api/src/app.module.ts`, `services/api/src/main.ts` et les configurations
   runtime ;
-- `backend/src/modules/users`, `search`, `media` et les événements realtime ;
+- `services/api/src/modules/users`, `search`, `media` et les événements realtime ;
 - les dossiers backend `chat`, `payment-manual` et `subscription` ;
 - les migrations SQL de paiement et le test E2E de paiement manuel ;
 - `infrastructure/docker-compose.yml`, les scripts de sauvegarde, nettoyage et
   reset, et la documentation Docker ;
 - le seed de développement PostgreSQL et la correction UX du champ PIN Flutter.
+- Déplacement mécanique des racines vers `services/api`,
+  `applications/administration` et `applications/mobile`, avec mise à jour des
+  contextes Compose, bind-mounts, scripts et guides opérationnels.
 
 Les fichiers Firebase, `.env`, certificats TLS et autres secrets restent hors
 du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
@@ -103,6 +106,10 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
 - Infrastructure : Compose moderne/dev valide, cinq services sains, healthcheck
   API HTTP 200, scripts shell syntaxiquement valides et `git diff --check`
   passé.
+- Centralisation : les conteneurs ont été recréés avec les images déjà présentes
+  et les nouveaux bind-mounts ; le rebuild complet a été tenté deux fois mais le
+  registre NPM a coupé la connexion (`ECONNRESET`) pendant `npm ci`. Cette étape
+  doit être rejouée lorsque le réseau du registre est stable.
 - API : endpoints retirés contrôlés en HTTP 404 ; aucune table locale de
   paiement, abonnement, chat ou message détectée.
 - UI/UX : administration affichée en français, échec de connexion fictif
@@ -124,6 +131,9 @@ aucune APK n'ont été installés ou produits.
 - L'historique Git accessible depuis `origin/develop` contient d'anciens
   secrets. Ils doivent être révoqués ou renouvelés avant push ; une réécriture
   d'historique ne sera pas lancée automatiquement.
+- Les noms internes de domaines restent partiellement en anglais. Leur
+  francisation doit continuer domaine par domaine, en conservant les contrats
+  externes imposés par les frameworks et les services.
 - Le script `reset_clean_environment.sh --execute` est destructif et n'a pas
   été lancé. Il exige un environnement de développement, une sauvegarde et une
   confirmation interactive `RESET-OK`.

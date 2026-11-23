@@ -101,17 +101,17 @@ SKIP_FILES = {".DS_Store"}
 
 # Critical files that MUST be in the fusion (validation list)
 CRITICAL_FILES = {
-    "backend/src/config/jwt.config.ts",
-    "backend/src/modules/auth/strategies/jwt-refresh.strategy.ts",
-    "backend/src/modules/search/search.service.ts",
+    "services/api/src/config/jwt.config.ts",
+    "services/api/src/modules/auth/strategies/jwt-refresh.strategy.ts",
+    "services/api/src/modules/search/search.service.ts",
     "infrastructure/docker-compose.yml",
     "infrastructure/docker-compose.portainer.yml",
-    "backend/src/main.ts",
-    "backend/src/modules/dev/dev-otp.controller.ts",
-    "backend/src/modules/users/map-visibility.gateway.ts",
-    "backend/src/modules/auth/auth.controller.ts",
-    "Fiers Artisans/lib/core/storage/secure_storage.dart",
-    "Fiers Artisans/lib/providers/auth_provider.dart",
+    "services/api/src/main.ts",
+    "services/api/src/modules/dev/dev-otp.controller.ts",
+    "services/api/src/modules/users/map-visibility.gateway.ts",
+    "services/api/src/modules/auth/auth.controller.ts",
+    "applications/mobile/lib/core/storage/secure_storage.dart",
+    "applications/mobile/lib/providers/auth_provider.dart",
     "taches_et_problemes/AUDIT_VERIFICATION_RESULTS.md",
 }
 
