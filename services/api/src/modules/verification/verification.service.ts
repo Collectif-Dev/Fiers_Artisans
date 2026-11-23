@@ -20,7 +20,7 @@ import {
 import { Utilisateur, VerificationStatus } from '../users/entities/user.entity';
 import { SoumettreDocumentDto } from './dto/submit-document.dto';
 import { ExaminerDocumentDto } from './dto/review-document.dto';
-import { NotificationsService } from '../notifications/notifications.service';
+import { ServiceNotifications } from '../notifications/notifications.service';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 
 const IDENTITY_TYPES = [DocumentType.CNI, DocumentType.PASSPORT];
@@ -39,7 +39,7 @@ export class ServiceVerification {
     private readonly pageRepository: Repository<PageDocumentVerification>,
     @InjectRepository(Utilisateur)
     private readonly userRepository: Repository<Utilisateur>,
-    private readonly notificationsService: NotificationsService,
+    private readonly notificationsService: ServiceNotifications,
     private readonly adminRealtimeService: AdminRealtimeService,
   ) {}
 

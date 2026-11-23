@@ -1,13 +1,13 @@
 import { Controller, Get, Put, Param, Query, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { NotificationsService } from './notifications.service';
+import { ServiceNotifications } from './notifications.service';
 import { CurrentUser } from '../../common/decorators';
 import { PhoneVerifiedGuard } from '../../common/guards';
 
 @Controller('notifications')
 @UseGuards(AuthGuard('jwt'), PhoneVerifiedGuard)
-export class NotificationsController {
-  constructor(private readonly notificationsService: NotificationsService) {}
+export class ControleurNotifications {
+  constructor(private readonly notificationsService: ServiceNotifications) {}
 
   @Get()
   getNotifications(

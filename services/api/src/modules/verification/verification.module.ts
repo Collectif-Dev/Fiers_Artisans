@@ -5,7 +5,7 @@ import { ControleurVerification } from './verification.controller';
 import { DocumentVerification } from './entities/verification-document.entity';
 import { PageDocumentVerification } from './entities/verification-document-page.entity';
 import { Utilisateur } from '../users/entities/user.entity';
-import { NotificationsModule } from '../notifications/notifications.module';
+import { ModuleNotifications } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -14,7 +14,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
       PageDocumentVerification,
       Utilisateur,
     ]),
-    NotificationsModule,
+    ModuleNotifications,
   ],
   controllers: [ControleurVerification],
   providers: [ServiceVerification],

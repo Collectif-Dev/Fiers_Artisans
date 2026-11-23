@@ -118,6 +118,10 @@ imprimés.
   `PageDocumentVerification` et les DTO internes remplacent les anciens
   symboles anglais. Les enum et champs JSON de documents restent les contrats
   de frontière utilisés par mobile et administration.
+- Francisation interne des notifications : `ServiceNotifications`,
+  `ControleurNotifications`, `ModuleNotifications` et `FournisseurFcm` remplacent
+  les symboles de service, contrôleur, module et fournisseur anglais. Les routes,
+  réponses et paramètres Firebase restent inchangés.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -160,6 +164,11 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
   protégé en HTTP 401 et démarrage Docker sain après le renommage des services,
   contrôleurs, module, entités et DTO internes. Aucun ancien symbole interne de
   vérification ne subsiste dans le backend.
+- Francisation notifications : 5 tests unitaires, 8 tests E2E, build, lint,
+  synchronisation des contrats, healthcheck HTTP 200, `/notifications` protégé
+  en HTTP 401 et démarrage Docker sain après le renommage des services,
+  contrôleur, module et fournisseur FCM. L'absence de credentials FCM est
+  signalée comme désactivation contrôlée, sans secret imprimé.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

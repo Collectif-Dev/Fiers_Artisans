@@ -11,7 +11,7 @@ import { ProfilClient } from '../users/entities/client-profile.entity';
 import { CreerAvisDto } from './dto/creer-avis.dto';
 import { RepondreAvisDto } from './dto/repondre-avis.dto';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import { ServiceNotifications } from '../notifications/notifications.service';
 
 @Injectable()
 export class AvisService {
@@ -23,7 +23,7 @@ export class AvisService {
     @InjectRepository(ProfilClient)
     private readonly clientProfileRepository: Repository<ProfilClient>,
     private readonly adminRealtimeService: AdminRealtimeService,
-    private readonly notificationsService: NotificationsService,
+    private readonly notificationsService: ServiceNotifications,
   ) {}
 
   async create(userId: string, dto: CreerAvisDto): Promise<Avis> {

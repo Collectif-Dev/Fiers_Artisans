@@ -3,14 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import { initializeApp, cert } from 'firebase-admin';
 import { getMessaging } from 'firebase-admin/messaging';
 
-type PushSendOptions = {
+type OptionsEnvoiNotification = {
   badgeCount?: number;
   androidNotificationCount?: number;
 };
 
 @Injectable()
-export class FcmProvider implements OnModuleInit {
-  private readonly logger = new Logger(FcmProvider.name);
+export class FournisseurFcm implements OnModuleInit {
+  private readonly logger = new Logger(FournisseurFcm.name);
   private initialized = false;
 
   constructor(private readonly configService: ConfigService) {}
@@ -47,7 +47,7 @@ export class FcmProvider implements OnModuleInit {
     title: string,
     body: string,
     data?: Record<string, string>,
-    options?: PushSendOptions,
+    options?: OptionsEnvoiNotification,
   ): Promise<boolean> {
     if (!this.initialized || !fcmToken) return false;
 

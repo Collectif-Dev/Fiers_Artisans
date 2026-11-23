@@ -9,7 +9,7 @@ import { ServiceVerification } from '../verification/verification.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { ExaminerDocumentDto } from '../verification/dto/review-document.dto';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import { ServiceNotifications } from '../notifications/notifications.service';
 
 @Injectable()
 export class AdminService {
@@ -25,7 +25,7 @@ export class AdminService {
     private readonly verificationService: ServiceVerification,
     private readonly analyticsService: AnalyticsService,
     private readonly adminRealtimeService: AdminRealtimeService,
-    private readonly notificationsService: NotificationsService,
+    private readonly notificationsService: ServiceNotifications,
   ) {}
 
   async getDashboardStats() {

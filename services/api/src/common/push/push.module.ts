@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { FcmProvider } from '../../modules/notifications/providers/fcm.provider';
+import { FournisseurFcm } from '../../modules/notifications/providers/fcm.provider';
 
 @Module({
-  providers: [FcmProvider],
-  exports: [FcmProvider],
+  providers: [FournisseurFcm],
+  exports: [FournisseurFcm],
 })
 export class PushModule {}

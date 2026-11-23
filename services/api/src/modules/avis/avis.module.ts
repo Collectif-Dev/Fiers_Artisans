@@ -6,12 +6,12 @@ import { Avis } from './entities/avis.entity';
 import { ProfilArtisan } from '../users/entities/artisan-profile.entity';
 import { ProfilClient } from '../users/entities/client-profile.entity';
 import { Utilisateur } from '../users/entities/user.entity';
-import { NotificationsModule } from '../notifications/notifications.module';
+import { ModuleNotifications } from '../notifications/notifications.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Avis, ProfilArtisan, ProfilClient, Utilisateur]),
-    NotificationsModule,
+    ModuleNotifications,
   ],
   controllers: [AvisController, AvisArtisanController],
   providers: [AvisService],

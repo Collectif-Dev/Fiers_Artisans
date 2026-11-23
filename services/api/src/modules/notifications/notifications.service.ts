@@ -3,19 +3,19 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import { Repository } from 'typeorm';
 import { Notification } from './entities/notification.entity';
-import { FcmProvider } from './providers/fcm.provider';
+import { FournisseurFcm } from './providers/fcm.provider';
 import { Utilisateur } from '../users/entities/user.entity';
 
 @Injectable()
-export class NotificationsService {
-  private readonly logger = new Logger(NotificationsService.name);
+export class ServiceNotifications {
+  private readonly logger = new Logger(ServiceNotifications.name);
 
   constructor(
     @InjectRepository(Notification)
     private readonly notificationRepository: Repository<Notification>,
     @InjectRepository(Utilisateur)
     private readonly userRepository: Repository<Utilisateur>,
-    private readonly fcmProvider: FcmProvider,
+    private readonly fcmProvider: FournisseurFcm,
   ) {}
 
   async create(data: {

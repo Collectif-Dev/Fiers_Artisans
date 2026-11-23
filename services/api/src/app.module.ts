@@ -24,7 +24,7 @@ import { ModuleVerification } from './modules/verification/verification.module';
 import { CategorieModule } from './modules/categories/categories.module';
 import { ModulePortfolio } from './modules/portfolio/portfolio.module';
 import { RechercheModule } from './modules/recherche/recherche.module';
-import { NotificationsModule } from './modules/notifications/notifications.module';
+import { ModuleNotifications } from './modules/notifications/notifications.module';
 import { AvisModule } from './modules/avis/avis.module';
 import { MediaModule } from './modules/media/media.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
@@ -91,7 +91,7 @@ const configurations = [
     CategorieModule,
     ModulePortfolio,
     RechercheModule,
-    NotificationsModule,
+    ModuleNotifications,
     AvisModule,
     MediaModule,
     AnalyticsModule,

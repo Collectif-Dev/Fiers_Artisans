@@ -8,14 +8,14 @@ import { ProfilClient } from '../users/entities/client-profile.entity';
 import { Avis } from '../avis/entities/avis.entity';
 import { ModuleVerification } from '../verification/verification.module';
 import { AnalyticsModule } from '../analytics/analytics.module';
-import { NotificationsModule } from '../notifications/notifications.module';
+import { ModuleNotifications } from '../notifications/notifications.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Utilisateur, ProfilArtisan, ProfilClient, Avis]),
     ModuleVerification,
     AnalyticsModule,
-    NotificationsModule,
+    ModuleNotifications,
   ],
   controllers: [AdminController],
   providers: [AdminService],
