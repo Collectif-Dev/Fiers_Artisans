@@ -8,7 +8,7 @@ import {
   Max,
 } from 'class-validator';
 
-export class UpdateArtisanProfileDto {
+export class MettreAJourProfilArtisanDto {
   @IsOptional()
   @IsString()
   first_name?: string;

@@ -160,6 +160,10 @@ imprimés.
   `IntercepteurTransformation`, `IntercepteurJournalisation` et
   `ModuleNotificationsPush` remplacent les symboles anglais. Le format d'erreur,
   statuts, réponses API et intégration FCM restent inchangés.
+- Francisation interne des DTO utilisateurs : `MettreAJourLocalisationDto`,
+  `MettreAJourProfilArtisanDto` et `MettreAJourProfilClientDto` remplacent les
+  anciens noms `Update*`. Les champs JSON, routes et validations restent
+  inchangés.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -240,6 +244,9 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
   synchronisation des contrats, exception métier d'authentification en HTTP 401
   avec `code/message/error`, healthcheck HTTP 200 et démarrage Docker sain après
   le renommage des gardes, filtre, intercepteurs et module push.
+- Francisation DTO utilisateurs : 5 tests unitaires, 8 tests E2E, build, lint,
+  synchronisation des contrats, PUT `/api/v1/users/location` protégé en HTTP 401
+  et démarrage Docker sain après le renommage des trois DTO.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

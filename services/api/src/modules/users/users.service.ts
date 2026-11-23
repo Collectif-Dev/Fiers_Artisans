@@ -6,8 +6,8 @@ import { ProfilArtisan } from './entities/artisan-profile.entity';
 import { ProfilClient } from './entities/client-profile.entity';
 import { ArtisanFavori } from './entities/favorite-artisan.entity';
 import { SousCategorie } from '../categories/entities/sous-categorie.entity';
-import { UpdateArtisanProfileDto } from './dto/update-artisan-profile.dto';
-import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
+import { MettreAJourProfilArtisanDto } from './dto/update-artisan-profile.dto';
+import { MettreAJourProfilClientDto } from './dto/update-client-profile.dto';
 import { ServiceStatistiques } from '../analytics/analytics.service';
 import { PasserelleVisibiliteCarte } from './map-visibility.gateway';
 import { ServiceTempsReelAdministration } from '../../common/realtime/admin-realtime.service';
@@ -201,7 +201,7 @@ export class ServiceUtilisateurs {
 
   async updateArtisanProfile(
     userId: string,
-    dto: UpdateArtisanProfileDto,
+    dto: MettreAJourProfilArtisanDto,
   ): Promise<ProfilArtisan> {
     const profile = await this.artisanProfileRepository.findOne({
       where: { user_id: userId },
@@ -303,7 +303,7 @@ export class ServiceUtilisateurs {
 
   async updateClientProfile(
     userId: string,
-    dto: UpdateClientProfileDto,
+    dto: MettreAJourProfilClientDto,
   ): Promise<ProfilClient> {
     const profile = await this.clientProfileRepository.findOne({
       where: { user_id: userId },

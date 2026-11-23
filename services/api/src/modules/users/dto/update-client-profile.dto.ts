@@ -1,6 +1,6 @@
 import { IsString, IsOptional } from 'class-validator';
 
-export class UpdateClientProfileDto {
+export class MettreAJourProfilClientDto {
   @IsOptional()
   @IsString()
   first_name?: string;

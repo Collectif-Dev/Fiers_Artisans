@@ -1,7 +1,7 @@
 import { Max, Min, IsNumber, IsOptional, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export class UpdateLocationDto {
+export class MettreAJourLocalisationDto {
   @Type(() => Number)
   @IsNumber()
   @Min(-90)

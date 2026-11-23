@@ -10,12 +10,12 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ServiceUtilisateurs } from './users.service';
-import { UpdateArtisanProfileDto } from './dto/update-artisan-profile.dto';
-import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
+import { MettreAJourProfilArtisanDto } from './dto/update-artisan-profile.dto';
+import { MettreAJourProfilClientDto } from './dto/update-client-profile.dto';
 import { CurrentUser } from '../../common/decorators';
 import { GardeRoles, GardeTelephoneVerifie } from '../../common/guards';
 import { Roles } from '../../common/decorators';
-import { UpdateLocationDto } from './dto';
+import { MettreAJourLocalisationDto } from './dto';
 
 @Controller()
 @UseGuards(AuthGuard('jwt'), GardeTelephoneVerifie)
@@ -34,7 +34,7 @@ export class ControleurUtilisateurs {
   @Put('users/location')
   updateMyLocation(
     @CurrentUser('id') userId: string,
-    @Body() dto: UpdateLocationDto,
+    @Body() dto: MettreAJourLocalisationDto,
   ) {
     return this.serviceUtilisateurs.updateUserLocation(
       userId,
@@ -58,7 +58,7 @@ export class ControleurUtilisateurs {
   @Roles('ARTISAN')
   updateMyArtisanProfile(
     @CurrentUser('id') userId: string,
-    @Body() dto: UpdateArtisanProfileDto,
+    @Body() dto: MettreAJourProfilArtisanDto,
   ) {
     return this.serviceUtilisateurs.updateArtisanProfile(userId, dto);
   }
@@ -83,7 +83,7 @@ export class ControleurUtilisateurs {
   @Roles('CLIENT')
   updateMyClientProfile(
     @CurrentUser('id') userId: string,
-    @Body() dto: UpdateClientProfileDto,
+    @Body() dto: MettreAJourProfilClientDto,
   ) {
     return this.serviceUtilisateurs.updateClientProfile(userId, dto);
   }
