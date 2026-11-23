@@ -9,7 +9,7 @@ import {
   ParseUUIDPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { UsersService } from './users.service';
+import { ServiceUtilisateurs } from './users.service';
 import { UpdateArtisanProfileDto } from './dto/update-artisan-profile.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
 import { CurrentUser } from '../../common/decorators';
@@ -19,8 +19,8 @@ import { UpdateLocationDto } from './dto';
 
 @Controller()
 @UseGuards(AuthGuard('jwt'), PhoneVerifiedGuard)
-export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+export class ControleurUtilisateurs {
+  constructor(private readonly serviceUtilisateurs: ServiceUtilisateurs) {}
 
   // ── FCM Token ──────────────────────────────────────────────────
   @Put('users/fcm-token')
@@ -28,7 +28,7 @@ export class UsersController {
     @CurrentUser('id') userId: string,
     @Body('fcmToken') fcmToken: string,
   ) {
-    return this.usersService.updateFcmToken(userId, fcmToken);
+    return this.serviceUtilisateurs.updateFcmToken(userId, fcmToken);
   }
 
   @Put('users/location')
@@ -36,7 +36,7 @@ export class UsersController {
     @CurrentUser('id') userId: string,
     @Body() dto: UpdateLocationDto,
   ) {
-    return this.usersService.updateUserLocation(
+    return this.serviceUtilisateurs.updateUserLocation(
       userId,
       dto.lat,
       dto.lng,
@@ -50,7 +50,7 @@ export class UsersController {
   @UseGuards(RolesGuard)
   @Roles('ARTISAN')
   getMyArtisanProfile(@CurrentUser('id') userId: string) {
-    return this.usersService.getArtisanProfile(userId);
+    return this.serviceUtilisateurs.getArtisanProfile(userId);
   }
 
   @Put('artisan/profile')
@@ -60,14 +60,14 @@ export class UsersController {
     @CurrentUser('id') userId: string,
     @Body() dto: UpdateArtisanProfileDto,
   ) {
-    return this.usersService.updateArtisanProfile(userId, dto);
+    return this.serviceUtilisateurs.updateArtisanProfile(userId, dto);
   }
 
   @Get('artisan/stats')
   @UseGuards(RolesGuard)
   @Roles('ARTISAN')
   getMyArtisanStats(@CurrentUser('id') userId: string) {
-    return this.usersService.getArtisanStats(userId);
+    return this.serviceUtilisateurs.getArtisanStats(userId);
   }
 
   // ── Client Profile ──────────────────────────────────────────────
@@ -75,7 +75,7 @@ export class UsersController {
   @UseGuards(RolesGuard)
   @Roles('CLIENT')
   getMyClientProfile(@CurrentUser('id') userId: string) {
-    return this.usersService.getClientProfile(userId);
+    return this.serviceUtilisateurs.getClientProfile(userId);
   }
 
   @Put('client/profile')
@@ -85,14 +85,14 @@ export class UsersController {
     @CurrentUser('id') userId: string,
     @Body() dto: UpdateClientProfileDto,
   ) {
-    return this.usersService.updateClientProfile(userId, dto);
+    return this.serviceUtilisateurs.updateClientProfile(userId, dto);
   }
 
   @Get('client/favorites')
   @UseGuards(RolesGuard)
   @Roles('CLIENT')
   getFavoriteArtisans(@CurrentUser('id') userId: string) {
-    return this.usersService.listFavoriteArtisans(userId);
+    return this.serviceUtilisateurs.listFavoriteArtisans(userId);
   }
 
   @Get('client/favorites/:artisanUserId/status')
@@ -102,7 +102,7 @@ export class UsersController {
     @CurrentUser('id') userId: string,
     @Param('artisanUserId', ParseUUIDPipe) artisanUserId: string,
   ) {
-    return this.usersService.getFavoriteStatus(userId, artisanUserId);
+    return this.serviceUtilisateurs.getFavoriteStatus(userId, artisanUserId);
   }
 
   @Put('client/favorites/:artisanUserId')
@@ -112,7 +112,11 @@ export class UsersController {
     @CurrentUser('id') userId: string,
     @Param('artisanUserId', ParseUUIDPipe) artisanUserId: string,
   ) {
-    return this.usersService.setFavoriteArtisan(userId, artisanUserId, true);
+    return this.serviceUtilisateurs.setFavoriteArtisan(
+      userId,
+      artisanUserId,
+      true,
+    );
   }
 
   @Delete('client/favorites/:artisanUserId')
@@ -122,16 +126,20 @@ export class UsersController {
     @CurrentUser('id') userId: string,
     @Param('artisanUserId', ParseUUIDPipe) artisanUserId: string,
   ) {
-    return this.usersService.setFavoriteArtisan(userId, artisanUserId, false);
+    return this.serviceUtilisateurs.setFavoriteArtisan(
+      userId,
+      artisanUserId,
+      false,
+    );
   }
 }
 
 @Controller('artisan')
-export class PublicArtisanController {
-  constructor(private readonly usersService: UsersService) {}
+export class ControleurArtisanPublic {
+  constructor(private readonly serviceUtilisateurs: ServiceUtilisateurs) {}
 
   @Get(':id')
   getArtisanPublicProfile(@Param('id', ParseUUIDPipe) id: string) {
-    return this.usersService.getArtisanPublicProfile(id);
+    return this.serviceUtilisateurs.getArtisanPublicProfile(id);
   }
 }

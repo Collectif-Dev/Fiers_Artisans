@@ -9,15 +9,15 @@ import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
 import type { Response as SupertestResponse } from 'supertest';
-import { UsersService } from '../src/modules/users/users.service';
-import { PublicArtisanController } from '../src/modules/users/users.controller';
+import { ServiceUtilisateurs } from '../src/modules/users/users.service';
+import { ControleurArtisanPublic } from '../src/modules/users/users.controller';
 import { User } from '../src/modules/users/entities/user.entity';
 import { ArtisanProfile } from '../src/modules/users/entities/artisan-profile.entity';
 import { ClientProfile } from '../src/modules/users/entities/client-profile.entity';
 import { FavoriteArtisan } from '../src/modules/users/entities/favorite-artisan.entity';
 import { SousCategorie } from '../src/modules/categories/entities/sous-categorie.entity';
 import { AnalyticsService } from '../src/modules/analytics/analytics.service';
-import { MapVisibilityGateway } from '../src/modules/users/map-visibility.gateway';
+import { PasserelleVisibiliteCarte } from '../src/modules/users/map-visibility.gateway';
 import { AdminRealtimeService } from '../src/common/realtime/admin-realtime.service';
 import { TransformInterceptor } from '../src/common/interceptors/transform.interceptor';
 import { GlobalExceptionFilter } from '../src/common/filters/global-exception.filter';
@@ -121,16 +121,16 @@ describe('Lot 1 — GET /api/v1/artisan/:id', () => {
     };
 
     const module = await Test.createTestingModule({
-      controllers: [PublicArtisanController],
+      controllers: [ControleurArtisanPublic],
       providers: [
-        UsersService,
+        ServiceUtilisateurs,
         { provide: getRepositoryToken(User), useValue: depotUtilisateurs },
         { provide: getRepositoryToken(ArtisanProfile), useValue: depotProfils },
         { provide: getRepositoryToken(ClientProfile), useValue: {} },
         { provide: getRepositoryToken(FavoriteArtisan), useValue: {} },
         { provide: getRepositoryToken(SousCategorie), useValue: {} },
         { provide: AnalyticsService, useValue: { logActivity: journaliser } },
-        { provide: MapVisibilityGateway, useValue: {} },
+        { provide: PasserelleVisibiliteCarte, useValue: {} },
         { provide: AdminRealtimeService, useValue: {} },
       ],
     }).compile();

@@ -31,13 +31,13 @@ type MapSocket = Omit<Socket, 'data'> & {
     methods: ['GET', 'POST'],
   },
 })
-export class MapVisibilityGateway
+export class PasserelleVisibiliteCarte
   implements OnGatewayConnection, OnGatewayDisconnect
 {
   @WebSocketServer()
   server!: Server;
 
-  private readonly logger = new Logger(MapVisibilityGateway.name);
+  private readonly logger = new Logger(PasserelleVisibiliteCarte.name);
 
   constructor(
     private readonly jwtService: JwtService,

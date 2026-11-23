@@ -103,6 +103,11 @@ imprimés.
   renommés autour de `ModuleAuthentification`, `ServiceAuthentification` et
   `ControleurAuthentification`, sans modification des routes `/auth/*` ni des
   réponses de connexion.
+- Francisation interne de la couche utilisateurs : module, service,
+  contrôleurs et passerelle renommés autour de `ModuleUtilisateurs`,
+  `ServiceUtilisateurs`, `ControleurUtilisateurs` et
+  `PasserelleVisibiliteCarte`, sans modification des routes, événements
+  WebSocket ou contrats JSON.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -133,6 +138,9 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
 - Francisation authentification : tests unitaires, E2E, build, lint et démarrage
   Docker passés après le renommage ; `/api/v1/auth/login` répond `401` avec des
   identifiants factices et le message métier attendu.
+- Francisation utilisateurs : tests unitaires, E2E, build, lint, contrats et
+  démarrage Docker passés après le renommage ; `/api/v1/artisan/not-a-uuid`
+  répond `400` avec la validation UUID attendue.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la

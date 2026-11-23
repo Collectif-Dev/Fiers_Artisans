@@ -19,7 +19,7 @@ import {
 
 // Modules
 import { ModuleAuthentification } from './modules/auth/auth.module';
-import { UsersModule } from './modules/users/users.module';
+import { ModuleUtilisateurs } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
 import { CategorieModule } from './modules/categories/categories.module';
 import { ModulePortfolio } from './modules/portfolio/portfolio.module';
@@ -86,7 +86,7 @@ const configurations = [
     // ── Feature Modules ───────────────────────────────────────────
     HealthModule,
     ModuleAuthentification,
-    UsersModule,
+    ModuleUtilisateurs,
     VerificationModule,
     CategorieModule,
     ModulePortfolio,

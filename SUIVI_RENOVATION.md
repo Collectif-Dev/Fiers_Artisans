@@ -65,6 +65,11 @@ car il appartient à un parcours encore présent dans l'application.
   service et contrôleur utilisent `ModuleAuthentification`,
   `ServiceAuthentification` et `ControleurAuthentification`; les routes `/auth/*`
   et les réponses de connexion restent inchangées.
+- Sixième lot de francisation interne réalisé sur la couche utilisateurs :
+  module, service, contrôleurs et passerelle utilisent `ModuleUtilisateurs`,
+  `ServiceUtilisateurs`, `ControleurUtilisateurs` et
+  `PasserelleVisibiliteCarte`; les routes `/users/*`, `/artisan/*`, les messages
+  WebSocket et les contrats JSON restent inchangés.
 - Le modèle mobile d'artisan conserve explicitement le statut de vérification
   `PENDING`, sans modifier le calcul existant des indicateurs vérifié/certifié.
 
@@ -106,6 +111,7 @@ lue, déplacée ou supprimée.
 | Francisation domaine catégories | Tests, build, lint, contrat et appel HTTP après renommage interne | Passés ; `/api/v1/categories` répond HTTP 200 |
 | Francisation domaine portfolio | Tests, build, lint, routes et démarrage Docker après renommage interne | Passés ; routes `/portfolio` conservées et protégées |
 | Francisation authentification | Tests, build, lint, remappage Docker et login factice | Passés ; `/auth/login` répond `401` sans exposer de donnée |
+| Francisation couche utilisateurs | Tests, build, lint, contrats et démarrage Docker | Passés ; routes remappées, validation UUID conservée et healthcheck HTTP 200 |
 | Modèle mobile de vérification | Tests, analyse et build Web après prise en charge de `PENDING` | Passés |
 | API | Santé | HTTP 200 sur `/api/v1/health` |
 | API | Routes retirées | HTTP 404 pour chat, abonnement, paiement manuel, métriques et upload chat |

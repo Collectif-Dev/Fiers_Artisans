@@ -9,7 +9,7 @@ import { SousCategorie } from '../categories/entities/sous-categorie.entity';
 import { UpdateArtisanProfileDto } from './dto/update-artisan-profile.dto';
 import { UpdateClientProfileDto } from './dto/update-client-profile.dto';
 import { AnalyticsService } from '../analytics/analytics.service';
-import { MapVisibilityGateway } from './map-visibility.gateway';
+import { PasserelleVisibiliteCarte } from './map-visibility.gateway';
 import { AdminRealtimeService } from '../../common/realtime/admin-realtime.service';
 import { BusinessException } from '../../common/exceptions/business.exception';
 
@@ -20,7 +20,7 @@ type UserLocationSnapshot = {
 };
 
 @Injectable()
-export class UsersService {
+export class ServiceUtilisateurs {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
@@ -33,7 +33,7 @@ export class UsersService {
     @InjectRepository(SousCategorie)
     private readonly sousCategorieRepository: Repository<SousCategorie>,
     private readonly analyticsService: AnalyticsService,
-    private readonly mapVisibilityGateway: MapVisibilityGateway,
+    private readonly passerelleVisibiliteCarte: PasserelleVisibiliteCarte,
     private readonly adminRealtimeService: AdminRealtimeService,
   ) {}
 
@@ -123,7 +123,7 @@ export class UsersService {
 
     const rawLocation = await this.getUserLocationSnapshot(artisanUserId);
 
-    await this.mapVisibilityGateway.emitArtisanVisibilityUpdated({
+    await this.passerelleVisibiliteCarte.emitArtisanVisibilityUpdated({
       artisanUserId,
       isAvailable,
       categoryId: profile.category_id,
