@@ -30,7 +30,7 @@ import { ModuleMedias } from './modules/media/media.module';
 import { ModuleStatistiques } from './modules/analytics/analytics.module';
 import { ModuleAdministration } from './modules/admin/admin.module';
 import { ModuleSante } from './modules/health/health.module';
-import { DevModule } from './modules/dev/dev.module';
+import { ModuleDeveloppement } from './modules/dev/dev.module';
 
 const cheminsMigrations = [join(__dirname, 'database/migrations/*{.js,.ts}')];
 const configurations = [
@@ -101,7 +101,7 @@ const configurations = [
     // Conditionnel : chargé seulement si NODE_ENV=development + OTP_DEV_INSPECTOR=true
     ...(process.env.NODE_ENV === 'development' &&
     process.env.OTP_DEV_INSPECTOR === 'true'
-      ? [DevModule]
+      ? [ModuleDeveloppement]
       : []),
   ],
   providers: [

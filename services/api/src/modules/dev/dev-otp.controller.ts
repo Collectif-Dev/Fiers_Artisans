@@ -29,8 +29,8 @@ import {
  *   GET http://localhost:3000/api/v1/dev/otp/latest?phone_number=0703063570&key=fiers_dev_2025
  */
 @Controller('dev')
-export class DevOtpController {
-  private readonly logger = new Logger(DevOtpController.name);
+export class ControleurOtpDeveloppement {
+  private readonly logger = new Logger(ControleurOtpDeveloppement.name);
   private readonly redis: Redis;
   private readonly devKey: string;
 

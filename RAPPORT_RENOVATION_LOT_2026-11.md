@@ -164,6 +164,10 @@ imprimés.
   `MettreAJourProfilArtisanDto` et `MettreAJourProfilClientDto` remplacent les
   anciens noms `Update*`. Les champs JSON, routes et validations restent
   inchangés.
+- Francisation interne de l'inspecteur OTP de développement :
+  `ModuleDeveloppement` et `ControleurOtpDeveloppement` remplacent les symboles
+  `Dev*`. La route de diagnostic, la clé `OTP_DEV_KEY` et la désactivation hors
+  développement restent inchangées.
 - Ajout du statut `verificationStatus` au modèle mobile d'artisan avec la valeur
   par défaut `PENDING`, afin que le contrat de vérification soit représenté sans
   changer les règles d'affichage existantes.
@@ -247,6 +251,10 @@ du commit. Les fichiers d'exemple ne contiennent que des valeurs factices.
 - Francisation DTO utilisateurs : 5 tests unitaires, 8 tests E2E, build, lint,
   synchronisation des contrats, PUT `/api/v1/users/location` protégé en HTTP 401
   et démarrage Docker sain après le renommage des trois DTO.
+- Francisation module développement OTP : 5 tests unitaires, 8 tests E2E, build,
+  lint, synchronisation des contrats, endpoint `/api/v1/dev/otp/latest` en HTTP
+  404 hors développement et démarrage Docker sain après le renommage du module
+  et contrôleur.
 - Mobile : 6 tests Flutter passés ; analyse sans erreur ni avertissement fatal ;
   build Web debug sans dry-run WASM passé ; statut `PENDING` couvert dans le
   modèle d'artisan. Les 44 informations Flutter restantes concernent la
