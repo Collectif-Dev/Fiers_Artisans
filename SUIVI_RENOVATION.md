@@ -82,6 +82,7 @@ lue, déplacée ou supprimée.
 | Navigateur | Administration | Écran français et erreur d'identifiants fictifs vérifiés |
 | Navigateur | Flutter Web | Libellés français et absence d'erreur PIN initiale vérifiés |
 | Centralisation | Compose avec les nouveaux contextes et bind-mounts | Configuration valide ; conteneurs recréés avec les images présentes et sains |
+| Centralisation | Rebuild complet des images après déplacement | Non conclu : le registre NPM a interrompu `npm ci` par `ECONNRESET`; `npm ci --dry-run` Node 22 et les builds locaux passent |
 | Git | `git diff --check` | Passé |
 
 Le build Flutter Web standard avec le dry-run WASM a été interrompu pour éviter
