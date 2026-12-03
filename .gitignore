@@ -18,7 +18,7 @@ yarn-error.log*
 dist/
 build/
 .next/
-admin-web/.next-local/
+applications/administration/.next-local/
 *.log
 **/.log
 
@@ -54,13 +54,14 @@ __pycache__/
 fichier_de_transmission.txt
 # .codex
 logs_inspect/
-backend/backend_log.txt
+services/api/backend_log.txt
 tmp_api_check.ps1
 
 # Sensitive files (auto-detected)
 .env
 infrastructure/stack.portainer-managed.yml
 infrastructure/backups/
+infrastructure/nginx/ssl/*.pem
 
 # Local fusion exports
 **/global_fusion.txt

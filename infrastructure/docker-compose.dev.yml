@@ -10,27 +10,26 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ../backend/src:/app/src
+      - ../services/api/src:/app/src
     environment:
       - NODE_ENV=development
       - MINIO_PUBLIC_ENDPOINT=${MINIO_PUBLIC_ENDPOINT:-localhost}
       - MINIO_PUBLIC_PORT=${MINIO_PUBLIC_PORT:-9002}
       - MINIO_PUBLIC_USE_SSL=${MINIO_PUBLIC_USE_SSL:-false}
-    command: npm run start:dev
+    # Démarrage déterministe pour éviter les collisions EADDRINUSE de Nest
+    # pendant les recompilations dans le bind-mount. Après un lot backend,
+    # relancer `docker compose ... restart api` ; le mode watch reste disponible
+    # hors Docker avec `mise exec -- npm run start:dev`.
+    command:
+      - sh
+      - -lc
+      - |
+        npm run build
+        exec npm run start:prod
     deploy:
       resources:
         limits:
           memory: 2G
-    depends_on:
-      postgres:
-        condition: service_healthy
-      mongodb:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      minio:
-        condition: service_started
-
   # Admin Web en mode stable par defaut pour eviter les compilations page par page.
   # Mettre ADMIN_WEB_STABLE_MODE=false uniquement pour travailler activement sur l'UI.
   admin-web:
@@ -39,7 +38,7 @@ services:
     ports:
       - "3002:3002"
     volumes:
-      - ../admin-web:/app
+      - ../applications/administration:/app
       - /app/node_modules
       - /app/.next
     environment:
@@ -81,17 +80,9 @@ services:
     ports:
       - "5434:5432"
 
-  mongodb:
-    ports:
-      - "27018:27017"
-
   redis:
     ports:
       - "6380:6379"
-
-  grafana:
-    ports:
-      - "3001:3000"
 
   # Desactiver Nginx en dev (acces direct a l'API et a l'admin web)
   nginx:

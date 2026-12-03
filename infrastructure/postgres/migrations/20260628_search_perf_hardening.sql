@@ -17,7 +17,7 @@ CREATE INDEX IF NOT EXISTS idx_users_location_gist
 
 -- Active search scope filtering.
 CREATE INDEX IF NOT EXISTS idx_artisan_profiles_active_scope
-  ON artisan_profiles (is_subscription_active, is_available, category_id, subcategory_id, rating_avg DESC);
+  ON artisan_profiles (is_available, category_id, subcategory_id, rating_avg DESC);
 
 -- Trigram indexes for name/business text matching.
 CREATE INDEX IF NOT EXISTS idx_artisan_profiles_first_name_trgm

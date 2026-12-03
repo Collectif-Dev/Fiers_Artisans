@@ -30,7 +30,7 @@ build
 globaliste/
 
 # Mobile app (not part of web/backend images)
-Fiers Artisans/
+applications/mobile/
 
 # Other
 .codex

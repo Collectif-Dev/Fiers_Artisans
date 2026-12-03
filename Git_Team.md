@@ -169,11 +169,11 @@ Exemple :
 ```
 On branch feature/backend/auth-otp
 Changes not staged for commit:
-  modified:   backend/src/modules/auth/auth.service.ts
-  modified:   backend/src/modules/auth/auth.module.ts
+  modified:   services/api/src/modules/auth/auth.service.ts
+  modified:   services/api/src/modules/auth/auth.module.ts
 
 Untracked files:
-  new file:   backend/src/modules/auth/otp.service.ts
+  new file:   services/api/src/modules/auth/otp.service.ts
 ```
 
 ### Ajouter les fichiers modifiés
@@ -185,8 +185,8 @@ git add .
 
 **Option 2** : Ajouter des fichiers spécifiques
 ```bash
-git add backend/src/modules/auth/auth.service.ts
-git add backend/src/modules/auth/otp.service.ts
+git add services/api/src/modules/auth/auth.service.ts
+git add services/api/src/modules/auth/otp.service.ts
 ```
 
 ### Créer un commit clair
@@ -373,7 +373,7 @@ git checkout .
 
 **Abandonner un fichier spécifique** :
 ```bash
-git checkout -- backend/src/modules/auth/wrong-file.ts
+git checkout -- services/api/src/modules/auth/wrong-file.ts
 ```
 
 ### Scénario E — Mon rebase est devenu ingérable
@@ -788,10 +788,10 @@ vers_production ────→ main (MR + tag + déploiement)
 ### A. Conflits sur les fichiers partagés (DTOs, types, contrats)
 
 **Fichiers à risque élevé** :
-- `backend/src/common/dto/*`
-- `backend/src/modules/*/dto/*`
-- `Fiers Artisans/lib/data/models/*`
-- `admin-web/src/types/index.ts`
+- `services/api/src/common/dto/*`
+- `services/api/src/modules/*/dto/*`
+- `applications/mobile/lib/data/models/*`
+- `applications/administration/src/types/index.ts`
 - `.env.example`
 - `infrastructure/docker-compose*.yml`
 
@@ -906,8 +906,8 @@ Verifie les contrats sensibles entre backend, Flutter et admin-web: modules meti
 
 Quality gate local avant MR. Le script lance les controles disponibles sans installer automatiquement les dependances:
 - contrats multi-couches
-- tests et build backend si `backend/node_modules` existe
-- lint et build admin-web si `admin-web/node_modules` existe
+- tests et build backend si `services/api/node_modules` existe
+- lint et build admin-web si `applications/administration/node_modules` existe
 - `flutter analyze` et `flutter test` si Flutter est disponible
 
 ### Scripts Docker et serveur

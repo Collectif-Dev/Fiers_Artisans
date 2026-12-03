@@ -20,7 +20,7 @@ Les artisans peuvent creer un profil professionnel, presenter leurs services, aj
 
 ### Equipe de gestion
 
-Une interface de gestion permet de superviser les inscriptions, les verifications, les paiements, les signalements, les avis et les principaux indicateurs d'activite. Elle sert a maintenir la qualite, la moderation et la coherence du service.
+Une interface de gestion permet de superviser les inscriptions, les verifications, les avis, les portfolios et les principaux indicateurs d'activite. Elle sert a maintenir la qualite, la moderation et la coherence du service.
 
 ## Fonctionnalites principales
 
@@ -72,44 +72,24 @@ Les artisans peuvent mettre en avant leurs realisations. Le portfolio aide les c
 
 Cette fonctionnalite est utile pour les metiers ou la preuve visuelle joue un role important : renovation, decoration, menuiserie, couture, coiffure, travaux, installation, reparation ou creation artisanale.
 
-### Abonnement et visibilite
+### Visibilite et disponibilite
 
-La plateforme peut associer la visibilite d'un artisan a un statut d'abonnement ou d'activation. Cela permet de mieux controler les profils mis en avant et de garder une experience lisible pour les clients.
+La visibilite d'un artisan depend de l'etat actif du compte, des controles de verification, de la disponibilite declaree et des criteres de qualite definis par le produit. Elle ne depend d'aucun abonnement ni d'aucun paiement.
 
-Les artisans disposent d'un suivi de leur statut afin de comprendre s'ils sont visibles, en attente, actifs ou limites par une action requise.
+Les artisans disposent d'informations explicites sur leur disponibilite et l'etat de leur profil.
 
-### Paiement et preuve de paiement
+### Prise de contact
 
-Fiers Artisans prend en compte les parcours de paiement lies aux services de la plateforme. Certains paiements peuvent etre suivis avec une preuve, une validation et un historique de traitement.
-
-Le suivi des paiements permet :
-
-- de conserver une trace claire des demandes
-- de faciliter la verification par l'equipe de gestion
-- d'informer l'artisan de l'etat de son paiement
-- de traiter les cas de rejet, de remboursement ou de relance lorsque c'est necessaire
-
-### Messagerie et conversations
-
-La plateforme facilite les echanges entre clients et artisans. Les conversations permettent de garder le contexte d'une demande, de suivre les messages et d'eviter la perte d'informations importantes.
-
-Les usages principaux sont :
-
-- premier contact
-- precision du besoin
-- demande d'informations complementaires
-- suivi d'une prestation
-- reprise d'une conversation existante
+Le client utilise les coordonnees externes declarees par l'artisan, notamment le telephone, WhatsApp ou les SMS lorsque ces moyens sont disponibles. Fiers Artisans ne conserve pas de conversation interne.
 
 ### Notifications
 
 Les notifications aident les utilisateurs a rester informes des evenements importants :
 
 - changement de statut
-- nouveau message
 - action attendue
 - mise a jour de verification
-- information liee a un paiement ou a une demande
+- information liee au compte ou a une demande
 
 ### Localisation
 
@@ -123,7 +103,7 @@ La plateforme cherche a eviter les profils mal localises ou insuffisamment rense
 2. La plateforme propose des profils pertinents selon les informations disponibles.
 3. Le client consulte les details, les avis, le portfolio et les informations de confiance.
 4. Le client peut contacter l'artisan ou poursuivre sa comparaison.
-5. Les echanges et notifications permettent de suivre la suite du parcours.
+5. Les notifications signalent les changements utiles du parcours.
 
 ## Parcours artisan
 
@@ -131,7 +111,7 @@ La plateforme cherche a eviter les profils mal localises ou insuffisamment rense
 2. Il renseigne son profil professionnel.
 3. Il ajoute ses informations de contact, ses specialites et sa zone d'activite.
 4. Il peut fournir les elements demandes pour la verification.
-5. Il suit son statut, sa visibilite, ses paiements et ses conversations.
+5. Il suit son statut, sa visibilite et sa disponibilite.
 6. Il enrichit son profil avec des realisations et maintient ses informations a jour.
 
 ## Parcours de gestion
@@ -141,7 +121,6 @@ L'equipe de gestion dispose d'outils pour suivre la qualite de la plateforme :
 - moderation des profils
 - traitement des verifications
 - suivi des artisans et des clients
-- consultation des paiements et preuves associees
 - supervision des avis
 - suivi des activites importantes
 - analyse des indicateurs utiles a l'exploitation du service
@@ -157,7 +136,7 @@ Fiers Artisans est construit autour de plusieurs principes :
 - moderation des contenus sensibles
 - suivi explicite des statuts importants
 - experience adaptee aux usages mobiles
-- coherence entre ce qui est affiche et l'etat reel d'un compte, d'un paiement ou d'une verification
+- coherence entre ce qui est affiche et l'etat reel d'un compte ou d'une verification
 
 ## Informations importantes
 
